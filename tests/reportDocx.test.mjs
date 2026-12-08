@@ -11,7 +11,9 @@ test('OOXML gövdesi anahtar bölümleri ve tabloları içerir', () => {
   const body = buildReportDocxBody(c, { principles: defaultPrinciples(), companyName: 'Deneme A.Ş.', lang: 'tr' });
   assert.ok(body.includes('YÖNETİCİ ÖZETİ'), 'yönetici özeti');
   assert.ok(body.includes('1 · PROBLEM TANIMI'), 'problem tanımı');
-  assert.ok(body.includes('6 · ALTERNATİFLER VE KARAR'), 'karar bölümü');
+  assert.ok(body.includes('6 · ÇÖZÜM SEÇENEKLERİ') && body.includes('7 · KARAR'), 'karar bölümü');
+  assert.ok(body.includes('5 · KARAR KRİTERLERİ'), 'kriter bölümü');
+  assert.ok(body.includes('Test önerisi: '), 'alternatif test önerisi');
   assert.ok(body.includes('<w:tbl>'), 'en az bir tablo');
   assert.ok(body.includes('<w:tr>'), 'tablo satırı');
   assert.ok(body.includes(c.problem.kpiName), 'KPI adı');
@@ -21,9 +23,9 @@ test('OOXML gövdesi anahtar bölümleri ve tabloları içerir', () => {
 test('bölüm çipi içeriği kapatır', () => {
   const c = exampleCase2();
   const full = buildReportDocxBody(c, { principles: defaultPrinciples(), lang: 'tr' });
-  assert.ok(full.includes('6 · ALTERNATİFLER VE KARAR'), 'karar açık');
+  assert.ok(full.includes('6 · ÇÖZÜM SEÇENEKLERİ'), 'karar açık');
   const noKarar = buildReportDocxBody(c, { principles: defaultPrinciples(), lang: 'tr', sections: { karar: false } });
-  assert.ok(!noKarar.includes('6 · ALTERNATİFLER VE KARAR'), 'karar kapalı');
+  assert.ok(!noKarar.includes('6 · ÇÖZÜM SEÇENEKLERİ'), 'karar kapalı');
 });
 
 test('kullanıcı içeriği XML olarak kaçırılır', () => {

@@ -1,6 +1,7 @@
 // Zihin Kontrolü (Mind Check): adım başına en olası bilişsel yanılgılar,
-// panzehir soruları ve ekibe sorulacak yöntem soruları. Adım 8'de içerik yok.
-// TR metinler ürün spesifikasyonundan birebirdir; EN çevirileri arayüz içindir.
+// panzehir soruları ve ekibe sorulacak yöntem soruları. Adım 1-8; rapor görünümünde içerik yok.
+// TR metinler ürün spesifikasyonundan gelir; 8 adımlı akışa geçişte kriter (5), seçenek (6)
+// ve karar (7) adımları için birkaç madde eklendi. EN çevirileri arayüz içindir.
 // YZ sistem talimatına eklenen blok her zaman Türkçedir (istem dili).
 
 const TR = {
@@ -18,31 +19,24 @@ const TR = {
     ]
   },
   2: {
-    yontem: 'Sistemsel Düşünme',
+    yontem: 'Sistemsel + Tasarım Odaklı Düşünme',
     yanilgilar: [
       { ad: 'Aşırı basitleştirme', aciklama: "Karmaşık bir sistem 'bu oldu çünkü şu oldu' biçiminde doğrusal bir hikâyeye indirgenir.", panzehir: "Bu sonucu tek bir driver mı üretiyor, yoksa driver'lar birbirini mi besliyor?" },
-      { ad: 'Mevcudiyet yanlılığı', aciklama: "Görünür olan driver listelenir; sessiz çalışan driver'lar gözden kaçar.", panzehir: "Hangi driver'ı sırf ölçmediğimiz için listeye almadık?" }
-    ],
-    sorular: [
-      'Bu sonucun arkasında hangi sistem çalışıyor?',
-      'Bu problem başka nerelerde ortaya çıkıyor?',
-      'Bu problemi bir kişiye bağlamak neyi gizliyor?'
-    ]
-  },
-  3: {
-    yontem: 'Tasarım Odaklı Düşünme',
-    yanilgilar: [
+      { ad: 'Mevcudiyet yanlılığı', aciklama: "Görünür olan driver listelenir; sessiz çalışan driver'lar gözden kaçar.", panzehir: "Hangi driver'ı sırf ölçmediğimiz için listeye almadık?" },
       { ad: 'Temsil yanlılığı', aciklama: 'Durum, zihindeki kalıba benzediği için o kalıpla açıklanır; benzerlik doğruluk sanılır.', panzehir: 'Bunu gerçekten gözlemledik mi, yoksa tanıdık bir kalıba mı benzetiyoruz?' },
       { ad: 'Sahadan kopukluk', aciklama: 'Gerçek kullanıcı/işi yapan yerine zihinsel model konuşur.', panzehir: 'Bu tespiti işi yapan kişiyle yerinde doğruladık mı (Gemba)?' }
     ],
     sorular: [
+      'Bu sonucun arkasında hangi sistem çalışıyor?',
+      'Bu problem başka nerelerde ortaya çıkıyor?',
+      'Bu problemi bir kişiye bağlamak neyi gizliyor?',
       'Bunu gerçekten gözlemledik mi, yoksa varsayıyor muyuz?',
       'Sahaya gitsek bu tespit ayakta kalır mı?',
       'Gerçek davranış ile bizim düşündüğümüz aynı mı?',
       'Bu bulgu veri mi, yorum mu?'
     ]
   },
-  4: {
+  3: {
     yontem: 'Eleştirel Düşünme',
     yanilgilar: [
       { ad: 'Onaylama yanlılığı', aciklama: 'Fikri destekleyen veri seçilir, çelişen veri değersizleştirilir; süreç sorgulama olmaktan çıkıp kanıt toplamaya döner.', panzehir: 'Bu bulgunun yanlış olduğunu kanıtlamaya çalışsak hangi veriye bakardık?' },
@@ -54,7 +48,7 @@ const TR = {
       'Bu bulgu veri mi, yorum mu?'
     ]
   },
-  5: {
+  4: {
     yontem: 'Sistemsel Düşünme',
     yanilgilar: [
       { ad: 'Tekil nedene indirgeme', aciklama: 'Çok katmanlı bir yapı tek sebebe bağlanır; problem çözülmez, yer değiştirir.', panzehir: 'Bu kök nedeni kaldırsak problem gerçekten biter mi?' },
@@ -66,21 +60,46 @@ const TR = {
       'Bu problemi bir kişiye bağlamak neyi gizliyor?'
     ]
   },
+  5: {
+    yontem: 'İlk İlkeler Düşüncesi',
+    yanilgilar: [
+      { ad: 'Onaylama yanlılığı', aciklama: 'Kriterler ve ağırlıklar, akıldaki gözde çözümü kazandıracak şekilde seçilir; matris kararı vermez, kararı süsler.', panzehir: 'Bu kriterleri hiçbir çözüm seçeneğini görmeden yazsaydık aynı liste mi çıkardı?' },
+      { ad: 'Ölçülebilene saplanma', aciklama: 'Kolay ölçülen şey kriter olur; önemli ama zor ölçülen etki (risk, benimseme, kalıcılık) listeye girmez.', panzehir: 'Hangi önemli sonucu sırf ölçmesi zor diye kriter yapmadık?' }
+    ],
+    sorular: [
+      'Bu kriterleri çözümlere bakmadan önce mi yazdık?',
+      'Bu kriterde 1 puan ile 5 puan arasındaki farkı nasıl ölçeceğiz?',
+      'Hangi kriteri çıkarsak karar değişirdi?',
+      'Kararın bedelini ödeyecek paydaşın önceliği kriterlerde var mı?'
+    ]
+  },
   6: {
-    yontem: 'Yanal + İkinci Düzey Düşünme',
+    yontem: 'Yanal Düşünme',
     yanilgilar: [
       { ad: 'Aşırı güven yanlılığı', aciklama: "Deneyim arttıkça alternatif üretme ihtiyacı azalır; tek çözüm 'doğru' kabul edilir.", panzehir: 'Bu karar nerede başarısızlıkla sonuçlanır? En büyük risk ne?' },
-      { ad: 'Statüko & batık maliyet', aciklama: 'Tanıdık olan, daha iyi olana tercih edilir; geçmiş yatırım geleceği belirler.', panzehir: 'Bu işe hiç başlamamış olsaydık, bugün yine bu seçeneği mi seçerdik?' },
-      { ad: 'Kısa vadecilik', aciklama: 'Anlık hedef, dolaylı ve uzun vadeli etkileri gölgeler.', panzehir: 'Bugün kazandığımız şey 1 yıl sonra neyi kaybettiriyor?' }
+      { ad: 'Çapa etkisi', aciklama: 'İlk akla gelen çözüm çapa olur; sonraki alternatifler onun küçük varyasyonlarına dönüşür.', panzehir: 'Bu seçenekler gerçekten farklı mı, yoksa aynı fikrin üç hali mi?' }
     ],
     sorular: [
       'Bunun tamamen farklı bir çözümü ne olabilir? Tam tersini yapsak ne olurdu?',
       'Başka bir sektör bunu nasıl çözerdi?',
-      'Bu karar bugün iyi, peki yarın neyi bozacak?',
-      'Bu karar zincirleme olarak neyi tetikler?'
+      'Bu seçenek hangi kök nedeni ortadan kaldırıyor, hangisini açıkta bırakıyor?',
+      'Bunu küçük ölçekte, ucuza ve hızlı nasıl test ederiz?'
     ]
   },
   7: {
+    yontem: 'İkinci Düzey Düşünme',
+    yanilgilar: [
+      { ad: 'Statüko & batık maliyet', aciklama: 'Tanıdık olan, daha iyi olana tercih edilir; geçmiş yatırım geleceği belirler.', panzehir: 'Bu işe hiç başlamamış olsaydık, bugün yine bu seçeneği mi seçerdik?' },
+      { ad: 'Kısa vadecilik', aciklama: 'Anlık hedef, dolaylı ve uzun vadeli etkileri gölgeler.', panzehir: 'Bugün kazandığımız şey 1 yıl sonra neyi kaybettiriyor?' },
+      { ad: 'Onaylama yanlılığı', aciklama: 'Puanlar, önceden seçilmiş alternatifi kazandıracak şekilde verilir; çelişen kanıt hafife alınır.', panzehir: 'Bu puanları, kararı beğenmeyen biri verseydi hangi hücreler değişirdi?' }
+    ],
+    sorular: [
+      'Bu karar bugün iyi, peki yarın neyi bozacak?',
+      'Bu karar zincirleme olarak neyi tetikler?',
+      'Bu karar nerede başarısızlıkla sonuçlanır? En büyük risk ne?'
+    ]
+  },
+  8: {
     yontem: 'Algoritmik Düşünme',
     yanilgilar: [
       { ad: 'Sonuç yanlılığı', aciklama: 'KPI iyileştiyse karar doğru sanılır; şans, başarı gibi görünür.', panzehir: 'Bu kararı bugün tekrar alsam yine alır mıydım — süreç doğru muydu?' },
@@ -109,31 +128,24 @@ const EN = {
     ]
   },
   2: {
-    yontem: 'Systems Thinking',
+    yontem: 'Systems + Design Thinking',
     yanilgilar: [
       { ad: 'Oversimplification', aciklama: "A complex system gets reduced to a linear story of 'this happened because that happened'.", panzehir: 'Is a single driver producing this outcome, or are the drivers feeding each other?' },
-      { ad: 'Availability bias', aciklama: 'Visible drivers get listed; drivers working silently go unnoticed.', panzehir: 'Which driver did we leave off the list simply because we do not measure it?' }
-    ],
-    sorular: [
-      'What system is operating behind this outcome?',
-      'Where else does this problem appear?',
-      'What does pinning this problem on one person hide?'
-    ]
-  },
-  3: {
-    yontem: 'Design Thinking',
-    yanilgilar: [
+      { ad: 'Availability bias', aciklama: 'Visible drivers get listed; drivers working silently go unnoticed.', panzehir: 'Which driver did we leave off the list simply because we do not measure it?' },
       { ad: 'Representativeness bias', aciklama: 'Because the situation resembles a mental pattern, it gets explained by that pattern; similarity is mistaken for truth.', panzehir: 'Did we actually observe this, or are we matching it to a familiar pattern?' },
       { ad: 'Detachment from the field', aciklama: 'A mental model speaks instead of the real user / the person doing the work.', panzehir: 'Did we verify this on site with the person doing the work (Gemba)?' }
     ],
     sorular: [
+      'What system is operating behind this outcome?',
+      'Where else does this problem appear?',
+      'What does pinning this problem on one person hide?',
       'Did we actually observe this, or are we assuming it?',
       'Would this finding survive if we went to the field?',
       'Is the real behavior the same as what we think it is?',
       'Is this finding data or interpretation?'
     ]
   },
-  4: {
+  3: {
     yontem: 'Critical Thinking',
     yanilgilar: [
       { ad: 'Confirmation bias', aciklama: 'Data supporting the idea is selected, contradicting data is devalued; the process stops being inquiry and becomes evidence collection.', panzehir: 'If we tried to prove this finding wrong, which data would we look at?' },
@@ -145,7 +157,7 @@ const EN = {
       'Is this finding data or interpretation?'
     ]
   },
-  5: {
+  4: {
     yontem: 'Systems Thinking',
     yanilgilar: [
       { ad: 'Single-cause reduction', aciklama: 'A multi-layered structure gets pinned on one cause; the problem is not solved, it relocates.', panzehir: 'If we removed this root cause, would the problem truly end?' },
@@ -157,21 +169,46 @@ const EN = {
       'What does pinning this problem on one person hide?'
     ]
   },
+  5: {
+    yontem: 'First-Principles Thinking',
+    yanilgilar: [
+      { ad: 'Confirmation bias', aciklama: 'Criteria and weights get chosen so that the favorite solution wins; the matrix does not make the decision, it decorates it.', panzehir: 'If we had written these criteria before seeing any option, would the list be the same?' },
+      { ad: 'Fixation on the measurable', aciklama: 'What is easy to measure becomes a criterion; important but hard-to-measure effects (risk, adoption, permanence) stay off the list.', panzehir: 'Which important outcome did we leave out simply because it is hard to measure?' }
+    ],
+    sorular: [
+      'Did we write these criteria before looking at the solutions?',
+      'How will we measure the difference between a score of 1 and a score of 5 on this criterion?',
+      'Removing which criterion would change the decision?',
+      'Is the priority of the stakeholder who pays for this decision among the criteria?'
+    ]
+  },
   6: {
-    yontem: 'Lateral + Second-Order Thinking',
+    yontem: 'Lateral Thinking',
     yanilgilar: [
       { ad: 'Overconfidence bias', aciklama: "As experience grows, the need to generate alternatives shrinks; a single solution gets accepted as 'right'.", panzehir: 'Where does this decision end in failure? What is the biggest risk?' },
-      { ad: 'Status quo & sunk cost', aciklama: 'The familiar is preferred over the better; past investment dictates the future.', panzehir: 'If we had never started this, would we still choose this option today?' },
-      { ad: 'Short-termism', aciklama: 'The immediate goal overshadows indirect and long-term effects.', panzehir: 'What does what we gain today cost us a year from now?' }
+      { ad: 'Anchoring', aciklama: 'The first solution that comes to mind becomes the anchor; later alternatives turn into small variations of it.', panzehir: 'Are these options really different, or three versions of the same idea?' }
     ],
     sorular: [
       'What would a completely different solution look like? What if we did the exact opposite?',
       'How would another industry solve this?',
-      'This decision is good today — what does it break tomorrow?',
-      'What does this decision trigger in a chain?'
+      'Which root cause does this option eliminate, and which does it leave open?',
+      'How could we test this at small scale, cheaply and quickly?'
     ]
   },
   7: {
+    yontem: 'Second-Order Thinking',
+    yanilgilar: [
+      { ad: 'Status quo & sunk cost', aciklama: 'The familiar is preferred over the better; past investment dictates the future.', panzehir: 'If we had never started this, would we still choose this option today?' },
+      { ad: 'Short-termism', aciklama: 'The immediate goal overshadows indirect and long-term effects.', panzehir: 'What does what we gain today cost us a year from now?' },
+      { ad: 'Confirmation bias', aciklama: 'Scores get assigned so that the pre-selected alternative wins; conflicting evidence is played down.', panzehir: 'If someone who dislikes this decision had done the scoring, which cells would change?' }
+    ],
+    sorular: [
+      'This decision is good today — what does it break tomorrow?',
+      'What does this decision trigger in a chain?',
+      'Where does this decision end in failure? What is the biggest risk?'
+    ]
+  },
+  8: {
     yontem: 'Algorithmic Thinking',
     yanilgilar: [
       { ad: 'Outcome bias', aciklama: 'If the KPI improved, the decision is assumed right; luck looks like success.', panzehir: 'Would I make this decision again today — was the process right?' },
@@ -185,7 +222,7 @@ const EN = {
   }
 };
 
-/** Adımın Zihin Kontrolü içeriği (1-7); Adım 8 için null. */
+/** Adımın Zihin Kontrolü içeriği (1-8); rapor görünümü için null. */
 export function mindCheckFor(step, lang) {
   return (lang === 'en' ? EN : TR)[step] || null;
 }
@@ -201,7 +238,7 @@ export function mindCheckPromptBlock(step) {
     + '\nKullanıcının girdilerinde bu yanılgıların izini gördüğünde nazikçe ama açıkça işaret et ve panzehir sorusunu sor. Kullanıcı hızlı/otomatik düşünüyorsa yavaşlamasını iste.';
 }
 
-/** Adım 6 karar öncesi kontrol soruları (precheck p1-p3). */
+/** Adım 7 karar öncesi kontrol soruları (precheck p1-p3). */
 export function preCheckItemsFor(lang) {
   if (lang === 'en') {
     return [

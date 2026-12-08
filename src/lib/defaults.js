@@ -65,10 +65,11 @@ export function blankCase(name, lang) {
   }
   return {
     name: name || 'Benim Çalışmam',
+    flowV: 2,
     mode: 'full',
     triage: { cost: '', benefit: '', urgency: '' },
     timing: { reversal: '', window: '', stopSignal: '' },
-    problem: { statement: '', geo: '', time: '', brand: '', kpiName: '', target: '', actual: '', direction: '', unit: '', targetHigh: '' },
+    problem: { statement: '', importance: '', geo: '', time: '', brand: '', kpiName: '', target: '', actual: '', direction: '', unit: '', targetHigh: '' },
     drivers: [], driverAnalysis: [], sipoc: [], findings: [],
     whys: ['', '', '', '', ''],
     whyChains: [],
@@ -84,7 +85,8 @@ export function blankCase(name, lang) {
     thinking: { assume: '', alt: '', cost: '' },
     spec: { nerede: { v: '', y: '' }, zaman: { v: '', y: '' }, kirilim: { v: '', y: '' }, buyukluk: { v: '', y: '' }, degisiklik: '' },
     containment: { action: '', owner: '', until: '', removed: false },
-    actions: [], tracking: [], retro: { valid: '', worked: '', process: '', lessons: '' }
+    actions: [], tracking: [], retro: { valid: '', worked: '', process: '', lessons: '' },
+    standard: { what: '', owner: '', date: '', spread: '', check: '' }
   };
 }
 
@@ -92,7 +94,10 @@ export function exampleCase(lang) {
   if (lang === 'en') return exampleCaseEn();
   return {
     name: 'Örnek Çalışma',
+    flowV: 2,
+    standard: { what: '', owner: '', date: '', spread: '', check: '' },
     problem: {
+      importance: "Her ek gün, sezon ürününün rafa geç girmesi demek: stok devir hızı düşüyor, temel hazır giyimde mağaza bulunurluğu bozuluyor ve stok riski doğan siparişlerde hava kargoya geçmek ek maliyet yaratıyor.",
       statement: "İthalat uçtan uca yol süresi hedefi (Uzakdoğu'daki üreticiden Türkiye'de antrepo teslime kadar) 45 gün olmasına rağmen, gerçekleşen ortalama 65 gün olmuştur. 20 günlük sapma stok devir hızını ve mağaza bulunurluğunu olumsuz etkilemektedir.",
       geo: "Uzakdoğu menşei (Çin, Bangladeş) → Türkiye; en yüksek sapma Bangladeş çıkışlı yüklemelerde",
       time: "2026 Q1–Q2 gemi yüklemeleri",
@@ -181,9 +186,9 @@ export function exampleCase(lang) {
       }
     ],
     alternatives: [
-      { name: "Evrak kontrol listesi + şablon seti + emir tekrarı ile üretici evrak sürecini standardize et", method: "Best practice adaptasyonu", note: "Checklist Manifesto yaklaşımı; üretici onboarding'ine evrak eğitimi eklenir. Düşük maliyet, hemen başlanabilir." },
-      { name: "Ara milestone KPI'ları + haftalık kontrol kulesi (booking→yükleme, varış→beyan hedefleri)", method: "Sistem düşüncesi", note: "Süreç sahibi atanır; sapmalar haftalık görünür kılınır, eskalasyon kuralı tanımlanır." },
-      { name: "Beyanname öncesi dijital evrak akışı / ön-beyan otomasyonu (e-konşimento)", method: "Algoritmik düşünce", note: "Orijinal evrak beklemeden dijital setle ön hazırlık; BT ve gümrük müşaviri ile pilot gerekir, orta vadeli." }
+      { name: "Evrak kontrol listesi + şablon seti + emir tekrarı ile üretici evrak sürecini standardize et", method: "Best practice adaptasyonu", note: "Checklist Manifesto yaklaşımı; üretici onboarding'ine evrak eğitimi eklenir. Düşük maliyet, hemen başlanabilir.", test: "İlk 10 Bangladeş yüklemesinde pilot: ilk seferde eksiksiz evrak oranı %75'in üzerine çıkıyor mu?", rcs: [2, 1] },
+      { name: "Ara milestone KPI'ları + haftalık kontrol kulesi (booking→yükleme, varış→beyan hedefleri)", method: "Sistem düşüncesi", note: "Süreç sahibi atanır; sapmalar haftalık görünür kılınır, eskalasyon kuralı tanımlanır.", test: "4 haftalık kontrol kulesi denemesi: booking→yükleme ve varış→beyan süreleri haftalık ölçülünce kısalıyor mu?", rcs: [0] },
+      { name: "Beyanname öncesi dijital evrak akışı / ön-beyan otomasyonu (e-konşimento)", method: "Algoritmik düşünce", note: "Orijinal evrak beklemeden dijital setle ön hazırlık; BT ve gümrük müşaviri ile pilot gerekir, orta vadeli.", test: "Tek gümrük müşaviriyle fizibilite: dijital evrak setiyle beyanname açılışı kaç gün öne çekilebiliyor?", rcs: [2] }
     ],
     criteria: [
       { name: "Etki (sapmayı azaltma potansiyeli)", weight: "40", yon: "yuksek", d1: "Sapmayı 2 günden az azaltır", d3: "Sapmayı 5-10 gün azaltır", d5: "Sapmayı 10+ gün azaltır", source: "Pareto katkı tahminleri (B1-B3) ve pilot sonuçları" },
@@ -234,7 +239,10 @@ export function exampleCase(lang) {
 function exampleCaseEn() {
   return {
     name: 'Example Case',
+    flowV: 2,
+    standard: { what: '', owner: '', date: '', spread: '', check: '' },
     problem: {
+      importance: "Every extra day means seasonal product reaches the shelf late: inventory turnover drops, on-shelf availability in core apparel suffers, and switching at-risk orders to air freight adds cost.",
       statement: "The end-to-end import lead time target (from the manufacturer in the Far East to bonded-warehouse delivery in Türkiye) is 45 days, but the realized average is 65 days. The 20-day gap is hurting stock turnover and store availability.",
       geo: "Far East origin (China, Bangladesh) → Türkiye; the largest gap is on shipments departing Bangladesh",
       time: "2026 Q1–Q2 vessel loadings",
@@ -323,9 +331,9 @@ function exampleCaseEn() {
       }
     ],
     alternatives: [
-      { name: "Standardize the manufacturer document process with a checklist + template set + read-back", method: "Best-practice adaptation", note: "Checklist Manifesto approach; documentation training added to manufacturer onboarding. Low cost, can start immediately." },
-      { name: "Intermediate milestone KPIs + weekly control tower (booking→loading, arrival→declaration targets)", method: "Systems thinking", note: "A process owner is assigned; deviations become visible weekly, an escalation rule is defined." },
-      { name: "Digital document flow / pre-declaration automation before the declaration (e-B/L)", method: "Algorithmic thinking", note: "Preparation starts with the digital set without waiting for originals; needs a pilot with IT and the customs broker, medium term." }
+      { name: "Standardize the manufacturer document process with a checklist + template set + read-back", method: "Best-practice adaptation", note: "Checklist Manifesto approach; documentation training added to manufacturer onboarding. Low cost, can start immediately.", test: "Pilot on the first 10 Bangladesh shipments: does the first-time-complete document rate rise above 75%?", rcs: [2, 1] },
+      { name: "Intermediate milestone KPIs + weekly control tower (booking→loading, arrival→declaration targets)", method: "Systems thinking", note: "A process owner is assigned; deviations become visible weekly, an escalation rule is defined.", test: "4-week control tower trial: do booking→loading and arrival→declaration times shorten once measured weekly?", rcs: [0] },
+      { name: "Digital document flow / pre-declaration automation before the declaration (e-B/L)", method: "Algorithmic thinking", note: "Preparation starts with the digital set without waiting for originals; needs a pilot with IT and the customs broker, medium term.", test: "Feasibility with one customs broker: how many days earlier can the declaration open with the digital document set?", rcs: [2] }
     ],
     criteria: [
       { name: "Impact (potential to close the gap)", weight: "40", yon: "yuksek", d1: "Reduces the gap by less than 2 days", d3: "Reduces the gap by 5-10 days", d5: "Reduces the gap by 10+ days", source: "Pareto contribution estimates (F1-F3) and pilot results" },
@@ -379,6 +387,8 @@ function exampleCaseEn() {
 export function exampleCase2() {
   return {
     name: 'Örnek Çalışma 2 — GDA Stok Uyumu',
+    flowV: 2,
+    standard: { what: '', owner: '', date: '', spread: '', check: '' },
     mode: 'full',
     triage: { cost: 'yuksek', benefit: 'yuksek', urgency: 'yuksek' },
     timing: {
@@ -387,6 +397,7 @@ export function exampleCase2() {
       stopSignal: 'Kök nedenler bulgularla doğrulanıp zorunlu GDA kontrol noktası pilotu test edildiğinde bilgi toplamayı bırakıp kararı uygula.'
     },
     problem: {
+      importance: "Beyanname-stok uyumsuzluğu doğrudan gümrük mevzuatı riski taşıyor: denetimde ceza ve antrepo yetkisinin askıya alınması ihtimali var; ayrıca her uyumsuz adet manuel düzeltme iş yükü ve sevk gecikmesi yaratıyor.",
       statement: "Antrepo operasyonlarında GDA (gümrük denetimindeki alan) stok uyumu hedefi sıfır uyumsuzluk olmasına rağmen, WMS geçişi sonrasında aylık ortalama 1.850 adet üründe beyanname-stok uyumsuzluğu (GDA fazlası/eksiği) tespit edilmektedir. Uyumsuzluklar gümrük uyum riski doğurmakta; tek bir barkodun analizi 45 dakika sürmekte ve düzeltme çalışmaları operasyonu yavaşlatmaktadır.",
       geo: "İki antrepo tesisi (A ve B); en yüksek yoğunluk çift WMS kullanılan A tesisinde",
       time: "WMS (Faz-2) geçişinden bu yana — 2026 Q1–Q3",
@@ -517,9 +528,9 @@ export function exampleCase2() {
       }
     ],
     alternatives: [
-      { name: "GDA Program Ofisi: tek yönetici sahip, fonksiyonlar arası yönetişim ve haftalık yönlendirme komitesi", method: "Sistem düşüncesi", note: "IT, ithalat, operasyon, uyum ve stok ekiplerini tek yönetişim altında toplar; sahiplik dağınıklığını kökten çözer. Düşük maliyet, üst yönetim kararı gerektirir." },
-      { name: "WMS'e önleyici kontroller paketi: zorunlu GDA onay noktası, otomatik karantina, sayaç-beyanname otomatik mutabakatı, barkod bazlı GDA raporu", method: "Algoritmik düşünce", note: "Hataları oluşmadan engeller (poka-yoke); IT geliştirme kapasitesi ve Faz-2 önceliklendirmesi gerektirir." },
-      { name: "RFID ve dijital izlenebilirlik yatırımı: statü takibi otomasyonu, menşei ülke yükleme doğrulaması", method: "Best practice adaptasyonu", note: "Manuel takibi kökten kaldırır; yüksek yatırım ve uzun devreye alma süresi (12+ ay), orta vadeli." }
+      { name: "GDA Program Ofisi: tek yönetici sahip, fonksiyonlar arası yönetişim ve haftalık yönlendirme komitesi", method: "Sistem düşüncesi", note: "IT, ithalat, operasyon, uyum ve stok ekiplerini tek yönetişim altında toplar; sahiplik dağınıklığını kökten çözer. Düşük maliyet, üst yönetim kararı gerektirir.", test: "Tek antrepoda 6 haftalık pilot: haftalık yönlendirme komitesiyle açık GDA taleplerinin kapanma süresi kısalıyor mu?", rcs: [0, 3, 4] },
+      { name: "WMS'e önleyici kontroller paketi: zorunlu GDA onay noktası, otomatik karantina, sayaç-beyanname otomatik mutabakatı, barkod bazlı GDA raporu", method: "Algoritmik düşünce", note: "Hataları oluşmadan engeller (poka-yoke); IT geliştirme kapasitesi ve Faz-2 önceliklendirmesi gerektirir.", test: "Tek ürün grubunda zorunlu GDA onayı ve karantina kuralı: o gruptaki aylık uyumsuzluk adedi düşüyor mu?", rcs: [1, 2] },
+      { name: "RFID ve dijital izlenebilirlik yatırımı: statü takibi otomasyonu, menşei ülke yükleme doğrulaması", method: "Best practice adaptasyonu", note: "Manuel takibi kökten kaldırır; yüksek yatırım ve uzun devreye alma süresi (12+ ay), orta vadeli.", test: "Tek üretici ve tek hatta RFID denemesi: menşei doğrulama ve statü takibi hataları ne kadar azalıyor?", rcs: [5, 1] }
     ],
     criteria: [
       { name: "Etki (uyumsuzluğu azaltma potansiyeli)", weight: "40", yon: "yuksek", d1: "Uyumsuzluğu %10'dan az azaltır", d3: "Uyumsuzluğu yarıya indirir", d5: "Uyumsuzluğu %80+ azaltır", source: "Bulgu payları (B1-B4) ve kök neden beklenen etkileri" },
@@ -656,29 +667,31 @@ export const CASE_TEMPLATES = [
 ];
 
 export const STEPS = [
-  { title: 'Problem Tanımı', sub: 'Problem ifadesi + kapsam + KPI farkı', desc: '"Ne oldu?" sorusunun cevabını, sapmanın hangi kırılımda oluştuğunu ve ölçülmüş KPI farkını netleştirin. Çözüm ve neden bu adıma girmez.' },
-  { title: 'İş Sürücüsü Haritalama', sub: 'Ana etkenler ve süreçler', desc: 'Sonucu sürükleyen ana iş sürücülerini (business driver) ve ilgili süreçleri haritalayın. İşi yapanlara sorun, mümkünse yerinde gözlem yapın.' },
-  { title: 'İş Sürücüsü Analizi', sub: 'Alt bileşenler + SIPOC', desc: 'Etkisi en büyük iş sürücülerinin hangi alt bileşeninde sorun olduğunu, SIPOC (tedarikçi-girdi-süreç-çıktı-müşteri) analiziyle girdi kalitesini de kontrol ederek belirleyin.' },
-  { title: 'Problem Bulguları', sub: 'Veriye dayalı sapmalar', desc: 'Varsayımları bırakıp veriye dayalı, ölçülmüş ve doğrulanmış spesifik sapmaları (alt problemleri) ortaya koyun.' },
-  { title: 'Kök Neden Analizi', sub: '5 Neden + kılçık + prensipler', desc: 'Sapmaların neden oluştuğunu 5 Neden ve balık kılçığı ile analiz edin; kök nedeni dışarıda değil önce kendi yetkinlik ve prensiplerimizdeki gelişim alanlarında arayın.' },
-  { title: 'Karşı Önlemler ve Karar', sub: 'Alternatifler + karar matrisi', desc: 'Doğru düşünme yöntemleriyle alternatif çözümler üretin, karar kriterlerine göre yarıştırın ve akıl yürüterek en doğru çözümü önerin.' },
-  { title: 'İzleme ve Retrospektif', sub: 'Aksiyon durumu + KPI trendi', desc: "Döngüyü kapatın: aksiyonların ilerlemesini ve KPI'ın hedefe kapanışını izleyin; kök neden ve karşı önlem doğru muydu — retrospektifle değerlendirin." },
+  { title: 'Problem Tanımı', sub: 'Kapsam + büyüklük + önem', desc: '"Ne olması gerekirken ne oldu?" sorusunu cevaplayın: sapmanın kapsamını, ölçülmüş büyüklüğünü (KPI farkı) ve neden önemli olduğunu netleştirin. Çözüm ve neden bu adıma girmez.' },
+  { title: 'İş Sürücüleri', sub: 'Sürücü haritası + alt bileşenler', desc: 'Sonucu sürükleyen ana iş sürücülerini (business driver) haritalayın; etkisi en büyük sürücülerin hangi alt bileşeninde sorun olduğunu ve SIPOC ile girdi kalitesini inceleyin. İşi yapanlara sorun, mümkünse yerinde gözlem yapın.' },
+  { title: 'Alt Problemler', sub: 'Ölçülmüş bulgular + öncelik', desc: 'Varsayımları bırakıp asıl çözülmesi gereken alt problemleri veriye dayalı, ölçülmüş bulgular olarak yazın; sapmaya katkılarına göre (Pareto) önceliklendirin.' },
+  { title: 'Kök Neden Analizi', sub: '5 Neden + kılçık + doğrulama', desc: 'Öncelikli alt problemlerin neden oluştuğunu 5 Neden ve balık kılçığı ile analiz edin, kök nedenleri kanıtla doğrulayın; kök nedeni dışarıda değil önce kendi yetkinlik ve prensiplerimizdeki gelişim alanlarında arayın.' },
+  { title: 'Karar Kriterleri', sub: 'Ölçülebilir kriterler + ağırlık', desc: 'Çözümlere bakmadan önce neye göre seçeceğinizi belirleyin: ölçülebilir kriterler, ağırlıkları ve 1-3-5 puanın ne anlama geldiği. Kriterleri seçeneklerden önce yazmak, gözde çözüme göre kriter uydurmayı önler.' },
+  { title: 'Çözüm Seçenekleri', sub: 'Alternatifler + test önerileri', desc: 'Doğrulanmış kök nedenleri giderecek birden fazla alternatif çözüm üretin; her birinin hangi kök nedeni hedeflediğini ve küçük ölçekte nasıl test edileceğini yazın. Gerekirse sorunu büyütmeyecek geçici önlemi devreye alın.' },
+  { title: 'Karar', sub: 'Karar matrisi + gerekçe', desc: 'Seçenekleri kriterlere göre puanlayın, sonucu sorgulayın (ikinci düzey etkiler, kırmızı takım, pre-mortem) ve seçilen çözümü gerekçesiyle yazın.' },
+  { title: 'Uygulama ve Kalıcılaştırma', sub: 'Aksiyon + doğrulama + standart', desc: "Kim, neyi, ne zaman yapacak ve başarı nasıl doğrulanacak? Aksiyon planını yürütün, KPI'ın hedefe kapanışını ölçümle doğrulayın, retrospektifi yapın ve işe yarayan çözümü kalıcı standarda dönüştürün." },
   { title: 'Çalışma Raporu', sub: 'Özet + yazdır / PDF', desc: 'Tüm çalışmanız tek bir raporda derlendi. İsterseniz YZ ile yönetici özeti ekleyin, ardından yazdırın ya da PDF olarak kaydedip paydaşlarınızla paylaşın.' }
 ];
 
 export const AGENT_TITLES = [
-  'Problem Tanımlama Koçu', 'İş Sürücüsü Haritalama Uzmanı', 'Süreç Analizi Uzmanı (SIPOC)', 'Bulgu Doğrulama Uzmanı',
-  'Kök Neden Analizi Koçu', 'Karar Analizi Uzmanı', 'İzleme ve Retrospektif Koçu', 'Rapor Editörü'
+  'Problem Tanımlama Koçu', 'İş Sürücüsü ve Süreç Analizi Uzmanı', 'Bulgu Doğrulama Uzmanı', 'Kök Neden Analizi Koçu',
+  'Karar Kriterleri Uzmanı', 'Çözüm Tasarımı Koçu', 'Karar Analizi Uzmanı', 'Uygulama ve Kalıcılaştırma Koçu', 'Rapor Editörü'
 ];
 
 export const AGENT_INTROS = [
-  'Probleminiz hangi alanda olursa olsun (lojistik, pazarlama, teknoloji, operasyon, İK, finans…) ifadenizi birlikte netleştirelim: çözüm ya da neden içeriyor mu, ölçülebilir mi, kapsamı doğru mu — değerlendirmemi isteyin ya da soru sorun.',
-  'İş sürücüsü haritanızı eksiksizlik (MECE — birbirini dışlayan, bütünü kapsayan) açısından değerlendirir, gözden kaçmış olabilecek etkenleri ve kime ne sormanız gerektiğini öneririm.',
-  'Alt bileşen ve SIPOC analizinizi inceler, hangi metriklere ve girdi kalitesine bakmanız gerektiğini öneririm.',
-  'Bulgularınızın ölçülmüş ve kanıtlı olup olmadığını denetler, varsayım kalan yerleri işaretlerim.',
-  '5 Neden zincirinizin tutarlılığını denetler, kök nedeni kurum prensipleri ve yetkinlik gelişim alanlarıyla eşleştirmenize yardım ederim.',
-  'Alternatiflerinizi, kriterlerinizi ve puanlamanızı değerlendirir, karar gerekçenizin kök nedeni giderip gidermediğini sorgularım.',
-  'Aksiyon ilerlemenizi ve KPI trendinizi değerlendirir; karşı önlem işe yaramıyorsa erken uyarır, retrospektifinizi derinleştirecek soruları sorarım.',
+  'Probleminiz hangi alanda olursa olsun (lojistik, pazarlama, teknoloji, operasyon, İK, finans…) ifadenizi birlikte netleştirelim: çözüm ya da neden içeriyor mu, ölçülebilir mi, kapsamı doğru mu, neden önemli — değerlendirmemi isteyin ya da soru sorun.',
+  'İş sürücüsü haritanızı eksiksizlik (MECE — birbirini dışlayan, bütünü kapsayan) açısından değerlendirir; alt bileşen ve SIPOC analizinizde hangi metriklere ve girdi kalitesine bakmanız gerektiğini öneririm.',
+  'Alt problemlerinizin (bulguların) ölçülmüş ve kanıtlı olup olmadığını denetler, varsayım kalan yerleri işaretler, önceliklendirmenizi sorgularım.',
+  '5 Neden zincirinizin tutarlılığını denetler, kök nedeni kurum prensipleri ve yetkinlik gelişim alanlarıyla eşleştirmenize ve kanıtla doğrulamanıza yardım ederim.',
+  'Karar kriterlerinizin ölçülebilir, birbirinden bağımsız ve doğru ağırlıklı olup olmadığını değerlendirir; 1-3-5 puan tanımlarını netleştirmenize yardım ederim.',
+  'Alternatiflerinizin kök nedenleri gerçekten hedefleyip hedeflemediğini sorgular, gözden kaçan seçenekleri ve her biri için küçük ölçekli test önerilerini getiririm.',
+  'Puanlamanızı ve karar gerekçenizi değerlendirir; kararın kök nedeni giderip gidermediğini, ikinci düzey etkilerini ve risklerini sorgularım.',
+  'Aksiyon planınızı (kim, ne, ne zaman), ilerlemenizi ve KPI trendinizi değerlendirir; karşı önlem işe yaramıyorsa erken uyarır, retrospektifinizi ve kalıcı standardınızı güçlendirecek soruları sorarım.',
   'Raporunuzun bütünsel tutarlılığını değerlendirir, eksik ya da zayıf bölümleri işaretler, sunum/paylaşım için öneriler veririm.'
 ];
 
@@ -704,29 +717,31 @@ export const WHY_PLACEHOLDERS = [
 // Veri şeması (key'ler) iki dilde de aynıdır; yalnız görünen metinler değişir.
 
 export const STEPS_EN = [
-  { title: 'Problem Definition', sub: 'Problem statement + scope + KPI gap', desc: 'Clarify the answer to "What happened?", which segment the deviation occurs in, and the measured KPI gap. Solutions and causes do not belong in this step.' },
-  { title: 'Business Driver Mapping', sub: 'Key drivers and processes', desc: 'Map the main business drivers behind the outcome and the related processes. Ask the people doing the work; observe on site if possible.' },
-  { title: 'Business Driver Analysis', sub: 'Subcomponents + SIPOC', desc: 'Determine which subcomponent of the highest-impact drivers is failing, checking input quality with a SIPOC (supplier-input-process-output-customer) analysis.' },
-  { title: 'Problem Findings', sub: 'Data-based deviations', desc: 'Drop the assumptions and lay out specific, measured and verified deviations (sub-problems) based on data.' },
-  { title: 'Root Cause Analysis', sub: '5 Whys + fishbone + principles', desc: 'Analyze why the deviations occur with 5 Whys and a fishbone; look for the root cause first in your own competencies and principles, not outside.' },
-  { title: 'Countermeasures and Decision', sub: 'Alternatives + decision matrix', desc: 'Generate alternative solutions with sound thinking methods, score them against decision criteria, and reason your way to the best solution.' },
-  { title: 'Tracking and Retrospective', sub: 'Action status + KPI trend', desc: "Close the loop: track action progress and the KPI's convergence to target; were the root cause and countermeasure right — evaluate with a retrospective." },
+  { title: 'Problem Definition', sub: 'Scope + size + importance', desc: 'Answer "What should have happened, and what happened instead?": clarify the scope of the deviation, its measured size (KPI gap) and why it matters. Solutions and causes do not belong in this step.' },
+  { title: 'Business Drivers', sub: 'Driver map + subcomponents', desc: 'Map the main business drivers behind the outcome; determine which subcomponent of the highest-impact drivers is failing and check input quality with SIPOC. Ask the people doing the work; observe on site if possible.' },
+  { title: 'Sub-problems', sub: 'Measured findings + priority', desc: 'Drop the assumptions and write the sub-problems that really need solving as measured, data-based findings; prioritize them by their contribution to the deviation (Pareto).' },
+  { title: 'Root Cause Analysis', sub: '5 Whys + fishbone + verification', desc: 'Analyze why the priority sub-problems occur with 5 Whys and a fishbone, and verify root causes with evidence; look for the root cause first in your own competencies and principles, not outside.' },
+  { title: 'Decision Criteria', sub: 'Measurable criteria + weights', desc: 'Before looking at solutions, decide how you will choose: measurable criteria, their weights and what a score of 1-3-5 means. Writing criteria before options prevents fitting criteria to a favorite solution.' },
+  { title: 'Solution Options', sub: 'Alternatives + test proposals', desc: 'Generate more than one alternative that would eliminate the verified root causes; write which root cause each one targets and how it can be tested at small scale. If needed, put a containment action in place so the problem does not grow.' },
+  { title: 'Decision', sub: 'Decision matrix + rationale', desc: 'Score the options against the criteria, challenge the result (second-order effects, red team, pre-mortem) and write the chosen solution with its rationale.' },
+  { title: 'Implementation and Standardization', sub: 'Actions + verification + standard', desc: "Who does what by when, and how will success be verified? Run the action plan, verify the KPI's convergence to target with measurements, hold the retrospective and turn the working solution into a permanent standard." },
   { title: 'Case Report', sub: 'Summary + print / PDF', desc: 'Your entire case is compiled into a single report. Optionally add an AI executive summary, then print or save as PDF and share with stakeholders.' }
 ];
 
 export const AGENT_TITLES_EN = [
-  'Problem Definition Coach', 'Business Driver Mapping Expert', 'Process Analysis Expert (SIPOC)', 'Finding Verification Expert',
-  'Root Cause Analysis Coach', 'Decision Analysis Expert', 'Tracking and Retrospective Coach', 'Report Editor'
+  'Problem Definition Coach', 'Business Driver and Process Analysis Expert', 'Finding Verification Expert', 'Root Cause Analysis Coach',
+  'Decision Criteria Expert', 'Solution Design Coach', 'Decision Analysis Expert', 'Implementation and Standardization Coach', 'Report Editor'
 ];
 
 export const AGENT_INTROS_EN = [
-  'Whatever your problem domain (logistics, marketing, technology, operations, HR, finance…), let\'s sharpen your statement together: does it contain a solution or a cause, is it measurable, is the scope right — ask for my assessment or ask a question.',
-  'I evaluate your driver map for completeness (MECE — mutually exclusive, collectively exhaustive), and suggest drivers you may have missed and who to ask what.',
-  'I review your subcomponent and SIPOC analysis and suggest which metrics and input-quality checks to look at.',
-  'I audit whether your findings are measured and evidenced, and flag what is still an assumption.',
-  'I check the consistency of your 5 Whys chain and help you match the root cause to company principles and competency gaps.',
-  'I evaluate your alternatives, criteria and scoring, and challenge whether your decision rationale actually eliminates the root cause.',
-  'I evaluate your action progress and KPI trend; I warn early if the countermeasure is not working and ask the questions that deepen your retrospective.',
+  'Whatever your problem domain (logistics, marketing, technology, operations, HR, finance…), let\'s sharpen your statement together: does it contain a solution or a cause, is it measurable, is the scope right, why does it matter — ask for my assessment or ask a question.',
+  'I evaluate your driver map for completeness (MECE — mutually exclusive, collectively exhaustive) and suggest which metrics and input-quality checks to look at in your subcomponent and SIPOC analysis.',
+  'I audit whether your sub-problems (findings) are measured and evidenced, flag what is still an assumption, and challenge your prioritization.',
+  'I check the consistency of your 5 Whys chain and help you match the root cause to company principles and competency gaps, and verify it with evidence.',
+  'I evaluate whether your decision criteria are measurable, independent and correctly weighted, and help you sharpen the 1-3-5 score definitions.',
+  'I challenge whether your alternatives really target the root causes, and bring options you may have missed plus a small-scale test proposal for each.',
+  'I evaluate your scoring and decision rationale; I challenge whether the decision eliminates the root cause, its second-order effects and its risks.',
+  'I evaluate your action plan (who, what, when), progress and KPI trend; I warn early if the countermeasure is not working and ask the questions that strengthen your retrospective and permanent standard.',
   'I evaluate the overall consistency of your report, flag missing or weak sections, and give suggestions for presenting/sharing.'
 ];
 

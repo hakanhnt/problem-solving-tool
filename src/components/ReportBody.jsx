@@ -1,4 +1,4 @@
-// Yazdırılabilir rapor gövdesi. Store'a bağlı DEĞİLDİR: Adım 8 kendi verisini,
+// Yazdırılabilir rapor gövdesi. Store'a bağlı DEĞİLDİR: rapor görünümü kendi verisini,
 // paylaşım görünümü (SharedView) ise linkten çözülen veriyi geçirir.
 // Dil bilgisi `lang` prop'u ile gelir (varsayılan 'tr').
 
@@ -87,6 +87,16 @@ export default function ReportBody({ c, principles, sections, companyName, summa
     { key: 'lessons', label: t('Öğrendiklerimiz / standarda bağlananlar', 'Lessons learned / items standardized') }
   ].filter(r => (retro[r.key] || '').trim());
 
+  const std = c.standard || {};
+  const STD_ROWS = [
+    { key: 'what', label: t('Standart', 'Standard') },
+    { key: 'owner', label: t('Sahibi', 'Owner') },
+    { key: 'date', label: t('Yürürlük', 'Effective') },
+    { key: 'check', label: t('Uyum denetimi', 'Adherence check') },
+    { key: 'spread', label: t('Yaygınlaştırma', 'Roll-out') }
+  ].filter(r => (std[r.key] || '').trim());
+  const critRows = (c.criteria || []).filter(cr => (cr.name || '').trim());
+
   const hasScores = M.rows.some(r => r.cells.some(cell => String(cell.value).trim() !== ''));
   const summary = (summaryText || (c.report && c.report.status === 'done' && c.report.text) || '').trim();
 
@@ -165,6 +175,9 @@ export default function ReportBody({ c, principles, sections, companyName, summa
           <div>
             <div style={secTitle}>{t('1 · PROBLEM TANIMI', '1 · PROBLEM DEFINITION')}</div>
             <div style={{ font: '13.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>{(c.problem.statement || '').trim() || '—'}</div>
+            {(c.problem.importance || '').trim() ? (
+              <div style={{ font: '12.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--ink-3)', marginTop: 6 }}><strong>{t('Önemi:', 'Why it matters:')}</strong> {c.problem.importance}</div>
+            ) : null}
             {dims.length ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 8 }}>
                 {dims.map(d => <div key={d.label} style={{ font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}><strong>{d.label}:</strong> {d.value}</div>)}
@@ -203,7 +216,7 @@ export default function ReportBody({ c, principles, sections, companyName, summa
 
         {drivers.length && on('driver') ? (
           <div>
-            <div style={secTitle}>{t('2 · İŞ SÜRÜCÜSÜ HARİTASI', '2 · BUSINESS DRIVER MAP')}</div>
+            <div style={secTitle}>{t('2 · İŞ SÜRÜCÜLERİ', '2 · BUSINESS DRIVERS')}</div>
             {(() => {
               const dm = driverMap(c);
               return (
@@ -234,7 +247,7 @@ export default function ReportBody({ c, principles, sections, companyName, summa
 
         {da.length && on('analiz') ? (
           <div>
-            <div style={secTitle}>{t('3 · İŞ SÜRÜCÜSÜ ANALİZİ', '3 · BUSINESS DRIVER ANALYSIS')}</div>
+            <div style={secTitle}>{t('İŞ SÜRÜCÜSÜ ANALİZİ', 'BUSINESS DRIVER ANALYSIS')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {da.map((d, i) => (
                 <div key={i} style={body}>
@@ -263,7 +276,7 @@ export default function ReportBody({ c, principles, sections, companyName, summa
 
         {findings.length && on('bulgu') ? (
           <div>
-            <div style={secTitle}>{t('4 · DOĞRULANMIŞ BULGULAR', '4 · VERIFIED FINDINGS')}</div>
+            <div style={secTitle}>{t('3 · ALT PROBLEMLER — DOĞRULANMIŞ BULGULAR', '3 · SUB-PROBLEMS — VERIFIED FINDINGS')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {findings.map((f, i) => (
                 <div key={i} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
@@ -314,7 +327,7 @@ export default function ReportBody({ c, principles, sections, companyName, summa
 
         {(whys.length || chains.length || fbRows.length) && on('kok') ? (
           <div>
-            <div style={secTitle}>{t('5 · KÖK NEDEN ANALİZİ (5 NEDEN)', '5 · ROOT CAUSE ANALYSIS (5 WHYS)')}</div>
+            <div style={secTitle}>{t('4 · KÖK NEDEN ANALİZİ (5 NEDEN)', '4 · ROOT CAUSE ANALYSIS (5 WHYS)')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {whys.map((w, i) => <div key={i} style={body}><strong style={{ color: 'var(--pri-soft-ink)' }}>{w.n}</strong> {w.text}</div>)}
             </div>
@@ -428,15 +441,47 @@ export default function ReportBody({ c, principles, sections, companyName, summa
           </div>
         ) : null}
 
-        {alts.length && on('karar') ? (
+        {critRows.length && on('karar') ? (
           <div>
-            <div style={secTitle}>{t('6 · ALTERNATİFLER VE KARAR', '6 · ALTERNATIVES AND DECISION')}</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '0 0 12px' }}>
-              {alts.map((a, i) => (
-                <div key={i} style={body}><strong>A{i + 1}</strong> · {a.name}{(a.method || '').trim() ? <span style={{ color: 'var(--muted)' }}> ({a.method})</span> : null}{(a.note || '').trim() ? <span style={{ color: 'var(--ink-4)' }}> — {a.note}</span> : null}</div>
+            <div style={secTitle}>{t('5 · KARAR KRİTERLERİ', '5 · DECISION CRITERIA')}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {critRows.map((cr, i) => (
+                <div key={i} style={body}>
+                  <strong>{cr.name}</strong> · {pct(cr.weight || '0')} · {cr.yon === 'dusuk' ? t('düşük iyi', 'lower is better') : t('yüksek iyi', 'higher is better')}
+                  {[['1', cr.d1], ['3', cr.d3], ['5', cr.d5]].some(x => (x[1] || '').trim()) ? (
+                    <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{[['1', cr.d1], ['3', cr.d3], ['5', cr.d5]].filter(x => (x[1] || '').trim()).map(x => x[0] + ' = ' + x[1]).join(' · ')}</div>
+                  ) : null}
+                </div>
               ))}
             </div>
+          </div>
+        ) : null}
 
+        {alts.length && on('karar') ? (
+          <div>
+            <div style={secTitle}>{t('6 · ÇÖZÜM SEÇENEKLERİ', '6 · SOLUTION OPTIONS')}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: '0 0 12px' }}>
+              {alts.map((a, i) => {
+                const linked = (a.rcs || []).filter(ri => ((c.rootCauses || [])[ri] || {}).text);
+                return (
+                  <div key={i} style={body}>
+                    <strong>A{i + 1}</strong> · {a.name}{(a.method || '').trim() ? <span style={{ color: 'var(--muted)' }}> ({a.method})</span> : null}{(a.note || '').trim() ? <span style={{ color: 'var(--ink-4)' }}> — {a.note}</span> : null}
+                    {linked.length ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Hedeflediği kök neden: ', 'Targets root cause: ')}{linked.map(ri => t('KN', 'RC') + (ri + 1)).join(', ')}</div> : null}
+                    {(a.test || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Test önerisi: ', 'Test proposal: ')}{a.test}</div> : null}
+                  </div>
+                );
+              })}
+            </div>
+
+            {(cont.action || '').trim() ? (
+              <div style={{ margin: '0 0 10px', font: '12.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>
+                <strong style={{ color: cont.removed ? 'var(--ok-ink)' : 'var(--warn-ink)' }}>{t('Geçici önlem', 'Containment')}{cont.removed ? t(' (kaldırıldı)', ' (removed)') : t(' (devrede)', ' (active)')}:</strong> {cont.action}
+                {(cont.owner || '').trim() ? <span style={{ color: 'var(--muted)' }}> — {cont.owner}</span> : null}
+                {(cont.until || '').trim() ? <span style={{ color: 'var(--muted)' }}> · {t('Kaldırma koşulu: ', 'Removal condition: ')}{cont.until}</span> : null}
+              </div>
+            ) : null}
+
+            <div style={{ ...secTitle, marginTop: 6 }}>{t('7 · KARAR', '7 · DECISION')}</div>
             {hasScores && (c.criteria || []).length ? (
               <div data-avoid-break="1" style={{ margin: '0 0 12px' }}>
                 <div style={{ font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', letterSpacing: '.4px', margin: '0 0 6px' }}>{t('KARAR MATRİSİ (1–5 · ağırlıklı toplam)', 'DECISION MATRIX (1–5 · weighted total)')}</div>
@@ -483,13 +528,6 @@ export default function ReportBody({ c, principles, sections, companyName, summa
               </div>
             ) : null}
 
-            {(cont.action || '').trim() ? (
-              <div style={{ margin: '0 0 10px', font: '12.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>
-                <strong style={{ color: cont.removed ? 'var(--ok-ink)' : 'var(--warn-ink)' }}>{t('Geçici önlem', 'Containment')}{cont.removed ? t(' (kaldırıldı)', ' (removed)') : t(' (devrede)', ' (active)')}:</strong> {cont.action}
-                {(cont.owner || '').trim() ? <span style={{ color: 'var(--muted)' }}> — {cont.owner}</span> : null}
-                {(cont.until || '').trim() ? <span style={{ color: 'var(--muted)' }}> · {t('Kaldırma koşulu: ', 'Removal condition: ')}{cont.until}</span> : null}
-              </div>
-            ) : null}
             {(c.decision.choice || '').trim() ? (
               <div style={{ background: 'var(--ok-soft)', border: '1px solid var(--ok-border)', borderRadius: 8, padding: '12px 14px' }}>
                 <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--ok)', letterSpacing: '.8px', margin: '0 0 6px' }}>{t('KARAR', 'DECISION')}</div>
@@ -554,7 +592,65 @@ export default function ReportBody({ c, principles, sections, companyName, summa
                 </div>
               </div>
             ) : null}
+          </div>
+        ) : null}
 
+        {simItems.length && on('benzer') ? (
+          <div>
+            <div style={secTitle}>{t('BENZER VAKALAR — YZ SENTEZİ', 'SIMILAR CASES — AI SYNTHESIS')}</div>
+            <div style={{ font: '11.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)', borderRadius: 6, padding: '6px 9px', margin: '0 0 8px' }}>
+              {t('Bu bölümdeki vakalar YZ\'nin genel bilgisinden sentezlenmiştir; kaynak doğrulaması yapılmamıştır. Emsal değil ilham olarak okuyun.', 'The cases in this section are synthesized from the AI\'s general knowledge; sources are not verified. Read them as inspiration, not precedent.')}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {simItems.map((v, i) => (
+                <div key={i} style={body}>
+                  <strong>{v.durum === 'basarili' ? t('✓ Başarılı — ', '✓ Succeeded — ') : v.durum === 'basarisiz' ? t('✗ Başarısız — ', '✗ Failed — ') : t('~ Karışık — ', '~ Mixed — ')}{v.baslik}</strong>
+                  {(v.baglam || '').trim() ? <span style={{ color: 'var(--ink-4)' }}> — {v.baglam}</span> : null}
+                  {(v.cozum || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Ne yaptılar: ', 'What they did: ')}{v.cozum}</div> : null}
+                  {(v.sonuc || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Ne oldu: ', 'What happened: ')}{v.sonuc}</div> : null}
+                  {(v.ders || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ok-ink)' }}>{t('Taşınabilir ders: ', 'Transferable lesson: ')}{v.ders}</div> : null}
+                  {(v.bag || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-4)' }}>{t('Vakayla bağ: ', 'Link to this case: ')}{v.bag}</div> : null}
+                  <div style={{ font: '600 10.5px/1.4 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)', marginTop: 3 }}>{t('⚠ YZ sentezi — kaynak doğrulanmadı; emsal değil ilham.', '⚠ AI synthesis — sources not verified; inspiration, not precedent.')}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {actions.length && on('karar') ? (
+          <div>
+            <div style={secTitle}>{t('8 · UYGULAMA — AKSİYON PLANI', '8 · IMPLEMENTATION — ACTION PLAN')}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {actions.map((a, i) => {
+                const p = prioMeta(a);
+                const late = isOverdue(a);
+                const STATUS_TR = { tamam: t('tamamlandı', 'completed'), devam: t('devam ediyor', 'in progress'), bekliyor: t('bekliyor', 'waiting'), gecikti: t('gecikti', 'delayed') };
+                const meta = [
+                  a.owner,
+                  (a.startDate || '').trim() ? t('başlangıç ', 'start ') + a.startDate : '',
+                  (a.dueDate || '').trim() ? t('termin ', 'due ') + a.dueDate : (a.due || ''),
+                  STATUS_TR[a.status] || '',
+                  p.score > -100 ? t(p.label, PRIO_LABELS_EN[p.label] || p.label) : ''
+                ].filter(Boolean).join(' · ');
+                return (
+                  <div key={i} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
+                    <div style={{ flex: 'none', background: late ? 'var(--alert)' : 'var(--pri)', color: 'var(--on-pri)', borderRadius: 4, font: '700 10px/1 Helvetica,Arial,sans-serif', padding: '4px 6px', marginTop: 2 }}>{i + 1}</div>
+                    <div style={body}>
+                      {a.text}{meta ? <span style={{ color: 'var(--muted)' }}> ({meta})</span> : null}
+                      {late ? <span style={{ color: 'var(--alert)', fontWeight: 700 }}> ⏰ {t('TERMİN GEÇTİ', 'PAST DUE')}{(a.delayReason || '').trim() ? ' — ' + a.delayReason : ''}</span> : null}
+                      {a.status !== 'tamam' && !late ? <span style={{ color: 'var(--warn-ink)' }}>{t(' — tamamlanmadı', ' — not completed')}</span> : null}
+                      {(a.successCriteria || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Başarı ölçütü: ', 'Success criterion: ')}{a.successCriteria}{(a.evidence || '').trim() ? t(' · Kanıt: ', ' · Evidence: ') + a.evidence : ''}</div> : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {(fmeaRows.length || ffD.length || ffR.length) && on('karar') ? (
+          <div>
+            <div style={secTitle}>{t('UYGULAMA RİSKLERİ', 'IMPLEMENTATION RISKS')}</div>
             {fmeaRows.length ? (
               <div data-avoid-break="1" style={{ marginTop: 12 }}>
                 <div style={{ font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', letterSpacing: '.4px', margin: '0 0 6px' }}>{t('FMEA — EN YÜKSEK RİSKLİ HATA TÜRLERİ (RPN = Ş×O×T)', 'FMEA — HIGHEST-RISK FAILURE MODES (RPN = S×O×D)')}</div>
@@ -611,62 +707,9 @@ export default function ReportBody({ c, principles, sections, companyName, summa
           </div>
         ) : null}
 
-        {simItems.length && on('benzer') ? (
+        {(trackRows.length || RETRO_ROWS.length || STD_ROWS.length || (c.tripwires || []).some(tw => (tw.condition || '').trim())) && on('izleme') ? (
           <div>
-            <div style={secTitle}>{t('BENZER VAKALAR — YZ SENTEZİ', 'SIMILAR CASES — AI SYNTHESIS')}</div>
-            <div style={{ font: '11.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)', borderRadius: 6, padding: '6px 9px', margin: '0 0 8px' }}>
-              {t('Bu bölümdeki vakalar YZ\'nin genel bilgisinden sentezlenmiştir; kaynak doğrulaması yapılmamıştır. Emsal değil ilham olarak okuyun.', 'The cases in this section are synthesized from the AI\'s general knowledge; sources are not verified. Read them as inspiration, not precedent.')}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {simItems.map((v, i) => (
-                <div key={i} style={body}>
-                  <strong>{v.durum === 'basarili' ? t('✓ Başarılı — ', '✓ Succeeded — ') : v.durum === 'basarisiz' ? t('✗ Başarısız — ', '✗ Failed — ') : t('~ Karışık — ', '~ Mixed — ')}{v.baslik}</strong>
-                  {(v.baglam || '').trim() ? <span style={{ color: 'var(--ink-4)' }}> — {v.baglam}</span> : null}
-                  {(v.cozum || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Ne yaptılar: ', 'What they did: ')}{v.cozum}</div> : null}
-                  {(v.sonuc || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Ne oldu: ', 'What happened: ')}{v.sonuc}</div> : null}
-                  {(v.ders || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ok-ink)' }}>{t('Taşınabilir ders: ', 'Transferable lesson: ')}{v.ders}</div> : null}
-                  {(v.bag || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-4)' }}>{t('Vakayla bağ: ', 'Link to this case: ')}{v.bag}</div> : null}
-                  <div style={{ font: '600 10.5px/1.4 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)', marginTop: 3 }}>{t('⚠ YZ sentezi — kaynak doğrulanmadı; emsal değil ilham.', '⚠ AI synthesis — sources not verified; inspiration, not precedent.')}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {actions.length && on('karar') ? (
-          <div>
-            <div style={secTitle}>{t('AKSİYON PLANI', 'ACTION PLAN')}</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {actions.map((a, i) => {
-                const p = prioMeta(a);
-                const late = isOverdue(a);
-                const STATUS_TR = { tamam: t('tamamlandı', 'completed'), devam: t('devam ediyor', 'in progress'), bekliyor: t('bekliyor', 'waiting'), gecikti: t('gecikti', 'delayed') };
-                const meta = [
-                  a.owner,
-                  (a.startDate || '').trim() ? t('başlangıç ', 'start ') + a.startDate : '',
-                  (a.dueDate || '').trim() ? t('termin ', 'due ') + a.dueDate : (a.due || ''),
-                  STATUS_TR[a.status] || '',
-                  p.score > -100 ? t(p.label, PRIO_LABELS_EN[p.label] || p.label) : ''
-                ].filter(Boolean).join(' · ');
-                return (
-                  <div key={i} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
-                    <div style={{ flex: 'none', background: late ? 'var(--alert)' : 'var(--pri)', color: 'var(--on-pri)', borderRadius: 4, font: '700 10px/1 Helvetica,Arial,sans-serif', padding: '4px 6px', marginTop: 2 }}>{i + 1}</div>
-                    <div style={body}>
-                      {a.text}{meta ? <span style={{ color: 'var(--muted)' }}> ({meta})</span> : null}
-                      {late ? <span style={{ color: 'var(--alert)', fontWeight: 700 }}> ⏰ {t('TERMİN GEÇTİ', 'PAST DUE')}{(a.delayReason || '').trim() ? ' — ' + a.delayReason : ''}</span> : null}
-                      {a.status !== 'tamam' && !late ? <span style={{ color: 'var(--warn-ink)' }}>{t(' — tamamlanmadı', ' — not completed')}</span> : null}
-                      {(a.successCriteria || '').trim() ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Başarı ölçütü: ', 'Success criterion: ')}{a.successCriteria}{(a.evidence || '').trim() ? t(' · Kanıt: ', ' · Evidence: ') + a.evidence : ''}</div> : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
-        {(trackRows.length || RETRO_ROWS.length || (c.tripwires || []).some(tw => (tw.condition || '').trim())) && on('izleme') ? (
-          <div>
-            <div style={secTitle}>{t('7 · İZLEME VE RETROSPEKTİF', '7 · TRACKING AND RETROSPECTIVE')}</div>
+            <div style={secTitle}>{t('DOĞRULAMA VE KALICILAŞTIRMA — İZLEME, RETROSPEKTİF, STANDART', 'VERIFICATION AND STANDARDIZATION — TRACKING, RETROSPECTIVE, STANDARD')}</div>
 
             {bars.length ? (
               <div style={{ margin: '0 0 10px' }}>
@@ -717,6 +760,13 @@ export default function ReportBody({ c, principles, sections, companyName, summa
                 </div>
               ))}
             </div>
+
+            {STD_ROWS.length ? (
+              <div data-avoid-break="1" style={{ marginTop: 12, border: '1px solid var(--ok-border)', background: 'var(--ok-soft)', borderRadius: 8, padding: '10px 13px' }}>
+                <div style={{ font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ok-ink)', letterSpacing: '.4px', margin: '0 0 6px' }}>{t('KALICI STANDART', 'PERMANENT STANDARD')}</div>
+                {STD_ROWS.map(r => <div key={r.key} style={body}><strong>{r.label}:</strong> {std[r.key]}</div>)}
+              </div>
+            ) : null}
           </div>
         ) : null}
 

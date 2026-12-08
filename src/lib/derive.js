@@ -91,14 +91,14 @@ export function statementChecks(problem, lang) {
   return [
     mk(/\d/.test(s), T('Sayısal / ölçülebilir ifade var', 'Contains a numeric / measurable statement'), T('Sayı yok — sapmayı ölçülebilir yazın (hedef vs gerçekleşen)', 'No numbers — state the gap measurably (target vs actual)')),
     mk(!solutionRe.test(s), T('Çözüm dili içermiyor', 'No solution language'), T('Çözüm dili içeriyor olabilir — "ne yapılmalı" değil "ne oldu" yazın', 'May contain solution language — write "what happened", not "what should be done"')),
-    mk(!causeRe.test(s), T('Neden / suçlama içermiyor', 'No cause / blame language'), T('Neden dili içeriyor olabilir — nedenler 5. adımın işidir', 'May contain cause language — causes belong to step 5')),
+    mk(!causeRe.test(s), T('Neden / suçlama içermiyor', 'No cause / blame language'), T('Neden dili içeriyor olabilir — nedenler 4. adımın işidir', 'May contain cause language — causes belong to step 4')),
     mk(s.trim().length >= 40, T('Yeterince spesifik görünüyor', 'Looks specific enough'), T('Çok kısa — ne, nerede, ne kadar sapma olduğunu ekleyin', 'Too short — add what, where, and how large the deviation is')),
     mk(!!((problem.target || '').toString().trim() && (problem.actual || '').toString().trim()), T('Hedef ve gerçekleşen girildi', 'Target and actual entered'), T('Hedef ve gerçekleşen değerleri aşağıya girin', 'Enter the target and actual values below'))
   ];
 }
 
 /**
- * Adım 4 Pareto — KPI sapmasına göre.
+ * Adım 3 Pareto — KPI sapmasına göre.
  * Payda olarak KPI sapma büyüklüğü kullanılır (varsa); bulguların kendi içindeki
  * dağılımı ayrıca verilir. Katkılar KPI ile AYNI BİRİMDE girilmelidir.
  * Döndürür null (çizilecek veri yok) ya da:
@@ -259,7 +259,7 @@ export function rcStatusMeta(status, lang) {
 
 /**
  * Uçtan uca izlenebilirlik: bulgu → kök neden → karar → aksiyon → KPI.
- * rows: bulgu satırları; issues: yapısal kopukluklar (denetimde ve Adım 8'de gösterilir).
+ * rows: bulgu satırları; issues: yapısal kopukluklar (denetimde ve raporda gösterilir).
  */
 export function traceability(c, lang) {
   const en = lang === 'en';
@@ -318,7 +318,7 @@ export function traceability(c, lang) {
     }
   });
   if (decisionSet && tracking.length === 0) {
-    issues.push({ type: 'kpi-dogrulamasiz', ref: 'KPI', text: en ? 'A decision was made but the countermeasure is not yet verified with KPI measurements (Step 7)' : 'Karar verilmiş ama karşı önlem henüz KPI ölçümüyle doğrulanmıyor (Adım 7)' });
+    issues.push({ type: 'kpi-dogrulamasiz', ref: 'KPI', text: en ? 'A decision was made but the countermeasure is not yet verified with KPI measurements (Step 8)' : 'Karar verilmiş ama karşı önlem henüz KPI ölçümüyle doğrulanmıyor (Adım 8)' });
   }
 
   return { rows, issues };
@@ -330,6 +330,23 @@ export function isOverdue(action, today) {
   if (!dd || action.status === 'tamam') return false;
   const t = today || new Date().toISOString().slice(0, 10);
   return dd < t;
+}
+
+/**
+ * Kök nedeni siler ve ona dizinle bağlı kayıtları düzeltir: çözüm seçeneklerinin kök neden
+ * bağları (alternatives[].rcs) ve aksiyonların bağlı kök nedeni (actions[].rcIdx) kayar ya da boşalır.
+ */
+export function removeRootCause(cc, i) {
+  (cc.rootCauses || []).splice(i, 1);
+  (cc.alternatives || []).forEach(a => {
+    if (Array.isArray(a.rcs)) a.rcs = a.rcs.filter(x => x !== i).map(x => (x > i ? x - 1 : x));
+  });
+  (cc.actions || []).forEach(a => {
+    if (String(a.rcIdx ?? '') === '') return;
+    const n = Number(a.rcIdx);
+    if (n === i) a.rcIdx = '';
+    else if (n > i) a.rcIdx = String(n - 1);
+  });
 }
 
 /** Çalışma olgunluğu — alan doluluğu değil, metodolojik durum. */
@@ -391,33 +408,45 @@ export function stepChecklist(c, step, lang) {
     add(T('Problem ifadesi yazıldı', 'Problem statement written'), ((c.problem || {}).statement || '').trim());
     add(T('Hedef ve gerçekleşen girildi', 'Target and actual entered'), g.hasGap);
     add(T('KPI yönü seçildi', 'KPI direction selected'), ((c.problem || {}).direction || '') !== '');
+    add(T('Problemin önemi yazıldı', 'Importance of the problem written'), ((c.problem || {}).importance || '').trim());
   } else if (step === 2) {
     add(T('En az 2 iş sürücüsü tanımlandı', 'At least 2 business drivers defined'), (c.drivers || []).filter(d => (d.name || '').trim()).length >= 2);
     add(T('YZ önerileri doğrulandı', 'AI suggestions verified'), !(c.drivers || []).some(d => d.src === 'yz' && !d.verified));
-  } else if (step === 3) {
     add(T('En az 1 alt bileşen analizi yapıldı', 'At least 1 subcomponent analyzed'), (c.driverAnalysis || []).some(d => (d.component || '').trim()));
-  } else if (step === 4) {
+  } else if (step === 3) {
     const f = (c.findings || []).filter(x => (x.text || '').trim());
     add(T('En az 1 ölçülmüş bulgu var', 'At least 1 measured finding'), f.length >= 1);
     add(T('Her bulgunun kanıt kaynağı var', 'Every finding has an evidence source'), f.length > 0 && f.every(x => (x.evidence || '').trim()));
     add(T('Sapmaya katkılar girildi (Pareto)', 'Contributions to the gap entered (Pareto)'), !!paretoData(c));
-  } else if (step === 5) {
+  } else if (step === 4) {
     const rcs = (c.rootCauses || []).filter(r => (r.text || '').trim());
     add(T('En az 1 kök neden yazıldı', 'At least 1 root cause written'), rcs.length >= 1);
     add(T('Kök nedenler bulgulara bağlandı', 'Root causes linked to findings'), rcs.length > 0 && rcs.every(r => (r.findings || []).length));
     add(T('En az biri veriyle destekleniyor/doğrulandı', 'At least one supported by data / verified'), rcs.some(r => ['destekleniyor', 'test-edildi', 'dogrulandi'].includes(r.status)));
+  } else if (step === 5) {
+    const cr = (c.criteria || []).filter(x => (x.name || '').trim());
+    add(T('En az 2 karar kriteri tanımlandı', 'At least 2 decision criteria defined'), cr.length >= 2);
+    add(T('Kriter ağırlıkları %100', 'Criterion weights sum to 100%'), cr.length > 0 && decisionMatrix(c).valid);
+    add(T('Her kriterin puan tanımı var (1 ve 5 ne demek)', 'Every criterion has score definitions (what 1 and 5 mean)'), cr.length > 0 && cr.every(x => (x.d1 || '').trim() && (x.d5 || '').trim()));
   } else if (step === 6) {
-    const M = decisionMatrix(c);
-    add(T('En az 2 alternatif üretildi', 'At least 2 alternatives generated'), (c.alternatives || []).filter(a => (a.name || '').trim()).length >= 2);
-    add(T('Kriter ağırlıkları %100', 'Criterion weights sum to 100%'), M.valid);
-    add(T('Karar ve gerekçesi yazıldı', 'Decision and rationale written'), ((c.decision || {}).choice || '').trim() && ((c.decision || {}).rationale || '').trim());
+    const alts = (c.alternatives || []).filter(a => (a.name || '').trim());
+    add(T('En az 2 alternatif üretildi', 'At least 2 alternatives generated'), alts.length >= 2);
+    add(T('Her alternatif bir kök nedene bağlandı', 'Every alternative linked to a root cause'), alts.length > 0 && alts.every(a => (a.rcs || []).length));
+    add(T('Her alternatifin test önerisi var', 'Every alternative has a test proposal'), alts.length > 0 && alts.every(a => (a.test || '').trim()));
   } else if (step === 7) {
-    add(T('Aksiyon durumları işaretlendi', 'Action statuses marked'), (c.actions || []).some(a => a.status));
+    const M = decisionMatrix(c);
+    const scored = M.valid && M.rows.length >= 2 && M.rows.every(r => r.cells.length && r.cells.every(x => num(x.value) !== null));
+    add(T('Alternatifler kriterlere göre puanlandı', 'Alternatives scored against the criteria'), scored);
+    add(T('Karar ve gerekçesi yazıldı', 'Decision and rationale written'), ((c.decision || {}).choice || '').trim() && ((c.decision || {}).rationale || '').trim());
+  } else if (step === 8) {
+    const acts = (c.actions || []).filter(a => (a.text || '').trim());
+    add(T('Aksiyonların sorumlusu ve termini var', 'Actions have an owner and a due date'), acts.length > 0 && acts.every(a => (a.owner || '').trim() && ((a.dueDate || a.due || '') + '').trim()));
     add(T('En az 1 KPI ölçümü girildi', 'At least 1 KPI measurement entered'), (c.tracking || []).some(t => num(t.value) !== null));
     add(T('Retrospektif yazıldı', 'Retrospective written'), Object.values(c.retro || {}).some(v => (v || '').trim()));
+    add(T('Kalıcı standart tanımlandı', 'Permanent standard defined'), ((c.standard || {}).what || '').trim());
   } else {
-    // Boş çalışmada izlenecek bir şey olmadığından izlenebilirlik boşluğu da çıkmaz;
-    // adımın "tamam" sayılması için önce raporlanacak içerik gerekir.
+    // Rapor görünümü (REPORT_STEP). Boş çalışmada izlenecek bir şey olmadığından izlenebilirlik
+    // boşluğu da çıkmaz; "tamam" sayılması için önce raporlanacak içerik gerekir.
     const hasContent = ((c.problem || {}).statement || '').trim() && (c.rootCauses || []).some(r => (r.text || '').trim());
     add(T('Raporlanacak içerik var (problem ifadesi ve en az 1 kök neden)', 'There is content to report (problem statement and at least 1 root cause)'), hasContent);
     add(T('İzlenebilirlik sorunları giderildi', 'Traceability issues resolved'), traceability(c).issues.length === 0);
@@ -457,7 +486,7 @@ export function confidenceScore(c, lang) {
   return { total, label, checks: checks.map(ch => ({ label: ch.label, pct: Math.round(ch.score * 100) })) };
 }
 
-/** Adım 7 KPI trend çubukları — yöne duyarlı. */
+/** Adım 8 KPI trend çubukları — yöne duyarlı. */
 export function trackingBars(c) {
   const g = gapInfo(c.problem || {});
   const rows = (c.tracking || []).map(x => ({ label: x.label || '—', v: num(x.value) })).filter(x => x.v !== null);
@@ -488,7 +517,7 @@ export function trackingGapText(c, lang) {
   return T('Son ölçüm: ', 'Last measurement: ') + last + ' · ' + virt.remainText;
 }
 
-/** Adım 2 iş sürücüsü haritası: KPI → sürücü → (Adım 3'ten) alt bileşen ağacı. */
+/** Adım 2 iş sürücüsü haritası: KPI → sürücü → alt bileşen ağacı. */
 export function driverMap(c) {
   return (c.drivers || []).filter(d => (d.name || '').trim()).map(d => {
     const subs = (c.driverAnalysis || [])

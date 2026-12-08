@@ -1,6 +1,6 @@
 // A3 tek sayfa raporu — Toyota A3 düzeni: solda Plan (arka plan, mevcut durum,
 // hedef, kök neden), sağda Do/Check/Act (karşı önlem, uygulama planı, doğrulama,
-// öğrenme). Store'a bağlı DEĞİLDİR; Adım 8 ve paylaşım görünümü kendi verisini geçirir.
+// öğrenme). Store'a bağlı DEĞİLDİR; rapor görünümü ve paylaşım görünümü kendi verisini geçirir.
 // Yazdırmada A3 yatay sayfa hedeflenir (@page kuralını görünüm sahibi enjekte eder).
 
 import React from 'react';
@@ -77,6 +77,7 @@ export default function A3Body({ c, companyName, lang = 'tr' }) {
           <Box no="1" title={t('ARKA PLAN & PROBLEM', 'BACKGROUND & PROBLEM')}>
             <div>{cut(c.problem.statement, 420) || '—'}</div>
             {dims ? <div style={muted}>{cut(dims, 160)}</div> : null}
+            {(c.problem.importance || '').trim() ? <div><strong>{t('Önemi:', 'Why it matters:')}</strong> {cut(c.problem.importance, 200)}</div> : null}
           </Box>
 
           <Box no="2" title={t('MEVCUT DURUM (VERİYLE)', 'CURRENT STATE (WITH DATA)')}>
@@ -175,7 +176,8 @@ export default function A3Body({ c, companyName, lang = 'tr' }) {
           <Box no="8" title={t('ÖĞRENME & STANDARTLAŞTIRMA', 'LEARNING & STANDARDIZATION')} tone="var(--ok)">
             {(retro.worked || '').trim() ? <div><strong>{t('İşe yaradı mı:', 'Did it work:')}</strong> {cut(retro.worked, 160)}</div> : null}
             {(retro.lessons || '').trim() ? <div><strong>{t('Öğrenmeler:', 'Lessons:')}</strong> {cut(retro.lessons, 220)}</div> : null}
-            {!(retro.worked || '').trim() && !(retro.lessons || '').trim() ? <div style={muted}>{t('Retrospektif henüz yazılmamış.', 'No retrospective written yet.')}</div> : null}
+            {((c.standard || {}).what || '').trim() ? <div><strong>{t('Kalıcı standart:', 'Permanent standard:')}</strong> {cut(c.standard.what, 200)}{(c.standard.owner || '').trim() ? ' — ' + c.standard.owner : ''}</div> : null}
+            {!(retro.worked || '').trim() && !(retro.lessons || '').trim() && !((c.standard || {}).what || '').trim() ? <div style={muted}>{t('Retrospektif ve kalıcı standart henüz yazılmamış.', 'No retrospective or permanent standard written yet.')}</div> : null}
           </Box>
         </div>
       </div>

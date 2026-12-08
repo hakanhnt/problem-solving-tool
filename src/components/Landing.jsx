@@ -42,7 +42,7 @@ function markEntered(hide) {
 const SAMPLE = k => k === 'ornek' || k === 'ornek2';
 
 // Akışın dört evresi ve kapsadıkları adımlar.
-const PHASES = [[1], [2, 3, 4, 5], [6], [7, 8]];
+const PHASES = [[1], [2, 3, 4], [5, 6, 7], [8]];
 
 export default function Landing({ onEnter }) {
   const { lang, t, setLang, upd } = useStore();
@@ -64,7 +64,7 @@ export default function Landing({ onEnter }) {
     onEnter();
   };
 
-  const phaseNames = [t('Tanımla', 'Define'), t('Analiz et', 'Analyze'), t('Karar ver', 'Decide'), t('İzle ve paylaş', 'Track and share')];
+  const phaseNames = [t('Tanımla', 'Define'), t('Analiz et', 'Analyze'), t('Karar ver', 'Decide'), t('Uygula ve kalıcılaştır', 'Implement and sustain')];
 
   const TRAPS = [
     {

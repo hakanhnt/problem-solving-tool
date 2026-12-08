@@ -12,10 +12,11 @@ const specRowsFor = t => [
 ];
 
 export const questionsFor = t => [
-  t('Ne oldu? Hedef neydi, gerçekleşen ne?', 'What happened? What was the target, and what is the actual?'),
+  t('Ne olması gerekirken ne oldu? Hedef neydi, gerçekleşen ne?', 'What should have happened, and what happened instead? What was the target, and what is the actual?'),
   t('Sapma nerede oluşuyor — hangi coğrafyada, ülkede, mağazada, depoda, departmanda, sistemde ya da kanalda?', 'Where does the deviation occur — in which geography, country, store, warehouse, department, system, or channel?'),
   t('Hangi zaman aralığında ya da dönemde?', 'In which time range or period?'),
   t('Hangi kırılımda — marka/kategori, müşteri segmenti, süreç, proje ya da kampanya?', 'In which breakdown — brand/category, customer segment, process, project, or campaign?'),
+  t('Bu problem neden önemli — kime, neye mal oluyor ve neden şimdi çözülmeli?', 'Why does this problem matter — who or what does it cost, and why solve it now?'),
   t('Problemi çözüm içermeden, ölçülebilir bir KPI farkı olarak ifade ettim mi?', 'Did I state the problem as a measurable KPI gap, without embedding a solution?'),
   t('Biz aslında neyi çözmeye çalışıyoruz — problem gerçekten bu mu? (statüko yanlılığına karşı yeniden tanımlama)', 'What are we actually trying to solve — is this really the problem? (reframing against status-quo bias)')
 ];
@@ -81,7 +82,7 @@ export default function Step1Problem() {
       <Card>
         <CardHead
           title={t('Problem İfadesi', 'Problem Statement')}
-          sub={t('"Ne oldu?" sorusunun cevabı — çözüm ya da neden içermeyen, ölçülebilir bir ifade.', 'The answer to "What happened?" — a measurable statement that contains no solution or cause.')}
+          sub={t('"Ne olması gerekirken ne oldu?" sorusunun cevabı — çözüm ya da neden içermeyen, ölçülebilir bir ifade.', 'The answer to "What should have happened, and what happened instead?" — a measurable statement that contains no solution or cause.')}
           aiReady={aiReady}
           onHelp={() => fieldHelp(t('Problem ifadesi', 'Problem statement'), p.statement)}
         />
@@ -106,6 +107,20 @@ export default function Step1Problem() {
             </div>
           </div>
         ) : null}
+
+        <div style={{ marginTop: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 6px' }}>
+            <label htmlFor="pcx-importance" style={{ font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Bu problem neden önemli?', 'Why does this problem matter?')}</label>
+            {aiReady ? <YZButton small title={t("YZ'den problemin önemi için yardım al", 'Get AI help for the importance of the problem')} onClick={() => fieldHelp(t('Problemin önemi', 'Importance of the problem'), p.importance || '')} /> : null}
+          </div>
+          <textarea
+            id="pcx-importance" className="pcx-field"
+            value={p.importance || ''} onChange={inp('problem', 'importance')}
+            placeholder={t('Kime, neye mal oluyor? Örn. müşteri etkisi, maliyet, gelir kaybı, uyum riski — ve neden şimdi çözülmeli?', 'Who or what does it cost? E.g. customer impact, cost, lost revenue, compliance risk — and why solve it now?')}
+            style={{ ...S.textarea, minHeight: 56 }}
+          />
+          <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', marginTop: 5 }}>{t('Kapsam (boyutlar) ve büyüklük (KPI farkı) aşağıda; önem ise bu problemin neden öncelik hak ettiğini söyler.', 'Scope (dimensions) and size (KPI gap) are below; importance says why this problem deserves priority.')}</div>
+        </div>
       </Card>
 
       <Card>
@@ -154,7 +169,7 @@ export default function Step1Problem() {
           </div>
           <div>
             <label htmlFor="pcx-kpi-unit" style={S.label}>{t('Birim', 'Unit')}</label>
-            <input id="pcx-kpi-unit" className="pcx-field" value={p.unit || ''} onChange={inp('problem', 'unit')} placeholder={t('gün, %, adet, TL…', 'days, %, units, TRY…')} style={S.input} title={t("Adım 4'teki sapmaya katkılar da bu birimde girilmelidir", 'Contributions to the deviation in Step 4 must also be entered in this unit')} />
+            <input id="pcx-kpi-unit" className="pcx-field" value={p.unit || ''} onChange={inp('problem', 'unit')} placeholder={t('gün, %, adet, TL…', 'days, %, units, TRY…')} style={S.input} title={t("Adım 3'teki sapmaya katkılar da bu birimde girilmelidir", 'Contributions to the deviation in Step 3 must also be entered in this unit')} />
           </div>
         </div>
         <div style={{ marginTop: 12 }}>

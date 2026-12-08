@@ -10,15 +10,15 @@ const blank = () => ({
   alternatives: [], criteria: [], scores: {}, decision: {}, actions: [], tracking: [], retro: {}, references: []
 });
 
-test('adım 1-7 içerik var, adım 8 yok — iki dilde', () => {
-  for (let n = 1; n <= 7; n++) {
+test('adım 1-8 içerik var, rapor görünümünde (9) yok — iki dilde', () => {
+  for (let n = 1; n <= 8; n++) {
     const tr = mindCheckFor(n, 'tr'), en = mindCheckFor(n, 'en');
     assert.ok(tr && tr.yanilgilar.length >= 2 && tr.sorular.length >= 3, 'tr adım ' + n);
     assert.ok(en && en.yanilgilar.length === tr.yanilgilar.length && en.sorular.length === tr.sorular.length, 'en adım ' + n);
     tr.yanilgilar.forEach(y => { assert.ok(y.ad && y.aciklama && y.panzehir); });
   }
-  assert.equal(mindCheckFor(8, 'tr'), null);
-  assert.equal(mindCheckFor(8, 'en'), null);
+  assert.equal(mindCheckFor(9, 'tr'), null);
+  assert.equal(mindCheckFor(9, 'en'), null);
 });
 
 test('spesifikasyondaki metinler birebir korunur', () => {
@@ -26,28 +26,32 @@ test('spesifikasyondaki metinler birebir korunur', () => {
   assert.equal(m1.yanilgilar[0].ad, 'Çapa etkisi');
   assert.equal(m1.yanilgilar[0].panzehir, 'Bu problemi hiç duymamış biri aynı ifadeyi mi yazardı?');
   assert.equal(m1.yontem, 'Eleştirel Düşünme');
-  const m6 = mindCheckFor(6, 'tr');
-  assert.equal(m6.yanilgilar.length, 3);
-  assert.equal(m6.yanilgilar[1].ad, 'Statüko & batık maliyet');
-  assert.equal(mindCheckFor(7, 'tr').sorular[2], 'Dışarıdan biri bu karar sürecini anlayabilir mi?');
+  // Eski "karşı önlemler ve karar" adımının yanılgıları seçenek (6) ve karar (7) adımlarına dağıtıldı.
+  assert.equal(mindCheckFor(6, 'tr').yanilgilar[0].ad, 'Aşırı güven yanlılığı');
+  const m7 = mindCheckFor(7, 'tr');
+  assert.equal(m7.yanilgilar[0].ad, 'Statüko & batık maliyet');
+  assert.equal(m7.yanilgilar[1].ad, 'Kısa vadecilik');
+  assert.equal(mindCheckFor(8, 'tr').sorular[2], 'Dışarıdan biri bu karar sürecini anlayabilir mi?');
+  // Sürücü haritası ve alt bileşen analizi tek adımda: iki eski adımın yanılgıları birlikte.
+  assert.deepEqual(mindCheckFor(2, 'tr').yanilgilar.map(y => y.ad), ['Aşırı basitleştirme', 'Mevcudiyet yanlılığı', 'Temsil yanlılığı', 'Sahadan kopukluk']);
 });
 
 test('istem bloğu adımın yanılgılarını ve yavaşlatma talimatını içerir', () => {
-  const b = mindCheckPromptBlock(4);
+  const b = mindCheckPromptBlock(3);
   assert.ok(b.includes('BU ADIMDA GÖZETİLECEK DÜŞÜNCE YANILGILARI:'));
   assert.ok(b.includes('Onaylama yanlılığı'));
   assert.ok(b.includes('Panzehir sorusu:'));
   assert.ok(b.includes('yavaşlamasını iste'));
-  assert.equal(mindCheckPromptBlock(8), '');
+  assert.equal(mindCheckPromptBlock(9), '');
 });
 
 test('buildSystem her adımda o adımın yanılgı bloğunu taşır', () => {
   const s1 = buildSystem(1, blank(), {}, []);
   assert.ok(s1.includes('Çapa etkisi'));
-  const s6 = buildSystem(6, blank(), {}, []);
-  assert.ok(s6.includes('Kısa vadecilik'));
-  const s8 = buildSystem(8, blank(), {}, []);
-  assert.ok(!s8.includes('BU ADIMDA GÖZETİLECEK DÜŞÜNCE YANILGILARI'));
+  const s7 = buildSystem(7, blank(), {}, []);
+  assert.ok(s7.includes('Kısa vadecilik'));
+  const s9 = buildSystem(9, blank(), {}, []);
+  assert.ok(!s9.includes('BU ADIMDA GÖZETİLECEK DÜŞÜNCE YANILGILARI'));
 });
 
 test('karar öncesi kontrol soruları p1-p3 iki dilde', () => {

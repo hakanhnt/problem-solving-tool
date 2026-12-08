@@ -5,6 +5,7 @@ import React from 'react';
 import { useStore } from '../lib/store.jsx';
 import { stepsFor } from '../lib/defaults.js';
 import { stepChecklist, traceability } from '../lib/derive.js';
+import { STEP_COUNT, REPORT_STEP } from '../lib/flow.js';
 
 export default function StepHeader({ openSignal }) {
   const { c, step, t, lang } = useStore();
@@ -25,10 +26,11 @@ export default function StepHeader({ openSignal }) {
       boxRef.current.focus();
     }
   }, [openSignal]);
-  const issues = step === 8 ? traceability(c, lang).issues : [];
+  const isReport = step === REPORT_STEP;
+  const issues = isReport ? traceability(c, lang).issues : [];
   const ready = ck.missing === 0;
 
-  const gaps = step === 8 ? issues.length : 0;
+  const gaps = isReport ? issues.length : 0;
   const chipTone = ready && !gaps ? 'ok' : 'warn';
   const chipText = ready
     ? (gaps ? t(gaps + ' izlenebilirlik boşluğu', gaps + ' traceability gap(s)') : t('✓ Ölçütler tamam', '✓ Criteria met'))
@@ -36,7 +38,7 @@ export default function StepHeader({ openSignal }) {
 
   return (
     <div data-noprint="1" style={{ margin: '0 0 18px' }}>
-      <div style={{ font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('Adım ', 'Step ')}{step} / 8</div>
+      <div style={{ font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{isReport ? t('Rapor', 'Report') : t('Adım ', 'Step ') + step + ' / ' + STEP_COUNT}</div>
       <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', margin: '6px 0 6px' }}>
         <h1 className="pcx-display" style={{ margin: 0, fontSize: 30, lineHeight: 1.12, color: 'var(--ink)' }}>{STEPS[step - 1].title}</h1>
         <button
@@ -62,7 +64,7 @@ export default function StepHeader({ openSignal }) {
                 <span>{it.label}<span style={{ color: 'var(--muted)' }}> — {it.ok ? t('tamam', 'met') : t('eksik', 'missing')}</span></span>
               </li>
             ))}
-            {step === 8 && issues.length ? issues.map((is, i) => (
+            {isReport && issues.length ? issues.map((is, i) => (
               <li key={'i' + i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>
                 <span aria-hidden="true" style={{ flex: 'none', width: 16, height: 16, borderRadius: '50%', textAlign: 'center', font: '700 10px/16px Helvetica,Arial,sans-serif', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)' }}>!</span>
                 <span>{is.text}</span>

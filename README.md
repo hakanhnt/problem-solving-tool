@@ -42,7 +42,7 @@ kök neden dış paydaşta aranır. Bu araç akışı disipline eder ve her adı
 
 | | |
 | --- | --- |
-| **Metodolojik disiplin** | Problem ≠ bulgu ≠ kök neden ayrımı her adımda korunur; 1–4. adımlarda çözüm konuşulmaz. |
+| **Metodolojik disiplin** | Problem ≠ bulgu ≠ kök neden ayrımı her adımda korunur; 1–5. adımlarda çözüm konuşulmaz. |
 | **Kurum prensipleriyle entegre** | Kök nedenler, düzenlenebilir 20 kurum prensibiyle ve yetkinlik gelişim alanlarıyla eşleştirilir. |
 | **YZ önerir, kullanıcı doğrular** | Rehberin ürettiği her kayıt "doğrulanmadı" rozetiyle işaretlenir; doğrulanmadan ilerlerken uyarı çıkar. |
 | **Düşünme denetimi** | Düşünme yöntemi ↔ bilişsel yanılgı eşleşmesi, karar öncesi üç soru ve yanılgı taraması. |
@@ -59,16 +59,19 @@ JSON olarak dışa/içe aktarılabilir.
 
 | # | Adım | İçerik |
 | --- | --- | --- |
-| 1 | **Problem Tanımı** | Ölçülebilir ifade + boyutlar + KPI farkı; VAR/YOK belirtimi (Kepner-Tregoe) + değişiklik analizi; canlı kalite kontrol çipleri; referans ekleme (not/link/PDF/DOCX) |
-| 2 | **Business Driver Haritalama** | MECE driver listesi + otomatik çizilen driver haritası |
-| 3 | **Driver Analizi** | Alt bileşen analizi + SIPOC satırları |
-| 4 | **Problem Bulguları** | Ölçülmüş sapmalar + kanıt kaynağı + sapmaya katkı → Pareto önceliklendirme |
-| 5 | **Kök Neden Analizi** | 5 Neden zinciri, balık kılçığı (diyagramıyla), kök neden ↔ prensip ↔ yetkinlik eşleştirmesi |
-| 6 | **Karşı Önlemler ve Karar** | Geçici önlem (8D-D3), alternatifler (düşünme yöntemiyle), ağırlıklı karar matrisi, karar öncesi düşünme kontrolü, karar, pre-mortem (Klein), aksiyon planı (etki/efor önceliklendirme) |
-| 7 | **İzleme ve Retrospektif** | Aksiyon durumu, KPI trend grafiği, dört soruluk retrospektif |
-| 8 | **Çalışma Raporu** | Yönetici özeti, tutarlılık denetimi, karar matrisi tablosu + KPI trend grafiği, bölüm seçimi, yazdır/PDF, paylaşım linki |
+| 1 | **Problem Tanımı** | Ölçülebilir ifade + boyutlar + KPI farkı + problemin önemi; VAR/YOK belirtimi (Kepner-Tregoe) + değişiklik analizi; canlı kalite kontrol çipleri; referans ekleme (not/link/PDF/DOCX) |
+| 2 | **İş Sürücüleri** | MECE sürücü listesi + otomatik çizilen sürücü haritası; alt bileşen analizi + SIPOC satırları |
+| 3 | **Alt Problemler** | Ölçülmüş sapmalar (bulgular) + kanıt kaynağı + sapmaya katkı → Pareto önceliklendirme |
+| 4 | **Kök Neden Analizi** | 5 Neden zinciri, balık kılçığı (diyagramıyla), kök neden ↔ prensip ↔ yetkinlik eşleştirmesi, doğrulama durumu |
+| 5 | **Karar Kriterleri** | Ağırlıklı, yönlü kriterler; her kriter için 1/3/5 puan tanımı ve puanlama kaynağı |
+| 6 | **Çözüm Seçenekleri** | Geçici önlem (8D-D3), alternatifler (düşünme yöntemi, hedeflediği kök neden, test önerisi), benzer vakalar |
+| 7 | **Karar** | Ağırlıklı karar matrisi, karar öncesi düşünme kontrolü, zamanlama, karar ve gerekçesi, red team, pre-mortem (Klein) |
+| 8 | **Uygulama ve Kalıcılaştırma** | Aksiyon planı (etki/efor), FMEA, kuvvet alanı, aksiyon durumu, KPI trend grafiği, tetik çizgileri, retrospektif, kalıcı standart |
 
-![Adım 5 — balık kılçığı diyagramı ve kök neden ↔ prensip eşleştirmesi](docs/screenshots/readme-02-fishbone.png)
+Akışın sonunda adım sayılmayan **Çalışma Raporu** görünümü yer alır: yönetici özeti, tutarlılık
+denetimi, bölüm seçimi, yazdır/PDF, Word/HTML çıktısı, A3 özeti ve paylaşım linki.
+
+![Adım 4 — balık kılçığı diyagramı ve kök neden ↔ prensip eşleştirmesi](docs/screenshots/readme-02-fishbone.png)
 
 ## Yapay zekâ katmanı
 
@@ -79,12 +82,12 @@ yanılgı farkındalığı kuralı.
 | Akış | Nerede | Ne yapar |
 | --- | --- | --- |
 | **Rehber (coach)** | Adım 1–6 | Adıma girince form boşsa kendiliğinden çalışır; katı JSON şemasıyla aday girdiler üretir, "Forma ekle" ile forma işlenir |
-| **Karar önerisi** | Adım 6 | Alternatif, kriter ve matris puanlarını değerlendirip gerekçeli karar taslağı verir |
-| **Aksiyon önerisi** | Adım 6 | Karara ve kök nedenlere dayalı, etki/efor puanlı aksiyonlar (B2, KN1 atıflarıyla) |
-| **Yanılgı taraması** | Adım 6 | Vakayı 11 maddelik yanılgı kataloğuna karşı tarar; her tespit kullanıcının kendi cümlesinden alıntıyla kanıtlanır |
-| **Pre-mortem** | Adım 6 | "Karar uygulandı ve başarısız oldu" kurgusuyla 4-5 senaryo + erken sinyal + önleyici tedbir; tedbirler plana eklenir |
-| **Tutarlılık denetimi** | Adım 8 | Problem → bulgu → kök neden → karar → aksiyon zincirinin nerede koptuğunu raporlar |
-| **Yönetici özeti** | Adım 8 | Rapora 4–6 cümlelik özet ekler |
+| **Karar önerisi** | Adım 7 | Alternatif, kriter ve matris puanlarını değerlendirip gerekçeli karar taslağı verir |
+| **Aksiyon önerisi** | Adım 8 | Karara ve kök nedenlere dayalı, etki/efor puanlı aksiyonlar (B2, KN1 atıflarıyla) |
+| **Yanılgı taraması** | Adım 7 | Vakayı 11 maddelik yanılgı kataloğuna karşı tarar; her tespit kullanıcının kendi cümlesinden alıntıyla kanıtlanır |
+| **Pre-mortem** | Adım 7 | "Karar uygulandı ve başarısız oldu" kurgusuyla 4-5 senaryo + erken sinyal + önleyici tedbir; tedbirler plana eklenir |
+| **Tutarlılık denetimi** | Rapor | Problem → bulgu → kök neden → karar → aksiyon zincirinin nerede koptuğunu raporlar |
+| **Yönetici özeti** | Rapor | Rapora 4–6 cümlelik özet ekler |
 | **Asistan sohbeti** | Her adım | O adımın uzmanı rolünde serbest sohbet; alan başına `YZ` yardım düğmeleri |
 
 **Rehberlik seviyesi** çıktının karakterini değiştirir: *Öğreten* modda YZ hiç öneri vermez,
@@ -107,13 +110,13 @@ belirli bir yanılgının panzehiridir.
 | Algoritmik düşünce | Çapa etkisi & sezgisel kısayollar |
 
 Uygulamadaki karşılıkları: alternatife yöntem seçilince o yöntemin **5 ekip sorusu** açılır;
-Adım 6'daki **Karar Öncesi Düşünme Kontrolü** üç soruyu sordurur (neyi varsayıyorum / başka
+Adım 7'deki **Karar Öncesi Düşünme Kontrolü** üç soruyu sordurur (neyi varsayıyorum / başka
 hangi açıklama mümkün / bedelini kim ve ne zaman ödeyecek), yanılgı taramasını çalıştırır ve
 düşünme farkındalığı + toplantı mikro müdahaleleri + lider davranışlarını hatırlatır. Günlük
 alışkanlıklar ilgili adımlara soru olarak gömülüdür (Adım 1 problemi yeniden tanımlama,
-Adım 4 "bence" yerine ölçülen veri, Adım 7 karar sonrası refleksiyon).
+Adım 3 "bence" yerine ölçülen veri, Adım 8 karar sonrası refleksiyon).
 
-![Adım 6 — karar öncesi düşünme kontrolü](docs/screenshots/readme-03-thinking.png)
+![Adım 7 — karar öncesi düşünme kontrolü](docs/screenshots/readme-03-thinking.png)
 
 ## Hızlı başlangıç
 
@@ -211,9 +214,10 @@ src/
     ai.js                  sağlayıcı katmanı (complete) + sistem talimatı ve görev şemaları
     thinking.js            düşünme yöntemi ↔ yanılgı bilgi tabanı, soru setleri
     defaults.js            kurum prensipleri, boş/örnek çalışma, adım metinleri
+    flow.js                adım sayısı, rapor görünümü, eski akıştan (v1) yeni akışa taşıma
     derive.js              KPI farkı, ifade kalite kontrolü, karar matrisi, trend, driver haritası
   components/              Sidebar · CoachPanel · AssistantChat · SettingsModal · ThinkingCheck
-  steps/                   Step1…Step8
+  steps/                   Step1…Step8 (+ ReportView: rapor görünümü)
   ui/primitives.jsx        tasarım token'ları ve ortak öğeler (hover/focus davranışı dahil)
 rehber.html · guide.html   kullanım rehberi TR / EN (ayrı Vite sayfaları; src/guide/)
 netlify/                   edge-functions/ai.js · functions/ai.js · functions/fetch-ref.js
@@ -232,7 +236,7 @@ Tüm durum tek ağaçta tutulur ve her değişimde `localStorage` anahtarı **`p
 altına yazılır (prototiple aynı şema — eski kullanıcı verisi olduğu gibi açılır).
 
 ```
-{ activeCase, step (1-8), trash{key,data,name}|null,
+{ activeCase, step (1-8 adım, 9 = rapor), flowV: 2, trash{key,data,name}|null,
   principles: string[],
   reportCfg: { company, sections{tanim,driver,analiz,bulgu,kok,karar,izleme,dusunme,referans} },
   aiSettings: { provider:'auto'|'minimax'|'openai'|'anthropic'|'ozel',
@@ -242,8 +246,8 @@ altına yazılır (prototiple aynı şema — eski kullanıcı verisi olduğu gi
                 depth:'standart'|'genis'|'derin' },
   cases: { <id>: CASE } }
 
-CASE = { name,
-  problem{statement,geo,time,brand,kpiName,target,actual,
+CASE = { name, flowV: 2,
+  problem{statement,importance,geo,time,brand,kpiName,target,actual,
           direction:'dusuk'|'yuksek'|'aralik', unit, targetHigh},
   drivers[{name,note,src?,verified?}], driverAnalysis[…], sipoc[{s,i,p,o,c}],
   findings[{text,evidence,share,…}],          // share = KPI ile AYNI birimde sapma katkısı
@@ -253,13 +257,14 @@ CASE = { name,
               status:'hipotez'|'destekleniyor'|'test-planlandi'|'test-edildi'|'dogrulandi'|'elendi',
               findings[int],                  // hangi bulguları açıklıyor (B indeksleri)
               evidence, explainsSpec, testPlan, testResult, kpiExpected}],
-  alternatives[{name,method,note}],
+  alternatives[{name,method,note,test,rcs[int]}],   // test önerisi + hedeflediği kök nedenler (KN indeksleri)
   criteria[{name,weight,yon:'yuksek'|'dusuk',d1,d3,d5,source}],
   scores{'ai_ci':val}, decision{choice,rationale}, thinking{assume,alt,cost},
   spec{nerede,zaman,kirilim,buyukluk,degisiklik}, containment{action,owner,until,removed},
   actions[{text,owner,startDate,dueDate,due,status,etki,efor,
            rcIdx,findingIdx,successCriteria,evidence,delayReason,priority}],
   tracking[{label,value}], retro{valid,worked,process,lessons},
+  standard{what,owner,date,check,spread},     // kalıcı standart
   references[{id,title,type,url,text,summary,…}],
   ai{step:[msg]}, coach{step:{status,intro,items,questions}},
   decisionCoach{…}, actionCoach{…}, biasScan{…}, premortem{…}, audit{…}, report{…} }
@@ -276,7 +281,9 @@ kayıtlar `src:'yz', verified:false` ile işaretlenir.
 varsayılanlarıyla tamamlar; eski kayıtlar hiçbir veri kaybı olmadan açılır. Yön seçilmemiş
 eski KPI'larda `derive.js/effDirection()` hedef ile gerçekleşene bakarak eski davranışı
 korur; serbest metin terminler (`due`) silinmez, kullanıcıdan gerçek tarih (`dueDate`)
-girmesi istenir.
+girmesi istenir. Eski adım düzeniyle (v1) kaydedilmiş çalışmalar `flow.js` ile yeni 8 adıma
+taşınır: bulunulan adım, adım sohbetleri ve rehber önerileri yeni numaralara eşlenir; aynı
+taşıma JSON yedeği içe aktarılırken ve paylaşım linki kopyalanırken de çalışır.
 
 ### Hesaplama katmanı ve testler
 
@@ -289,7 +296,7 @@ zinciri ve kopukluk denetimi), `isOverdue`, `caseMaturity`, `stepChecklist`,
 (`npm test`) — Pareto oranları, hedef 0, KPI yönü, ağırlık geçersizliği, izlenebilirlik
 boşlukları ve eski veri şekliyle null-güvenlik dahil.
 
-![Adım 8 — çalışma raporu](docs/screenshots/readme-04-report.png)
+![Çalışma raporu](docs/screenshots/readme-04-report.png)
 
 ### Tema
 
@@ -302,7 +309,7 @@ ilk açılışta `prefers-color-scheme` ile belirlenir ve `<html data-theme>` ö
 Kullanım rehberi sayfası da aynı mantıkla çalışır; uygulamadan açıldığında tema `?tema=koyu`
 parametresiyle taşınır.
 
-![Koyu tema — Adım 5](docs/screenshots/readme-06-dark.png)
+![Koyu tema — Adım 4](docs/screenshots/readme-06-dark.png)
 
 ## Geliştirirken bilinmesi gerekenler
 

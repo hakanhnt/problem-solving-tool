@@ -11,13 +11,14 @@ import CoachPanel from './CoachPanel.jsx';
 import MindCheck, { hasMindCheck } from './MindCheck.jsx';
 import { questionsFor as Q1 } from '../steps/Step1Problem.jsx';
 import { QUESTIONS as Q2 } from '../steps/Step2Drivers.jsx';
-import { QUESTIONS as Q3 } from '../steps/Step3Analysis.jsx';
-import { questionsFor as Q4 } from '../steps/Step4Findings.jsx';
-import { questionsFor as Q5 } from '../steps/Step5RootCause.jsx';
-import { questionsFor as Q6 } from '../steps/Step6Countermeasures.jsx';
-import { QUESTIONS as Q7 } from '../steps/Step7Tracking.jsx';
+import { questionsFor as Q3 } from '../steps/Step3Findings.jsx';
+import { questionsFor as Q4 } from '../steps/Step4RootCause.jsx';
+import { questionsFor as Q5 } from '../steps/Step5Criteria.jsx';
+import { questionsFor as Q6 } from '../steps/Step6Options.jsx';
+import { questionsFor as Q7 } from '../steps/Step7Decision.jsx';
+import { QUESTIONS as Q8 } from '../steps/Step8Implementation.jsx';
 
-const QUESTIONS = { 1: Q1, 2: Q2, 3: Q3, 4: Q4, 5: Q5, 6: Q6, 7: Q7 };
+const QUESTIONS = { 1: Q1, 2: Q2, 3: Q3, 4: Q4, 5: Q5, 6: Q6, 7: Q7, 8: Q8 };
 const TAB_KEY = 'pcx_helper_tab';
 
 function Pill({ id, open, onToggle, children, tone }) {

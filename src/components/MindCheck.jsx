@@ -1,5 +1,5 @@
 // Zihin Kontrolü içeriği: bu adımda en sık düşülen yanılgılar, panzehirleri ve
-// ekibe sorulacak sorular. Adım araç şeridinde (StepToolbar) açılır; Adım 1-7.
+// ekibe sorulacak sorular. Adım araç şeridinde (StepToolbar) açılır; Adım 1-8.
 // Renkler tema token'larından gelir. Yazdırmada görünmez.
 
 import React from 'react';

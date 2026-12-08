@@ -14,17 +14,20 @@ import SettingsModal from './components/SettingsModal.jsx';
 import HelpChat from './components/HelpChat.jsx';
 import Step1Problem from './steps/Step1Problem.jsx';
 import Step2Drivers from './steps/Step2Drivers.jsx';
-import Step3Analysis from './steps/Step3Analysis.jsx';
-import Step4Findings from './steps/Step4Findings.jsx';
-import Step5RootCause from './steps/Step5RootCause.jsx';
-import Step6Countermeasures from './steps/Step6Countermeasures.jsx';
-import Step7Tracking from './steps/Step7Tracking.jsx';
-import Step8Report from './steps/Step8Report.jsx';
+import Step3Findings from './steps/Step3Findings.jsx';
+import Step4RootCause from './steps/Step4RootCause.jsx';
+import Step5Criteria from './steps/Step5Criteria.jsx';
+import Step6Options from './steps/Step6Options.jsx';
+import Step7Decision from './steps/Step7Decision.jsx';
+import Step8Implementation from './steps/Step8Implementation.jsx';
+import ReportView from './steps/ReportView.jsx';
+import { STEP_COUNT, REPORT_STEP } from './lib/flow.js';
 import { stepChecklist } from './lib/derive.js';
 import { HButton, useNarrow } from './ui/primitives.jsx';
 import { LogoMark, Wordmark } from './ui/Logo.jsx';
 
-const STEP_VIEWS = [Step1Problem, Step2Drivers, Step3Analysis, Step4Findings, Step5RootCause, Step6Countermeasures, Step7Tracking, Step8Report];
+// 8 çalışma adımı + rapor görünümü (REPORT_STEP); sıra lib/flow.js ile aynıdır.
+const STEP_VIEWS = [Step1Problem, Step2Drivers, Step3Findings, Step4RootCause, Step5Criteria, Step6Options, Step7Decision, Step8Implementation, ReportView];
 
 export default function App() {
   const { state, c, step, mainRef, goStep, undoLast, t, lang } = useStore();
@@ -50,7 +53,7 @@ export default function App() {
       const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
       if (!(e.ctrlKey || e.metaKey)) return;
       if (e.key.toLowerCase() === 'z' && !typing && !e.shiftKey) { e.preventDefault(); undoLast(); }
-      if (e.key === 'ArrowRight' && !typing) { e.preventDefault(); goStep(Math.min(8, stepRef.current + 1)); }
+      if (e.key === 'ArrowRight' && !typing) { e.preventDefault(); goStep(Math.min(REPORT_STEP, stepRef.current + 1)); }
       if (e.key === 'ArrowLeft' && !typing) { e.preventDefault(); goStep(Math.max(1, stepRef.current - 1)); }
     };
     window.addEventListener('keydown', onKey);
@@ -60,6 +63,8 @@ export default function App() {
   const stepRef = React.useRef(step);
   stepRef.current = step;
   const StepView = STEP_VIEWS[step - 1];
+  // Rapor bir adım değil, ayrı görünümdür: "Adım 9/8" yazılmaz.
+  const stepLabel = step <= STEP_COUNT ? t('Adım ', 'Step ') + step + '/' + STEP_COUNT : t('Rapor', 'Report');
   const aiReady = (c.problem.statement || '').trim().length > 0;
   const missing = stepChecklist(c, step).missing;
   // Sayaç artınca StepHeader eksik listesini açar ve odağı oraya taşır.
@@ -85,7 +90,7 @@ export default function App() {
       alert(t('Devam etmeden önce problem ifadenizi yazın — rehber sonraki adımlarda sizi bu tanıma göre yönlendirecek.', 'Write your problem statement before continuing — the coach will guide you by this definition in the next steps.'));
       return;
     }
-    const lists = { 2: c.drivers, 3: c.driverAnalysis, 4: c.findings, 5: c.rootCauses };
+    const lists = { 2: [...c.drivers, ...c.driverAnalysis], 3: c.findings, 4: c.rootCauses };
     const unv = (lists[step] || []).filter(x => x && x.src === 'yz' && !x.verified).length;
     if (unv > 0 && !confirm(t(unv + ' YZ önerisi henüz doğrulanmadı (turuncu rozetli kayıtlar). Önerileri işi yapanlarla ve veriyle doğrulamadan ilerlemek metodolojiye aykırıdır.\n\nYine de devam edilsin mi?', unv + ' AI suggestion(s) not yet verified (orange-badged records). Moving on without verifying suggestions with the people doing the work and with data goes against the methodology.\n\nContinue anyway?'))) return;
     goStep(step + 1);
@@ -107,7 +112,7 @@ export default function App() {
               <Wordmark size={13.5} />
               <span style={{ font: '13px/1.3 Helvetica,Arial,sans-serif', color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {STEPS[step - 1].title}</span>
             </div>
-            <div style={{ font: '10.5px/1.3 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('Adım ', 'Step ')}{step}/8 · {c.name || t('Çalışma', 'Case')}</div>
+            <div style={{ font: '10.5px/1.3 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{stepLabel} · {c.name || t('Çalışma', 'Case')}</div>
           </div>
         </div>
       ) : null}
@@ -141,7 +146,7 @@ export default function App() {
         <div style={{ maxWidth: 880, margin: '0 auto', padding: narrow ? '20px 16px 90px' : '34px 44px 90px' }}>
           {/* Adım değişimi ve kayıt durumu ekran okuyucuya duyurulur */}
           <div className="pcx-sr-only" role="status" aria-live="polite">
-            {t('Adım ', 'Step ') + step + ' / 8: ' + STEPS[step - 1].title + '. '}
+            {stepLabel + ': ' + STEPS[step - 1].title + '. '}
             {missing > 0 ? missing + t(' tamamlanma ölçütü eksik.', ' completion criteria missing.') : t('Bu adımın ölçütleri tamam.', "This step's criteria are met.")}
             {state.saveError ? t(' Uyarı: değişiklikler kaydedilemedi.', ' Warning: changes could not be saved.') : ''}
           </div>
@@ -184,7 +189,7 @@ export default function App() {
           ) : null}
         </div>
 
-        {step < 8 ? (
+        {step < REPORT_STEP ? (
           <HButton
             onClick={onNext}
             aria-label={t('Sonraki adım: ', 'Next step: ') + STEPS[step].title}

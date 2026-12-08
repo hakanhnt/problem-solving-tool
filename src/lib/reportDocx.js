@@ -70,6 +70,14 @@ export function buildReportDocxBody(c, opts = {}) {
   const scanItems = (c.biasScan && c.biasScan.status === 'done' && (c.biasScan.items || [])) || [];
   const trackRows = (c.tracking || []).filter((x) => hasT(x.label) || hasT(x.value));
   const retro = c.retro || {};
+  const std = c.standard || {};
+  const STD_ROWS = [
+    ['what', t('Standart', 'Standard')], ['owner', t('Sahibi', 'Owner')], ['date', t('Yürürlük', 'Effective')],
+    ['check', t('Uyum denetimi', 'Adherence check')], ['spread', t('Yaygınlaştırma', 'Roll-out')]
+  ].filter((r) => hasT(std[r[0]]));
+  const critRows = (c.criteria || []).filter((cr) => hasT(cr.name));
+  const critDefs = (cr) => [['1', cr.d1], ['3', cr.d3], ['5', cr.d5]].filter((x) => hasT(x[1])).map((x) => x[0] + ' = ' + x[1]).join(' · ');
+  const altRcs = (a) => (a.rcs || []).filter((ri) => hasT(((c.rootCauses || [])[ri] || {}).text)).map((ri) => t('KN', 'RC') + (ri + 1)).join(', ');
   const RETRO = [['valid', t('Kök neden tespiti doğru muydu?', 'Was the root cause identification correct?')], ['worked', t('Karşı önlemler işe yaradı mı?', 'Did the countermeasures work?')], ['process', t('Karar sonrası refleksiyon (süreç mi, sonuç mu?)', 'Post-decision reflection (process or outcome?)')], ['lessons', t('Öğrendiklerimiz / standarda bağlananlar', 'Lessons learned / items standardized')]].filter((r) => hasT(retro[r[0]]));
   const summary = (summaryText || (c.report && c.report.status === 'done' && c.report.text) || '').trim();
 
@@ -109,6 +117,7 @@ export function buildReportDocxBody(c, opts = {}) {
   if (on('tanim')) {
     out.push(sec(t('1 · PROBLEM TANIMI', '1 · PROBLEM DEFINITION')));
     out.push(bod(run(hasT(p.statement) ? p.statement.trim() : '—', { sz: BODY })));
+    if (hasT(p.importance)) out.push(sm(run(t('Önemi: ', 'Why it matters: '), { b: true, sz: SM, color: INK3 }) + run(p.importance, { sz: SM, color: INK3 })));
     dims.forEach((d) => out.push(sm(run(d[0] + ': ', { b: true, sz: SM, color: INK3 }) + run(d[1], { sz: SM, color: INK3 }))));
     if (hasGap) out.push(para(run((p.kpiName || 'KPI') + t(': hedef ', ': target ') + (p.target || '—') + t(' / gerçekleşen ', ' / actual ') + (p.actual || '—') + ' · ' + kpiGapText, { b: true, sz: SM, color: ALERT }), { shd: ALERTSOFT, before: 40, after: 40 }));
     if (specRows.length) {
@@ -123,7 +132,7 @@ export function buildReportDocxBody(c, opts = {}) {
 
   // ---- 2 · Sürücü haritası ----
   if (drivers.length && on('driver')) {
-    out.push(sec(t('2 · İŞ SÜRÜCÜSÜ HARİTASI', '2 · BUSINESS DRIVER MAP')));
+    out.push(sec(t('2 · İŞ SÜRÜCÜLERİ', '2 · BUSINESS DRIVERS')));
     const dm = driverMap(c);
     out.push(bod(run(hasT(p.kpiName) ? p.kpiName.trim() : 'KPI', { b: true, sz: BODY, color: SOFTINK }) + run(t(' şu iş sürücülerinden etkileniyor:', ' is driven by:'), { sz: BODY, color: SOFTINK })));
     drivers.forEach((d, i) => {
@@ -136,7 +145,7 @@ export function buildReportDocxBody(c, opts = {}) {
 
   // ---- 3 · Sürücü analizi + SIPOC ----
   if (da.length && on('analiz')) {
-    out.push(sec(t('3 · İŞ SÜRÜCÜSÜ ANALİZİ', '3 · BUSINESS DRIVER ANALYSIS')));
+    out.push(sec(t('İŞ SÜRÜCÜSÜ ANALİZİ', 'BUSINESS DRIVER ANALYSIS')));
     da.forEach((d) => { const head = (d.driver ? d.driver + ' → ' : '') + (d.component || ''); out.push(bod(run(head, { b: true, sz: BODY }) + (hasT(d.issue) ? run(' — ' + d.issue, { sz: BODY, color: INK4 }) : ''))); });
     if (sipocRows.length) {
       out.push(lbl(t('SIPOC (TEDARİKÇİ → GİRDİ → SÜREÇ → ÇIKTI → MÜŞTERİ)', 'SIPOC (SUPPLIER → INPUT → PROCESS → OUTPUT → CUSTOMER)')));
@@ -150,7 +159,7 @@ export function buildReportDocxBody(c, opts = {}) {
 
   // ---- 4 · Bulgular + Pareto ----
   if (findings.length && on('bulgu')) {
-    out.push(sec(t('4 · DOĞRULANMIŞ BULGULAR', '4 · VERIFIED FINDINGS')));
+    out.push(sec(t('3 · ALT PROBLEMLER — DOĞRULANMIŞ BULGULAR', '3 · SUB-PROBLEMS — VERIFIED FINDINGS')));
     findings.forEach((f, i) => out.push(bod(run(t('B', 'F') + (i + 1) + ' · ', { b: true, sz: BODY, color: PRI }) + run(f.text, { sz: BODY }) + (hasT(f.evidence) ? run(' (' + t('Kanıt: ', 'Evidence: ') + f.evidence + ')', { sz: SM, color: MUTED }) : ''))));
     if (pareto) {
       out.push(lbl(t('PARETO — SAPMAYA KATKI DAĞILIMI', 'PARETO — CONTRIBUTION TO THE GAP')));
@@ -165,7 +174,7 @@ export function buildReportDocxBody(c, opts = {}) {
 
   // ---- 5 · Kök neden + fishbone ----
   if ((whys.length || chains.length || fbRows.length) && on('kok')) {
-    out.push(sec(t('5 · KÖK NEDEN ANALİZİ (5 NEDEN)', '5 · ROOT CAUSE ANALYSIS (5 WHYS)')));
+    out.push(sec(t('4 · KÖK NEDEN ANALİZİ (5 NEDEN)', '4 · ROOT CAUSE ANALYSIS (5 WHYS)')));
     whys.forEach((w) => out.push(bod(run(w.n + ' ', { b: true, sz: BODY, color: SOFTINK }) + run(w.text, { sz: BODY }))));
     chains.forEach((ch, ci) => {
       out.push(para(run(hasT(ch.label) ? ch.label : t('Alternatif neden dalı ', 'Alternative cause branch ') + (ci + 1), { b: true, sz: SM, color: SOFTINK }), { before: 60, after: 20, ind: 200 }));
@@ -196,10 +205,25 @@ export function buildReportDocxBody(c, opts = {}) {
     });
   }
 
-  // ---- 6 · Alternatifler ve karar ----
+  // ---- 5 · Karar kriterleri ----
+  if (critRows.length && on('karar')) {
+    out.push(sec(t('5 · KARAR KRİTERLERİ', '5 · DECISION CRITERIA')));
+    critRows.forEach((cr) => {
+      out.push(bod(run(cr.name, { b: true, sz: BODY }) + run(' · ' + pct(cr.weight || '0') + ' · ' + (cr.yon === 'dusuk' ? t('düşük iyi', 'lower is better') : t('yüksek iyi', 'higher is better')), { sz: SM, color: MUTED })));
+      if (critDefs(cr)) out.push(sm(run(critDefs(cr), { sz: SM, color: INK3 })));
+    });
+  }
+
+  // ---- 6 · Çözüm seçenekleri, 7 · Karar ----
   if (alts.length && on('karar')) {
-    out.push(sec(t('6 · ALTERNATİFLER VE KARAR', '6 · ALTERNATIVES AND DECISION')));
-    alts.forEach((a, i) => out.push(bod(run('A' + (i + 1) + ' · ', { b: true, sz: BODY }) + run(a.name, { sz: BODY }) + (hasT(a.method) ? run(' (' + a.method + ')', { sz: SM, color: MUTED }) : '') + (hasT(a.note) ? run(' — ' + a.note, { sz: SM, color: INK4 }) : ''))));
+    out.push(sec(t('6 · ÇÖZÜM SEÇENEKLERİ', '6 · SOLUTION OPTIONS')));
+    alts.forEach((a, i) => {
+      out.push(bod(run('A' + (i + 1) + ' · ', { b: true, sz: BODY }) + run(a.name, { sz: BODY }) + (hasT(a.method) ? run(' (' + a.method + ')', { sz: SM, color: MUTED }) : '') + (hasT(a.note) ? run(' — ' + a.note, { sz: SM, color: INK4 }) : '')));
+      if (altRcs(a)) out.push(sm(run(t('Hedeflediği kök neden: ', 'Targets root cause: ') + altRcs(a), { sz: SM, color: INK3 })));
+      if (hasT(a.test)) out.push(sm(run(t('Test önerisi: ', 'Test proposal: ') + a.test, { sz: SM, color: INK3 })));
+    });
+    if (hasT(cont.action)) out.push(bod(run(t('Geçici önlem', 'Containment') + (cont.removed ? t(' (kaldırıldı)', ' (removed)') : t(' (devrede)', ' (active)')) + ': ', { b: true, sz: SM, color: cont.removed ? OKINK : WARNINK }) + run(cont.action + (hasT(cont.owner) ? ' — ' + cont.owner : '') + (hasT(cont.until) ? ' · ' + t('kaldırma koşulu: ', 'removal condition: ') + cont.until : ''), { sz: SM })));
+    out.push(sec(t('7 · KARAR', '7 · DECISION')));
 
     if (hasScores && (c.criteria || []).length) {
       out.push(lbl(t('KARAR MATRİSİ (1–5 · ağırlıklı toplam)', 'DECISION MATRIX (1–5 · weighted total)')));
@@ -221,13 +245,12 @@ export function buildReportDocxBody(c, opts = {}) {
       }
     }
 
-    if (hasT(cont.action)) out.push(bod(run(t('Geçici önlem', 'Containment') + (cont.removed ? t(' (kaldırıldı)', ' (removed)') : t(' (devrede)', ' (active)')) + ': ', { b: true, sz: SM, color: cont.removed ? OKINK : WARNINK }) + run(cont.action + (hasT(cont.owner) ? ' — ' + cont.owner : '') + (hasT(cont.until) ? ' · ' + t('kaldırma koşulu: ', 'removal condition: ') + cont.until : ''), { sz: SM })));
     if (hasT(c.decision && c.decision.choice)) {
       out.push(para(run(t('KARAR', 'DECISION'), { b: true, sz: KICK, color: OK }), { shd: OKSOFT, before: 60, after: 0 }));
       out.push(para(run(c.decision.choice, { b: true, sz: BODY }), { shd: OKSOFT, after: hasT(c.decision.rationale) ? 0 : 60 }));
       if (hasT(c.decision.rationale)) out.push(para(run(c.decision.rationale, { sz: SM, color: OKINK }), { shd: OKSOFT, after: 60 }));
     }
-    // Karar ekleri (zamanlama, ikinci basamak, dış görünüm, red-team, pre-mortem, FMEA, kuvvet alanı)
+    // Karar ekleri (zamanlama, ikinci basamak, dış görünüm, red-team, pre-mortem)
     decisionExtras();
   }
 
@@ -245,7 +268,7 @@ export function buildReportDocxBody(c, opts = {}) {
 
   // ---- Aksiyon planı ----
   if (actions.length && on('karar')) {
-    out.push(sec(t('AKSİYON PLANI', 'ACTION PLAN')));
+    out.push(sec(t('8 · UYGULAMA — AKSİYON PLANI', '8 · IMPLEMENTATION — ACTION PLAN')));
     const STATUS = { tamam: t('tamamlandı', 'completed'), devam: t('devam ediyor', 'in progress'), bekliyor: t('bekliyor', 'waiting'), gecikti: t('gecikti', 'delayed') };
     const nw = 500, mw = Math.round(USABLE * 0.34), aw = USABLE - nw - mw;
     let rowsX = tr(th('#', nw) + th(t('Aksiyon', 'Action'), aw) + th(t('Sorumlu / termin / durum', 'Owner / due / status'), mw));
@@ -260,9 +283,15 @@ export function buildReportDocxBody(c, opts = {}) {
     out.push(table([nw, aw, mw], rowsX));
   }
 
-  // ---- 7 · İzleme ve retrospektif ----
-  if ((trackRows.length || RETRO.length || (c.tripwires || []).some((tw) => hasT(tw.condition))) && on('izleme')) {
-    out.push(sec(t('7 · İZLEME VE RETROSPEKTİF', '7 · TRACKING AND RETROSPECTIVE')));
+  // ---- 8 (devam) · Uygulama riskleri (FMEA, kuvvet alanı) ----
+  if ((fmeaRows.length || ffD.length || ffR.length) && on('karar')) {
+    out.push(sec(t('UYGULAMA RİSKLERİ', 'IMPLEMENTATION RISKS')));
+    riskExtras();
+  }
+
+  // ---- 8 (devam) · Doğrulama ve kalıcılaştırma: izleme, retrospektif, standart ----
+  if ((trackRows.length || RETRO.length || STD_ROWS.length || (c.tripwires || []).some((tw) => hasT(tw.condition))) && on('izleme')) {
+    out.push(sec(t('DOĞRULAMA VE KALICILAŞTIRMA — İZLEME, RETROSPEKTİF, STANDART', 'VERIFICATION AND STANDARDIZATION — TRACKING, RETROSPECTIVE, STANDARD')));
     if (bars.length) {
       out.push(lbl(t('KPI TRENDİ — ', 'KPI TREND — ') + (p.kpiName || 'KPI') + (hasT(p.target) ? t(' · hedef ', ' · target ') + p.target : '')));
       out.push(barChart(bars.map((tb) => ({ label: run(tb.label, { sz: SM }), pct: Math.round((parseInt(tb.h, 10) || 0) / 110 * 100), color: (tb.bg || '').includes('--ok') ? OK : PRIBAR, value: run(tb.value, { b: true, sz: SM }) }))));
@@ -275,6 +304,10 @@ export function buildReportDocxBody(c, opts = {}) {
       tw.forEach((x) => { const st = x.status === 'tetiklendi' ? '  ' + t('TETİKLENDİ', 'FIRED') : x.status === 'temiz' ? '  ' + t('gerçekleşmedi ✓', 'did not fire ✓') : ''; out.push(bod(run(x.condition, { b: true, sz: SM }) + run((hasT(x.response) ? ' → ' + x.response : '') + (hasT(x.checkDate) ? ' · ' + t('kontrol: ', 'check: ') + x.checkDate : '') + st, { sz: SM }))); });
     }
     RETRO.forEach((r) => { out.push(para(run(r[1], { b: true, sz: SM, color: PRI }), { before: 60, after: 20 })); out.push(bod(run(retro[r[0]], { sz: BODY }))); });
+    if (STD_ROWS.length) {
+      out.push(lbl(t('KALICI STANDART', 'PERMANENT STANDARD')));
+      STD_ROWS.forEach((r) => out.push(bod(run(r[1] + ': ', { b: true, sz: BODY }) + run(std[r[0]], { sz: BODY }))));
+    }
   }
 
   // ---- Düşünme kontrolü ----
@@ -331,6 +364,10 @@ export function buildReportDocxBody(c, opts = {}) {
       out.push(lbl(t('PRE-MORTEM — ÖNGÖRÜLEN BAŞARISIZLIK SENARYOLARI', 'PRE-MORTEM — ANTICIPATED FAILURE SCENARIOS')));
       pmItems.forEach((it) => { out.push(bod(run(it.baslik, { b: true, sz: SM }) + (hasT(it.hikaye) ? run(' — ' + it.hikaye, { sz: SM, color: INK4 }) : ''))); if (hasT(it.onlem)) out.push(sm(run(t('Önleyici tedbir: ', 'Preventive measure: ') + it.onlem, { sz: SM, color: OKINK }))); });
     }
+  }
+
+  /** Uygulama riskleri: FMEA ve kuvvet alanı (Adım 8). */
+  function riskExtras() {
     if (fmeaRows.length) {
       out.push(lbl(t('FMEA — EN YÜKSEK RİSKLİ HATA TÜRLERİ (RPN = Ş×O×T)', 'FMEA — HIGHEST-RISK FAILURE MODES (RPN = S×O×D)')));
       const rw = 700, hw = Math.round(USABLE * 0.30), ew = Math.round(USABLE * 0.30), ow = USABLE - rw - hw - ew;

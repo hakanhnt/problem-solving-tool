@@ -2,8 +2,9 @@ import React from 'react';
 import { useStore, verMeta } from '../lib/store.jsx';
 import { driverMap } from '../lib/derive.js';
 import { Card, MethodBox, AddButton, RemoveButton, VerifyBadge, YZButton, S } from '../ui/primitives.jsx';
+import DriverAnalysis, { QUESTIONS as ANALYSIS_QUESTIONS } from './Step2Analysis.jsx';
 
-export const QUESTIONS = t => [
+const MAP_QUESTIONS = t => [
   t('Bu sonucu hangi ana etkenler sürüklüyor? Hangi ana etkenler sonucu oluşturuyor?', 'Which main factors drive this outcome? Which main factors produce the result?'),
   t("Hangi iş sürücülerinde (business driver) sapma olabilir?", 'Which business drivers might be deviating?'),
   t('Hangi süreçlerde sorun olabilir? Hangi ana iş sürücüsü bozuk?', 'Which processes might have a problem? Which main business driver is broken?'),
@@ -11,6 +12,10 @@ export const QUESTIONS = t => [
   t('İşi yapanlara sordum mu? Yerinde gözlem yaptım mı? Kritik paydaşlara ve konu uzmanlarına danıştım mı?', 'Did I ask the people doing the work? Did I observe on site? Did I consult critical stakeholders and subject matter experts?')
 ];
 
+/** Adım 2'nin soruları: sürücü haritası + alt bileşen analizi. */
+export const QUESTIONS = t => [...MAP_QUESTIONS(t), ...ANALYSIS_QUESTIONS(t)];
+
+/** Adım 2 — İş sürücüleri: sürücü listesi, alt bileşen analizi (+SIPOC) ve otomatik çizilen sürücü haritası. */
 export default function Step2Drivers() {
   const { c, updC, inp, fieldHelp, removeC, t } = useStore();
   const aiReady = (c.problem.statement || '').trim().length > 0;
@@ -50,6 +55,8 @@ export default function Step2Drivers() {
         </div>
       </Card>
 
+      <DriverAnalysis />
+
       {c.drivers.some(d => (d.name || '').trim()) ? (
         <Card>
           <div style={{ ...S.cardTitle, margin: '0 0 12px' }}>{t('İş Sürücüsü Haritası', 'Business Driver Map')} <span style={{ font: '400 12px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('— görsel', '— visual')}</span></div>
@@ -68,7 +75,7 @@ export default function Step2Drivers() {
               ))}
             </div>
           </div>
-          <div style={{ font: '11px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted-2)', marginTop: 8 }}>{t("İş sürücüsü ve alt bileşen girdilerinizden otomatik çizilir; Adım 3'te alt bileşen ekledikçe zenginleşir.", 'Drawn automatically from your business driver and sub-component entries; it gets richer as you add sub-components in Step 3.')}</div>
+          <div style={{ font: '11px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted-2)', marginTop: 8 }}>{t("İş sürücüsü ve alt bileşen girdilerinizden otomatik çizilir; aşağıda alt bileşen ekledikçe zenginleşir.", 'Drawn automatically from your business driver and sub-component entries; it gets richer as you add sub-components below.')}</div>
         </Card>
       ) : null}
     </div>

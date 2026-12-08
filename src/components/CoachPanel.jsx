@@ -4,7 +4,7 @@ import { HButton, Spinner } from '../ui/primitives.jsx';
 
 /** Öneri kartının dayanağı — kullanıcı verisinden mi, referanstan mı, salt yöntemden mi geliyor? */
 function basisMeta(it, c, t) {
-  if (it.kind === 'statement' || it.kind === 'dim' || it.kind === 'kpi') {
+  if (it.kind === 'statement' || it.kind === 'importance' || it.kind === 'dim' || it.kind === 'kpi') {
     return { label: t('Sizin girdinizden türetildi', 'Derived from your input'), tone: 'ok', tip: t('Yazdığınız problem ifadesi ve alanlarınız yeniden düzenlendi; yeni bilgi eklenmedi.', 'Your problem statement and fields were reorganized; no new information was added.') };
   }
   if ((c.references || []).length) {
@@ -136,10 +136,12 @@ export default function CoachPanel() {
                 const tone = TONES[bm.tone];
                 const invented = inventedNumbers((it.title || '') + ' ' + (it.sub || ''), c);
                 // Mevcut içeriğin üzerine yazacak öneriler önce karşılaştırmalı gösterilir.
+                const isText = it.kind === 'statement' || it.kind === 'importance';
                 const current = it.kind === 'statement' ? (c.problem.statement || '').trim()
+                  : it.kind === 'importance' ? (c.problem.importance || '').trim()
                   : it.kind === 'decision' ? [(c.decision.choice || '').trim(), (c.decision.rationale || '').trim()].filter(Boolean).join('\n\n')
                     : '';
-                const overwrites = !!current && (it.kind === 'statement' || it.kind === 'decision');
+                const overwrites = !!current && (isText || it.kind === 'decision');
                 const open = preview && preview.idx === i;
                 return (
                   <div key={i} style={{ background: 'var(--surface)', border: '1px solid var(--pri-border-4)', borderRadius: 8, padding: '11px 13px' }}>
@@ -160,7 +162,7 @@ export default function CoachPanel() {
                       <button
                         onClick={() => {
                           if (it.added) return;
-                          if (overwrites) setPreview(open ? null : { idx: i, draft: it.kind === 'statement' ? String(it.payload) : (it.payload.choice || '') + '\n\n' + (it.payload.rationale || '') });
+                          if (overwrites) setPreview(open ? null : { idx: i, draft: isText ? String(it.payload) : (it.payload.choice || '') + '\n\n' + (it.payload.rationale || '') });
                           else applyCoachItem(step, i);
                         }}
                         aria-expanded={overwrites ? !!open : undefined}
@@ -196,7 +198,7 @@ export default function CoachPanel() {
                           <HButton
                             onClick={() => {
                               const d = preview.draft;
-                              const payload = it.kind === 'statement'
+                              const payload = isText
                                 ? d
                                 : { choice: d.split('\n\n')[0] || d, rationale: d.split('\n\n').slice(1).join('\n\n') };
                               applyCoachItem(step, i, payload);

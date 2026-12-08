@@ -19,7 +19,8 @@ const ids = html => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(x => x[1])
 for (const [file, lang] of PAGES) {
   test(file + ': adım ölçütleri stepChecklist ile aynı', () => {
     const html = read(file);
-    for (let step = 1; step <= 8; step++) {
+    // 1-8 çalışma adımları, 9 rapor görünümü
+    for (let step = 1; step <= 9; step++) {
       const app = stepChecklist({}, step, lang).items.map(i => i.label);
       assert.deepEqual(guideCriteria(html, step), app, 'Adım ' + step);
     }

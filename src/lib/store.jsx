@@ -4,6 +4,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { STORAGE_KEY, STEPS, stepsFor, blankCase, exampleCase, exampleCase2, defaultPrinciples } from './defaults.js';
 import { mkT } from './i18n.js';
+import { REPORT_STEP, FLOW_VERSION, migrateStep, migrateCaseFlow, ensureCaseFields } from './flow.js';
 import {
   complete, buildSystem, buildCoachTask, coachItems, parseJsonReply,
   COACH_JSON_RULE, COACH_TEACH_TASK, COACH_FAST_SUFFIX, COACH_DEPTH_SUFFIX, ACTION_COACH_TASK,
@@ -19,6 +20,77 @@ const DEPTH_MULT = { standart: 1, genis: 1.6, derin: 2.5 };
 // Düşünen modellerde (M4, M3 "adaptive") düşünme tokenları da bu bütçeden
 // harcanır; yanıtın kesilmemesi için bütçe ayrıca çarpılır.
 const THINK_MULT = { disabled: 1, adaptive: 1.8 };
+
+/**
+ * Tek bir vakayı güncel şemaya getirir: eksik alanları varsayılanla tamamlar ve adım
+ * numarasına bağlı veriyi (sohbet, rehber) 8 adımlı akışa taşır. Tarayıcı kaydı
+ * yüklenirken ve JSON yedeği içe aktarılırken çağrılır; eski kayıtlar kayıpsız açılır.
+ */
+export function normalizeCase(cc, k) {
+  const wasOld = cc.flowV !== FLOW_VERSION;
+  if (!cc.name) cc.name = k === 'ornek' ? 'Örnek Çalışma' : (k === 'ornek2' ? 'Örnek Çalışma 2 — GDA Stok Uyumu' : (k === 'benim' ? 'Benim Çalışmam' : 'Çalışma'));
+  if (!Array.isArray(cc.actions)) cc.actions = [];
+  if (!Array.isArray(cc.tracking)) cc.tracking = [];
+  if (!Array.isArray(cc.references)) cc.references = [];
+  if (!cc.retro) cc.retro = { valid: '', worked: '', process: '', lessons: '' };
+  if (!cc.thinking) cc.thinking = { assume: '', alt: '', cost: '' };
+  if (!cc.spec) cc.spec = { nerede: { v: '', y: '' }, zaman: { v: '', y: '' }, kirilim: { v: '', y: '' }, buyukluk: { v: '', y: '' }, degisiklik: '' };
+  if (!cc.containment) cc.containment = { action: '', owner: '', until: '', removed: false };
+  // Karar öncesi zihin kontrolü işaretleri — eski kayıtlar kayıpsız açılır.
+  if (!cc.precheck) cc.precheck = { p1: false, p2: false, p3: false };
+  // Triyaj, karar zamanlaması ve hızlı çözüm modu — eski kayıtlar kayıpsız açılır.
+  if (cc.mode !== 'quick') cc.mode = 'full';
+  if (!cc.triage) cc.triage = { cost: '', benefit: '', urgency: '' };
+  if (!cc.timing) cc.timing = { reversal: '', window: '', stopSignal: '' };
+  // İkinci basamak düşünme, dış görünüm ve tetik çizgileri — eski kayıtlar kayıpsız açılır.
+  if (cc.decision && cc.decision.secondOrder === undefined) cc.decision.secondOrder = '';
+  if (cc.decision && cc.decision.outsideView === undefined) cc.decision.outsideView = '';
+  if (cc.decision && cc.decision.redTeam === undefined) cc.decision.redTeam = '';
+  if (cc.decision && cc.decision.redTeamReply === undefined) cc.decision.redTeamReply = '';
+  if (!Array.isArray(cc.tripwires)) cc.tripwires = [];
+  // FMEA ve kuvvet alanı — eski kayıtlar kayıpsız açılır.
+  if (!Array.isArray(cc.fmea)) cc.fmea = [];
+  if (!cc.forcefield) cc.forcefield = { driving: [], restraining: [] };
+  // Yeni veri modeli (KPI yönü, kök neden doğrulama, izlenebilirlik) — eski kayıtlar kayıpsız taşınır.
+  if (!cc.problem) cc.problem = { statement: '', geo: '', time: '', brand: '', kpiName: '', target: '', actual: '' };
+  if (cc.problem.direction === undefined) cc.problem.direction = '';
+  if (cc.problem.unit === undefined) cc.problem.unit = '';
+  if (cc.problem.targetHigh === undefined) cc.problem.targetHigh = '';
+  if (!Array.isArray(cc.whyChains)) cc.whyChains = [];
+  (cc.criteria || []).forEach(cr => {
+    if (cr.yon !== 'dusuk' && cr.yon !== 'yuksek') cr.yon = 'yuksek';
+    ['d1', 'd3', 'd5', 'source'].forEach(k => { if (cr[k] === undefined) cr[k] = ''; });
+  });
+  (cc.rootCauses || []).forEach(rc => {
+    if (!rc.status) rc.status = 'hipotez';
+    if (!Array.isArray(rc.findings)) rc.findings = [];
+    ['evidence', 'explainsSpec', 'testPlan', 'testResult', 'kpiExpected'].forEach(k => { if (rc[k] === undefined) rc[k] = ''; });
+  });
+  (cc.actions || []).forEach(a => {
+    ['startDate', 'dueDate', 'rcIdx', 'findingIdx', 'successCriteria', 'evidence', 'delayReason', 'priority'].forEach(k => { if (a[k] === undefined) a[k] = ''; });
+  });
+  migrateCaseFlow(cc);
+  ensureCaseFields(cc);
+  // Hazır örnek vakalar: akış değişikliğiyle gelen alanlar (önem, test önerisi, kök neden bağı)
+  // kullanıcı dokunmadıysa güncel örnekten doldurulur.
+  if (wasOld && (k === 'ornek' || k === 'ornek2')) backfillExample(cc, k);
+  return cc;
+}
+
+function backfillExample(cc, k) {
+  const fresh = k === 'ornek2' ? [exampleCase2()] : [exampleCase('tr'), exampleCase('en')];
+  fresh.forEach(f => {
+    if (f.problem.statement !== cc.problem.statement) return;
+    if (!cc.problem.importance) cc.problem.importance = f.problem.importance;
+    const sameRcs = (cc.rootCauses || []).length === f.rootCauses.length;
+    (cc.alternatives || []).forEach(a => {
+      const src = f.alternatives.find(x => x.name === a.name);
+      if (!src) return;
+      if (!a.test) a.test = src.test;
+      if (sameRcs && !a.rcs.length) a.rcs = src.rcs.slice();
+    });
+  });
+}
 
 function normalize(state) {
   const s = state;
@@ -58,50 +130,10 @@ function normalize(state) {
   if (!Array.isArray(s.principles) || !s.principles.length) s.principles = defaultPrinciples(s.lang);
   // İkinci örnek vaka (GDA stok uyumu) — mevcut kayıtlara migrasyonla eklenir.
   if (!s.cases.ornek2) s.cases.ornek2 = exampleCase2();
-  Object.keys(s.cases).forEach(k => {
-    const cc = s.cases[k];
-    if (!cc.name) cc.name = k === 'ornek' ? 'Örnek Çalışma' : (k === 'ornek2' ? 'Örnek Çalışma 2 — GDA Stok Uyumu' : (k === 'benim' ? 'Benim Çalışmam' : 'Çalışma'));
-    if (!Array.isArray(cc.actions)) cc.actions = [];
-    if (!Array.isArray(cc.tracking)) cc.tracking = [];
-    if (!Array.isArray(cc.references)) cc.references = [];
-    if (!cc.retro) cc.retro = { valid: '', worked: '', process: '', lessons: '' };
-    if (!cc.thinking) cc.thinking = { assume: '', alt: '', cost: '' };
-    if (!cc.spec) cc.spec = { nerede: { v: '', y: '' }, zaman: { v: '', y: '' }, kirilim: { v: '', y: '' }, buyukluk: { v: '', y: '' }, degisiklik: '' };
-    if (!cc.containment) cc.containment = { action: '', owner: '', until: '', removed: false };
-    // Karar öncesi zihin kontrolü işaretleri — eski kayıtlar kayıpsız açılır.
-    if (!cc.precheck) cc.precheck = { p1: false, p2: false, p3: false };
-    // Triyaj, karar zamanlaması ve hızlı çözüm modu — eski kayıtlar kayıpsız açılır.
-    if (cc.mode !== 'quick') cc.mode = 'full';
-    if (!cc.triage) cc.triage = { cost: '', benefit: '', urgency: '' };
-    if (!cc.timing) cc.timing = { reversal: '', window: '', stopSignal: '' };
-    // İkinci basamak düşünme, dış görünüm ve tetik çizgileri — eski kayıtlar kayıpsız açılır.
-    if (cc.decision && cc.decision.secondOrder === undefined) cc.decision.secondOrder = '';
-    if (cc.decision && cc.decision.outsideView === undefined) cc.decision.outsideView = '';
-    if (cc.decision && cc.decision.redTeam === undefined) cc.decision.redTeam = '';
-    if (cc.decision && cc.decision.redTeamReply === undefined) cc.decision.redTeamReply = '';
-    if (!Array.isArray(cc.tripwires)) cc.tripwires = [];
-    // FMEA ve kuvvet alanı — eski kayıtlar kayıpsız açılır.
-    if (!Array.isArray(cc.fmea)) cc.fmea = [];
-    if (!cc.forcefield) cc.forcefield = { driving: [], restraining: [] };
-    // Yeni veri modeli (KPI yönü, kök neden doğrulama, izlenebilirlik) — eski kayıtlar kayıpsız taşınır.
-    if (!cc.problem) cc.problem = { statement: '', geo: '', time: '', brand: '', kpiName: '', target: '', actual: '' };
-    if (cc.problem.direction === undefined) cc.problem.direction = '';
-    if (cc.problem.unit === undefined) cc.problem.unit = '';
-    if (cc.problem.targetHigh === undefined) cc.problem.targetHigh = '';
-    if (!Array.isArray(cc.whyChains)) cc.whyChains = [];
-    (cc.criteria || []).forEach(cr => {
-      if (cr.yon !== 'dusuk' && cr.yon !== 'yuksek') cr.yon = 'yuksek';
-      ['d1', 'd3', 'd5', 'source'].forEach(k => { if (cr[k] === undefined) cr[k] = ''; });
-    });
-    (cc.rootCauses || []).forEach(rc => {
-      if (!rc.status) rc.status = 'hipotez';
-      if (!Array.isArray(rc.findings)) rc.findings = [];
-      ['evidence', 'explainsSpec', 'testPlan', 'testResult', 'kpiExpected'].forEach(k => { if (rc[k] === undefined) rc[k] = ''; });
-    });
-    (cc.actions || []).forEach(a => {
-      ['startDate', 'dueDate', 'rcIdx', 'findingIdx', 'successCriteria', 'evidence', 'delayReason', 'priority'].forEach(k => { if (a[k] === undefined) a[k] = ''; });
-    });
-  });
+  // Adım sırası değişti (8 adımlı akış): kaldığı adım yeni numaraya çevrilir.
+  if (s.flowV !== FLOW_VERSION) { s.step = migrateStep(s.step); s.flowV = FLOW_VERSION; }
+  if (!(s.step >= 1 && s.step <= REPORT_STEP)) s.step = 1;
+  Object.keys(s.cases).forEach(k => normalizeCase(s.cases[k], k));
   return s;
 }
 
@@ -110,7 +142,7 @@ function loadState() {
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { /* bozuk kayıt */ }
   const base = (saved && saved.cases && saved.cases.ornek && saved.cases.benim)
     ? saved
-    : { activeCase: 'ornek', step: 1, cases: { ornek: exampleCase(), benim: blankCase() } };
+    : { activeCase: 'ornek', step: 1, flowV: FLOW_VERSION, cases: { ornek: exampleCase(), benim: blankCase() } };
   return normalize(base);
 }
 
@@ -286,10 +318,10 @@ export function StoreProvider({ children }) {
   }, [upd, effCase, callAi, systemFor]);
 
   const stepFormEmpty = (step, c) => {
-    if (step === 2) return c.drivers.length === 0;
-    if (step === 3) return c.driverAnalysis.length === 0 && c.sipoc.length === 0;
-    if (step === 4) return c.findings.length === 0;
-    if (step === 5) return !c.whys.some(w => (w || '').trim()) && c.rootCauses.length === 0;
+    if (step === 2) return c.drivers.length === 0 || (c.driverAnalysis.length === 0 && c.sipoc.length === 0);
+    if (step === 3) return c.findings.length === 0;
+    if (step === 4) return !c.whys.some(w => (w || '').trim()) && c.rootCauses.length === 0;
+    if (step === 5) return c.criteria.length === 0; // yeni çalışma hazır kriterlerle başlar
     if (step === 6) return c.alternatives.length === 0;
     return false;
   };
@@ -317,8 +349,9 @@ export function StoreProvider({ children }) {
     if (it0 && !it0.added) {
       const overwritesStatement = it0.kind === 'statement' && (cur.problem.statement || '').trim();
       const overwritesDecision = it0.kind === 'decision' && ((cur.decision.choice || '').trim() || (cur.decision.rationale || '').trim());
-      if (overwritesStatement || overwritesDecision) {
-        undoRef.current.push({ eff: eff0, label: overwritesStatement ? mkT(s0.lang)('önceki problem ifadesi', 'previous problem statement') : mkT(s0.lang)('önceki karar taslağı', 'previous decision draft'), snap: structuredClone(cur) });
+      const overwritesImportance = it0.kind === 'importance' && (cur.problem.importance || '').trim();
+      if (overwritesStatement || overwritesDecision || overwritesImportance) {
+        undoRef.current.push({ eff: eff0, label: overwritesStatement ? mkT(s0.lang)('önceki problem ifadesi', 'previous problem statement') : overwritesImportance ? mkT(s0.lang)('önceki önem metni', 'previous importance text') : mkT(s0.lang)('önceki karar taslağı', 'previous decision draft'), snap: structuredClone(cur) });
         if (undoRef.current.length > 15) undoRef.current.shift();
       }
     }
@@ -328,6 +361,7 @@ export function StoreProvider({ children }) {
       if (override !== undefined && override !== null) it.payload = override;
       if (it.kind === 'driver' || it.kind === 'da' || it.kind === 'finding' || it.kind === 'rootcause') { it.payload.src = 'yz'; it.payload.verified = false; }
       if (it.kind === 'statement') cc.problem.statement = it.payload;
+      else if (it.kind === 'importance') cc.problem.importance = String(it.payload || '');
       else if (it.kind === 'dim') cc.problem[it.payload.key] = it.payload.value;
       else if (it.kind === 'kpi') {
         if (it.payload.kpiName) cc.problem.kpiName = it.payload.kpiName;
@@ -341,8 +375,18 @@ export function StoreProvider({ children }) {
       else if (it.kind === 'whys') it.payload.forEach((w, i) => { if (i < 5 && !(cc.whys[i] || '').trim()) cc.whys[i] = w; });
       else if (it.kind === 'fishbone') Object.keys(cc.fishbone).forEach(k => { if (!(cc.fishbone[k] || '').trim() && it.payload[k]) cc.fishbone[k] = String(it.payload[k]); });
       else if (it.kind === 'rootcause') cc.rootCauses.push(it.payload);
-      else if (it.kind === 'alt') cc.alternatives.push(it.payload);
-      else if (it.kind === 'criterion') cc.criteria.push(it.payload);
+      else if (it.kind === 'alt') {
+        const rcs = (Array.isArray(it.payload.rcs) ? it.payload.rcs : []).filter(i => i < cc.rootCauses.length);
+        cc.alternatives.push({ name: '', method: '', note: '', test: '', ...it.payload, rcs });
+      }
+      else if (it.kind === 'criterion') {
+        // Aynı adlı kriter varsa çoğaltılmaz: boş kalan puan tanımları öneriden tamamlanır.
+        const p = { name: '', weight: '', yon: 'yuksek', d1: '', d3: '', d5: '', source: '', ...it.payload };
+        const key = x => (x || '').trim().toLocaleLowerCase('tr');
+        const same = cc.criteria.find(cr => key(cr.name) && key(cr.name) === key(p.name));
+        if (same) ['d1', 'd3', 'd5'].forEach(k => { if (!(same[k] || '').trim() && p[k]) same[k] = p[k]; });
+        else cc.criteria.push(p);
+      }
       else if (it.kind === 'decision') {
         if (!(cc.decision.choice || '').trim()) cc.decision.choice = it.payload.choice;
         if (!(cc.decision.rationale || '').trim()) cc.decision.rationale = it.payload.rationale;
@@ -422,7 +466,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 1800,
-          system: systemFor(6, c) + DECISION_COACH_TASK,
+          system: systemFor(7, c) + DECISION_COACH_TASK,
           messages: [{ role: 'user', content: 'Alternatiflerime, kriterlerime ve matris puanlarıma göre karar önerini JSON olarak üret.' }]
         });
         const j = parseJsonReply(reply);
@@ -443,7 +487,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 2400,
-          system: systemFor(6, c) + ACTION_COACH_TASK,
+          system: systemFor(8, c) + ACTION_COACH_TASK,
           messages: [{ role: 'user', content: 'Kararıma ve kök nedenlerime göre önceliklendirilmiş aksiyon planı öner.' }]
         });
         const j = parseJsonReply(reply);
@@ -468,7 +512,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 2200,
-          system: systemFor(6, c) + BIAS_SCAN_TASK,
+          system: systemFor(7, c) + BIAS_SCAN_TASK,
           messages: [{ role: 'user', content: 'Çalışmamda hangi düşünme yanılgılarının izi var? Kendi metnimden kanıtlarla göster.' }]
         });
         const j = parseJsonReply(reply);
@@ -483,7 +527,7 @@ export function StoreProvider({ children }) {
     })();
   }, [upd, effCase, callAi, systemFor]);
 
-  // KPI izleme desteği (Adım 7) — ölçüm varsa TREND değerlendirmesi (analiz, form
+  // KPI izleme desteği (Adım 8) — ölçüm varsa TREND değerlendirmesi (analiz, form
   // doldurmaz), henüz ölçüm yoksa İZLEME PLANI önerisi (dönem satırları eklenebilir).
   const runTrackingCoach = useCallback(() => {
     const s0 = stateRef.current;
@@ -496,7 +540,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 1600,
-          system: systemFor(7, c) + (hasMeasure ? TRACKING_COACH_TASK : TRACKING_PLAN_TASK),
+          system: systemFor(8, c) + (hasMeasure ? TRACKING_COACH_TASK : TRACKING_PLAN_TASK),
           messages: [{ role: 'user', content: hasMeasure
             ? 'KPI ölçümlerime ve aksiyon durumlarıma göre izleme değerlendirmesini JSON olarak üret.'
             : 'Henüz ölçüm girmedim; KPI tanımıma ve kök nedenlerime göre izleme planını JSON olarak üret.' }]
@@ -543,7 +587,7 @@ export function StoreProvider({ children }) {
     });
   }, [updC]);
 
-  // Retrospektif taslağı (Adım 7) — dört alan; yalnız boş alanlara aktarılır.
+  // Retrospektif taslağı (Adım 8) — dört alan; yalnız boş alanlara aktarılır.
   const runRetroCoach = useCallback(() => {
     const s0 = stateRef.current;
     const eff = effCase(s0);
@@ -554,7 +598,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 2400,
-          system: systemFor(7, c) + RETRO_COACH_TASK,
+          system: systemFor(8, c) + RETRO_COACH_TASK,
           messages: [{ role: 'user', content: 'Çalışmamın bütününe göre retrospektif taslağını JSON olarak üret.' }]
         });
         const j = parseJsonReply(reply);
@@ -583,7 +627,7 @@ export function StoreProvider({ children }) {
     });
   }, [updC]);
 
-  // Karar matrisi puan önerileri (Adım 6) — önizlenir; boş hücrelere ya da (onayla) tümüne aktarılır.
+  // Karar matrisi puan önerileri (Adım 7) — önizlenir; boş hücrelere ya da (onayla) tümüne aktarılır.
   const runMatrixCoach = useCallback(() => {
     const s0 = stateRef.current;
     const eff = effCase(s0);
@@ -605,7 +649,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         reply = await callAi({
           max_tokens: 2400,
-          system: systemFor(6, c) + MATRIX_COACH_TASK,
+          system: systemFor(7, c) + MATRIX_COACH_TASK,
           messages: [{ role: 'user', content: 'Alternatiflerim ve kriterlerime göre matris puan önerilerini JSON olarak üret.' }]
         });
         const j = parseJsonReply(reply);
@@ -760,7 +804,7 @@ export function StoreProvider({ children }) {
         // 4-5 uzun senaryo + düşünme payı: 2600'lük eski bütçe M3'te kesilmeye yol açıyordu.
         reply = await callAi({
           max_tokens: 3600,
-          system: systemFor(6, c) + PREMORTEM_TASK,
+          system: systemFor(7, c) + PREMORTEM_TASK,
           messages: [{ role: 'user', content: 'Kararım uygulandı ve 6 ay sonra başarısız oldu. Pre-mortem senaryolarını üret.' }]
         });
         const j = parseJsonReply(reply);
@@ -777,7 +821,7 @@ export function StoreProvider({ children }) {
     })();
   }, [upd, effCase, callAi, systemFor]);
 
-  // Şeytanın avukatı (Adım 6): kararı en güçlü itirazlarla sınar; itirazlar karara bağlanıp yanıtlanır.
+  // Şeytanın avukatı (Adım 7): kararı en güçlü itirazlarla sınar; itirazlar karara bağlanıp yanıtlanır.
   const runRedTeam = useCallback(() => {
     const s0 = stateRef.current;
     const eff = effCase(s0);
@@ -792,7 +836,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         reply = await callAi({
           max_tokens: 2600,
-          system: systemFor(6, c) + RED_TEAM_TASK,
+          system: systemFor(7, c) + RED_TEAM_TASK,
           messages: [{ role: 'user', content: 'Kararımı olabildiğince güçlü biçimde çürüt; itirazlarını JSON olarak üret.' }]
         });
         const j = parseJsonReply(reply);
@@ -855,7 +899,7 @@ export function StoreProvider({ children }) {
     })();
   }, [upd, effCase, callAi, systemFor]);
 
-  // FMEA taslağı (Adım 6) — önizlenir; satırlar tabloya eklenir (mevcutlar korunur).
+  // FMEA taslağı (Adım 8) — önizlenir; satırlar tabloya eklenir (mevcutlar korunur).
   const runFmeaCoach = useCallback(() => {
     const s0 = stateRef.current;
     const eff = effCase(s0);
@@ -873,7 +917,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         reply = await callAi({
           max_tokens: 2400,
-          system: systemFor(6, c) + FMEA_TASK,
+          system: systemFor(8, c) + FMEA_TASK,
           messages: [{ role: 'user', content: 'Kararım ve aksiyon planım için FMEA taslağını JSON olarak üret.' }]
         });
         const j = parseJsonReply(reply);
@@ -901,7 +945,7 @@ export function StoreProvider({ children }) {
     });
   }, [updC]);
 
-  // Kuvvet alanı taslağı (Adım 6) — önizlenir; kuvvetler listelere eklenir.
+  // Kuvvet alanı taslağı (Adım 8) — önizlenir; kuvvetler listelere eklenir.
   const runForceCoach = useCallback(() => {
     const s0 = stateRef.current;
     const eff = effCase(s0);
@@ -913,7 +957,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 1600,
-          system: systemFor(6, c) + FORCE_FIELD_TASK,
+          system: systemFor(8, c) + FORCE_FIELD_TASK,
           messages: [{ role: 'user', content: 'Kararım için kuvvet alanı analizini JSON olarak üret.' }]
         });
         const j = parseJsonReply(reply);
@@ -954,7 +998,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 2200,
-          system: systemFor(8, c) + AUDIT_TASK,
+          system: systemFor(REPORT_STEP, c) + AUDIT_TASK,
           messages: [{ role: 'user', content: 'Çalışmamın uçtan uca tutarlılık denetimini yap.' }]
         });
         upd(n => { n.cases[eff].audit = { status: 'done', text: stripThinking(String(reply || '')).trim() }; });
@@ -975,7 +1019,7 @@ export function StoreProvider({ children }) {
         const c = stateRef.current.cases[eff];
         const reply = await callAi({
           max_tokens: 1200,
-          system: systemFor(7, c) + REPORT_SUMMARY_TASK,
+          system: systemFor(8, c) + REPORT_SUMMARY_TASK,
           messages: [{ role: 'user', content: 'Çalışmamın yönetici özetini yaz.' }]
         });
         upd(n => { n.cases[eff].report = { status: 'done', text: stripThinking(String(reply || '')).trim() }; });
@@ -1185,7 +1229,9 @@ export function StoreProvider({ children }) {
       const to = l === 'en' ? 'en' : 'tr';
       const from = n.lang === 'en' ? 'en' : 'tr';
       if (to === from) return;
-      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      // Anahtar sırasından bağımsız karşılaştırma: eski kayıtlara sonradan eklenen alanlar sona yazılır.
+      const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x));
+      const same = (a, b) => canon(a) === canon(b);
       const seed = build => normalize({ activeCase: 'x', step: 1, cases: { x: build() } }).cases.x;
       if (n.cases.ornek && same(n.cases.ornek, seed(() => exampleCase(from)))) {
         n.cases.ornek = seed(() => exampleCase(to));

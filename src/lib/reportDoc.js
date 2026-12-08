@@ -65,6 +65,14 @@ export function buildReportDoc(c, opts = {}) {
   const scanItems = (c.biasScan && c.biasScan.status === 'done' && (c.biasScan.items || [])) || [];
   const trackRows = (c.tracking || []).filter((x) => hasT(x.label) || hasT(x.value));
   const retro = c.retro || {};
+  const std = c.standard || {};
+  const STD_ROWS = [
+    ['what', t('Standart', 'Standard')], ['owner', t('Sahibi', 'Owner')], ['date', t('Yürürlük', 'Effective')],
+    ['check', t('Uyum denetimi', 'Adherence check')], ['spread', t('Yaygınlaştırma', 'Roll-out')]
+  ].filter((r) => hasT(std[r[0]]));
+  const critRows = (c.criteria || []).filter((cr) => hasT(cr.name));
+  const critDefs = (cr) => [['1', cr.d1], ['3', cr.d3], ['5', cr.d5]].filter((x) => hasT(x[1])).map((x) => x[0] + ' = ' + x[1]).join(' · ');
+  const altRcs = (a) => (a.rcs || []).filter((ri) => hasT(((c.rootCauses || [])[ri] || {}).text)).map((ri) => t('KN', 'RC') + (ri + 1)).join(', ');
   const RETRO_ROWS = [
     { key: 'valid', label: t('Kök neden tespiti doğru muydu?', 'Was the root cause identification correct?') },
     { key: 'worked', label: t('Karşı önlemler işe yaradı mı?', 'Did the countermeasures work?') },
@@ -97,6 +105,7 @@ export function buildReportDoc(c, opts = {}) {
   if (on('tanim')) {
     let s = h2(t('1 · PROBLEM TANIMI', '1 · PROBLEM DEFINITION'));
     s += `<div style="font:13.5px/1.6 ${FT};color:#26241f;">${esc(hasT(p.statement) ? p.statement.trim() : '—')}</div>`;
+    if (hasT(p.importance)) s += small(`<strong>${t('Önemi:', 'Why it matters:')}</strong> ${esc(p.importance)}`, '#57534b');
     if (dims.length) s += dims.map((d) => small(`<strong>${esc(d.label)}:</strong> ${esc(d.value)}`, '#57534b')).join('');
     if (hasGap) {
       s += `<div style="display:inline-block;background:#f6e9e5;border:1px solid #e5c8bf;border-radius:6px;padding:6px 11px;margin-top:8px;font:600 12.5px ${FT};color:#8c4a35;">`
@@ -117,10 +126,10 @@ export function buildReportDoc(c, opts = {}) {
     out.push(s);
   }
 
-  // ---- 2 · Sürücü haritası ----
+  // ---- 2 · İş sürücüleri (harita) ----
   if (drivers.length && on('driver')) {
     const dm = driverMap(c);
-    let s = h2(t('2 · İŞ SÜRÜCÜSÜ HARİTASI', '2 · BUSINESS DRIVER MAP'));
+    let s = h2(t('2 · İŞ SÜRÜCÜLERİ', '2 · BUSINESS DRIVERS'));
     s += line(`<strong>${esc(hasT(p.kpiName) ? p.kpiName.trim() : 'KPI')}</strong> ${t('şu iş sürücülerinden etkileniyor:', 'is driven by:')}`, 'color:#4e6987;');
     s += drivers.map((d, i) => {
       let r = `<strong>D${i + 1} · ${esc(d.name)}</strong>`;
@@ -131,9 +140,9 @@ export function buildReportDoc(c, opts = {}) {
     out.push(s);
   }
 
-  // ---- 3 · Sürücü analizi + SIPOC ----
+  // ---- 2 (devam) · Sürücü analizi + SIPOC ----
   if (da.length && on('analiz')) {
-    let s = h2(t('3 · İŞ SÜRÜCÜSÜ ANALİZİ', '3 · BUSINESS DRIVER ANALYSIS'));
+    let s = h2(t('İŞ SÜRÜCÜSÜ ANALİZİ', 'BUSINESS DRIVER ANALYSIS'));
     s += da.map((d) => {
       const head = (d.driver ? d.driver + ' → ' : '') + (d.component || '');
       return line(`<strong>${esc(head)}</strong>${hasT(d.issue) ? ` <span style="color:#6d6860;">— ${esc(d.issue)}</span>` : ''}`);
@@ -148,9 +157,9 @@ export function buildReportDoc(c, opts = {}) {
     out.push(s);
   }
 
-  // ---- 4 · Bulgular + Pareto ----
+  // ---- 3 · Alt problemler (bulgular) + Pareto ----
   if (findings.length && on('bulgu')) {
-    let s = h2(t('4 · DOĞRULANMIŞ BULGULAR', '4 · VERIFIED FINDINGS'));
+    let s = h2(t('3 · ALT PROBLEMLER — DOĞRULANMIŞ BULGULAR', '3 · SUB-PROBLEMS — VERIFIED FINDINGS'));
     s += findings.map((f, i) =>
       line(`<strong style="color:#35506e;">${t('B', 'F')}${i + 1}</strong> · ${esc(f.text)}${hasT(f.evidence) ? ` <span style="color:#65605a;">(${t('Kanıt: ', 'Evidence: ')}${esc(f.evidence)})</span>` : ''}`)
     ).join('');
@@ -172,9 +181,9 @@ export function buildReportDoc(c, opts = {}) {
     out.push(s);
   }
 
-  // ---- 5 · Kök neden (5 neden) + zincirler + balık kılçığı ----
+  // ---- 4 · Kök neden (5 neden) + zincirler + balık kılçığı ----
   if ((whys.length || chains.length || fbRows.length) && on('kok')) {
-    let s = h2(t('5 · KÖK NEDEN ANALİZİ (5 NEDEN)', '5 · ROOT CAUSE ANALYSIS (5 WHYS)'));
+    let s = h2(t('4 · KÖK NEDEN ANALİZİ (5 NEDEN)', '4 · ROOT CAUSE ANALYSIS (5 WHYS)'));
     s += whys.map((w) => line(`<strong style="color:#4e6987;">${esc(w.n)}</strong> ${esc(w.text)}`)).join('');
     s += chains.map((ch, ci) => {
       let r = `<div style="border-left:3px solid #b9cbe0;padding-left:10px;margin-top:8px;">`;
@@ -216,12 +225,28 @@ export function buildReportDoc(c, opts = {}) {
     out.push(s);
   }
 
-  // ---- 6 · Alternatifler ve karar ----
+  // ---- 5 · Karar kriterleri ----
+  if (critRows.length && on('karar')) {
+    let s = h2(t('5 · KARAR KRİTERLERİ', '5 · DECISION CRITERIA'));
+    s += critRows.map((cr) =>
+      line(`<strong>${esc(cr.name)}</strong> · ${esc(pct(cr.weight || '0'))} · ${cr.yon === 'dusuk' ? t('düşük iyi', 'lower is better') : t('yüksek iyi', 'higher is better')}`)
+      + (critDefs(cr) ? small(esc(critDefs(cr))) : '')
+    ).join('');
+    out.push(s);
+  }
+
+  // ---- 6 · Çözüm seçenekleri, 7 · Karar ----
   if (alts.length && on('karar')) {
-    let s = h2(t('6 · ALTERNATİFLER VE KARAR', '6 · ALTERNATIVES AND DECISION'));
+    let s = h2(t('6 · ÇÖZÜM SEÇENEKLERİ', '6 · SOLUTION OPTIONS'));
     s += alts.map((a, i) =>
       line(`<strong>A${i + 1}</strong> · ${esc(a.name)}${hasT(a.method) ? ` <span style="color:#65605a;">(${esc(a.method)})</span>` : ''}${hasT(a.note) ? ` <span style="color:#6d6860;">— ${esc(a.note)}</span>` : ''}`)
+      + (altRcs(a) ? small(`${t('Hedeflediği kök neden: ', 'Targets root cause: ')}${esc(altRcs(a))}`) : '')
+      + (hasT(a.test) ? small(`${t('Test önerisi: ', 'Test proposal: ')}${esc(a.test)}`) : '')
     ).join('');
+    if (hasT(cont.action)) {
+      s += line(`<strong style="color:${cont.removed ? '#3d5a3d' : '#805f2e'};">${t('Geçici önlem', 'Containment')}${cont.removed ? t(' (kaldırıldı)', ' (removed)') : t(' (devrede)', ' (active)')}:</strong> ${esc(cont.action)}${hasT(cont.owner) ? ` <span style="color:#65605a;">— ${esc(cont.owner)}</span>` : ''}${hasT(cont.until) ? ` <span style="color:#65605a;">· ${t('kaldırma koşulu: ', 'removal condition: ')}${esc(cont.until)}</span>` : ''}`);
+    }
+    s += h2(t('7 · KARAR', '7 · DECISION'));
 
     if (hasScores && (c.criteria || []).length) {
       s += `<div style="${LBL}">${t('KARAR MATRİSİ (1–5 · ağırlıklı toplam)', 'DECISION MATRIX (1–5 · weighted total)')}</div>`;
@@ -251,9 +276,6 @@ export function buildReportDoc(c, opts = {}) {
       }
     }
 
-    if (hasT(cont.action)) {
-      s += line(`<strong style="color:${cont.removed ? '#3d5a3d' : '#805f2e'};">${t('Geçici önlem', 'Containment')}${cont.removed ? t(' (kaldırıldı)', ' (removed)') : t(' (devrede)', ' (active)')}:</strong> ${esc(cont.action)}${hasT(cont.owner) ? ` <span style="color:#65605a;">— ${esc(cont.owner)}</span>` : ''}${hasT(cont.until) ? ` <span style="color:#65605a;">· ${t('kaldırma koşulu: ', 'removal condition: ')}${esc(cont.until)}</span>` : ''}`);
-    }
     if (hasT(c.decision && c.decision.choice)) {
       s += `<div style="background:#eef4ee;border:1px solid #cfe0cf;border-radius:8px;padding:12px 14px;margin:8px 0;">`
         + `<div style="font:700 10.5px ${FT};color:#4a6741;letter-spacing:.8px;margin:0 0 6px;">${t('KARAR', 'DECISION')}</div>`
@@ -282,7 +304,7 @@ export function buildReportDoc(c, opts = {}) {
 
   // ---- Aksiyon planı ----
   if (actions.length && on('karar')) {
-    let s = h2(t('AKSİYON PLANI', 'ACTION PLAN'));
+    let s = h2(t('8 · UYGULAMA — AKSİYON PLANI', '8 · IMPLEMENTATION — ACTION PLAN'));
     const STATUS = { tamam: t('tamamlandı', 'completed'), devam: t('devam ediyor', 'in progress'), bekliyor: t('bekliyor', 'waiting'), gecikti: t('gecikti', 'delayed') };
     s += table(
       [{ html: '#' }, { html: esc(t('Aksiyon', 'Action')) }, { html: esc(t('Sorumlu / termin / durum', 'Owner / due / status')) }],
@@ -303,9 +325,14 @@ export function buildReportDoc(c, opts = {}) {
     out.push(s);
   }
 
-  // ---- 7 · İzleme ve retrospektif ----
-  if ((trackRows.length || RETRO_ROWS.length || (c.tripwires || []).some((tw) => hasT(tw.condition))) && on('izleme')) {
-    let s = h2(t('7 · İZLEME VE RETROSPEKTİF', '7 · TRACKING AND RETROSPECTIVE'));
+  // ---- 8 (devam) · Uygulama riskleri (FMEA, kuvvet alanı) ----
+  if ((fmeaRows.length || ffD.length || ffR.length) && on('karar')) {
+    out.push(h2(t('UYGULAMA RİSKLERİ', 'IMPLEMENTATION RISKS')) + buildRiskExtras());
+  }
+
+  // ---- 8 (devam) · Doğrulama ve kalıcılaştırma: izleme, retrospektif, standart ----
+  if ((trackRows.length || RETRO_ROWS.length || STD_ROWS.length || (c.tripwires || []).some((tw) => hasT(tw.condition))) && on('izleme')) {
+    let s = h2(t('DOĞRULAMA VE KALICILAŞTIRMA — İZLEME, RETROSPEKTİF, STANDART', 'VERIFICATION AND STANDARDIZATION — TRACKING, RETROSPECTIVE, STANDARD'));
     if (bars.length) {
       s += `<div style="${LBL}">${t('KPI TRENDİ — ', 'KPI TREND — ')}${esc(p.kpiName || 'KPI')}${hasT(p.target) ? esc(t(' · hedef ', ' · target ') + p.target) : ''}</div>`;
       s += barChart(bars.map((tb) => ({
@@ -326,6 +353,10 @@ export function buildReportDoc(c, opts = {}) {
       }).join('');
     }
     s += RETRO_ROWS.map((r) => `<div style="margin:6px 0;"><div style="font:600 12.5px/1.5 ${FT};color:#35506e;">${esc(r.label)}</div>${line(esc(retro[r.key]))}</div>`).join('');
+    if (STD_ROWS.length) {
+      s += `<div style="${LBL}">${t('KALICI STANDART', 'PERMANENT STANDARD')}</div>`;
+      s += STD_ROWS.map((r) => line(`<strong>${esc(r[1])}:</strong> ${esc(std[r[0]])}`)).join('');
+    }
     out.push(s);
   }
 
@@ -440,6 +471,12 @@ export function buildReportDoc(c, opts = {}) {
         return `<div style="margin:0 0 6px;">${r}</div>`;
       }).join('');
     }
+    return s;
+  }
+
+  /** Uygulama riskleri: FMEA ve kuvvet alanı (Adım 8). */
+  function buildRiskExtras() {
+    let s = '';
     if (fmeaRows.length) {
       s += `<div style="${LBL}">${t('FMEA — EN YÜKSEK RİSKLİ HATA TÜRLERİ (RPN = Ş×O×T)', 'FMEA — HIGHEST-RISK FAILURE MODES (RPN = S×O×D)')}</div>`;
       const sorted = fmeaRows.slice().sort((x, y) => (rpnOf(y) || 0) - (rpnOf(x) || 0)).slice(0, 5);

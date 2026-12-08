@@ -22,7 +22,7 @@ const SECTION_CHIPS = t => [
   { key: 'referans', label: t('Referanslar', 'References') }
 ];
 
-export default function Step8Report() {
+export default function ReportView() {
   const { state, c, principles, upd, runReportSummary, runAudit, updC, t, lang, goStep } = useStore();
   const cfg = state.reportCfg;
   const [shareMsg, setShareMsg] = useState('');
@@ -91,7 +91,7 @@ export default function Step8Report() {
           <p>{t('Anlamlı bir rapor için en az bir problem ifadesi ve bir kök neden gerekiyor. Eksik olanları tamamladıkça rapor kendiliğinden dolar.', 'A meaningful report needs at least a problem statement and one root cause. As you fill in what is missing, the report fills itself.')}</p>
           <div className="pcx-rep-row">
             {!hasStatement ? <button type="button" className="pcx-rep-btn is-pri" onClick={() => goStep(1)}>{t('Adım 1: Problemi tanımla', 'Step 1: Define the problem')}</button> : null}
-            {!hasRootCause ? <button type="button" className={'pcx-rep-btn' + (hasStatement ? ' is-pri' : '')} onClick={() => goStep(5)}>{t('Adım 5: Kök nedeni yaz', 'Step 5: Write the root cause')}</button> : null}
+            {!hasRootCause ? <button type="button" className={'pcx-rep-btn' + (hasStatement ? ' is-pri' : '')} onClick={() => goStep(4)}>{t('Adım 4: Kök nedeni yaz', 'Step 4: Write the root cause')}</button> : null}
           </div>
         </div>
       ) : null}

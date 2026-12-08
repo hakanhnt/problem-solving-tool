@@ -2,6 +2,7 @@ import React from 'react';
 import { useStore } from '../lib/store.jsx';
 import { blankCase, exampleCase, exampleCase2, stepsFor, caseTemplatesFor } from '../lib/defaults.js';
 import { stepChecklist, caseMaturity, triageAdvice } from '../lib/derive.js';
+import { STEP_COUNT, STEP_NUMBERS, REPORT_STEP } from '../lib/flow.js';
 import { HButton, HA } from '../ui/primitives.jsx';
 import Logo, { LogoMark } from '../ui/Logo.jsx';
 import { reopenIntro } from './Landing.jsx';
@@ -9,13 +10,15 @@ import { reopenIntro } from './Landing.jsx';
 /** Aktif çalışmanın hangi adımlarında içerik var — ilerleme göstergesi için. */
 function stepDone(c, n) {
   if (n === 1) return !!(c.problem.statement || '').trim();
-  if (n === 2) return c.drivers.some(d => (d.name || '').trim());
-  if (n === 3) return c.driverAnalysis.length > 0 || c.sipoc.length > 0;
-  if (n === 4) return c.findings.some(f => (f.text || '').trim());
-  if (n === 5) return c.whys.some(w => (w || '').trim()) || c.rootCauses.length > 0;
-  if (n === 6) return c.alternatives.length > 0 || !!(c.decision.choice || '').trim();
-  if (n === 7) return (c.tracking || []).length > 0 || Object.values(c.retro || {}).some(v => (v || '').trim()) || (c.actions || []).some(a => a.status);
-  // Rapor adımı: yönetici özeti üretildiyse ya da tutarlılık denetimi çalıştırıldıysa
+  if (n === 2) return c.drivers.some(d => (d.name || '').trim()) || c.driverAnalysis.length > 0 || c.sipoc.length > 0;
+  if (n === 3) return c.findings.some(f => (f.text || '').trim());
+  if (n === 4) return c.whys.some(w => (w || '').trim()) || c.rootCauses.length > 0;
+  // Yeni çalışma hazır kriterlerle başlar; kullanıcı puan kaynağı yazdıysa ya da puanlama başladıysa "dokunulmuş" sayılır.
+  if (n === 5) return (c.criteria || []).some(cr => (cr.source || '').trim()) || Object.keys(c.scores || {}).length > 0;
+  if (n === 6) return c.alternatives.length > 0 || !!((c.containment || {}).action || '').trim();
+  if (n === 7) return !!(c.decision.choice || '').trim() || Object.keys(c.scores || {}).length > 0;
+  if (n === 8) return (c.actions || []).length > 0 || (c.tracking || []).length > 0 || Object.values(c.retro || {}).some(v => (v || '').trim()) || !!((c.standard || {}).what || '').trim();
+  // Rapor görünümü: yönetici özeti üretildiyse ya da tutarlılık denetimi çalıştırıldıysa
   return !!((c.report && (c.report.text || '').trim()) || (c.audit && (c.audit.text || '').trim()));
 }
 
@@ -43,15 +46,16 @@ export function SidebarRail({ onExpand }) {
                 key={n} type="button"
                 onClick={() => goStep(n)}
                 aria-current={active ? 'step' : undefined}
-                aria-label={t(n + '. adım: ', 'Step ' + n + ': ') + s.title}
-                title={n + '. ' + s.title}
+                aria-label={(n === REPORT_STEP ? '' : t(n + '. adım: ', 'Step ' + n + ': ')) + s.title}
+                title={(n === REPORT_STEP ? '' : n + '. ') + s.title}
                 style={{
                   width: 28, height: 28, borderRadius: '50%', border: 'none', cursor: 'pointer', padding: 0,
                   background: active ? 'var(--pri)' : (ok ? 'var(--ok-soft-2)' : 'var(--line-2)'),
                   color: active ? 'var(--on-pri)' : (ok ? 'var(--ok)' : 'var(--ink-4)'),
-                  font: '700 11.5px/28px Helvetica,Arial,sans-serif', textAlign: 'center'
+                  font: '700 11.5px/28px Helvetica,Arial,sans-serif', textAlign: 'center',
+                  marginTop: n === REPORT_STEP ? 6 : 0
                 }}
-              >{!active && ok ? '✓' : n}</button>
+              >{n === REPORT_STEP ? '▤' : (!active && ok ? '✓' : n)}</button>
             );
           })}
         </nav>
@@ -63,7 +67,8 @@ export function SidebarRail({ onExpand }) {
 export default function Sidebar({ onNavigate, onCollapse }) {
   const { state, eff, c, step, upd, goStep, ensureCoach, toggleTheme, lang, setLang, t } = useStore();
   const steps = stepsFor(lang);
-  const doneSteps = [1, 2, 3, 4, 5, 6, 7, 8].filter(n => stepDone(c, n));
+  // İlerleme 8 çalışma adımı üzerinden sayılır; rapor ayrı bir görünümdür.
+  const doneSteps = STEP_NUMBERS.filter(n => stepDone(c, n));
   const doneCount = doneSteps.length;
   const maturity = caseMaturity(c, lang);
   // Hiç yedek alınmadıysa ya da üzerinden bir haftadan fazla geçtiyse hatırlat.
@@ -204,10 +209,10 @@ export default function Sidebar({ onNavigate, onCollapse }) {
       <div style={{ padding: '12px 16px 8px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '0 0 6px' }}>
           <div style={{ flex: 1, font: '700 12px Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('İlerleme', 'Progress')}</div>
-          <div style={{ font: '700 11px Helvetica,Arial,sans-serif', color: doneCount === 8 ? 'var(--ok-ink)' : 'var(--pri)' }}>{doneCount}/8</div>
+          <div style={{ font: '700 11px Helvetica,Arial,sans-serif', color: doneCount === STEP_COUNT ? 'var(--ok-ink)' : 'var(--pri)' }}>{doneCount}/{STEP_COUNT}</div>
         </div>
         <div style={{ display: 'flex', gap: 3 }} role="img" aria-label={t('8 adımdan ' + doneCount + ' adımda içerik var', 'Content in ' + doneCount + ' of 8 steps')}>
-          {[1, 2, 3, 4, 5, 6, 7, 8].map(n => {
+          {STEP_NUMBERS.map(n => {
             const ck = stepChecklist(c, n, lang);
             return (
               <div
@@ -227,17 +232,20 @@ export default function Sidebar({ onNavigate, onCollapse }) {
       {/* minHeight: kısa ekranlarda navigasyon ezilmez; taşan içerik kenar çubuğu kaydırmasıyla erişilir */}
       <nav aria-label={t('Çalışma adımları', 'Case steps')} style={{ padding: '2px 12px 8px', display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 240, overflow: 'auto' }}>
         {steps.map((s, i) => {
-          const n = i + 1, active = step === n, done = doneSteps.includes(n);
+          const n = i + 1, active = step === n, isReport = n === REPORT_STEP;
+          const done = isReport ? stepDone(c, n) : doneSteps.includes(n);
           const ck = stepChecklist(c, n, lang);
           return (
             <button
               key={n} type="button"
               aria-current={active ? 'step' : undefined}
-              aria-label={t(n + '. adım: ', 'Step ' + n + ': ') + s.title + ' — ' + (ck.missing === 0 ? t('tamamlandı', 'completed') : ck.missing + t(' ölçüt eksik', ' criteria missing'))}
+              aria-label={(isReport ? '' : t(n + '. adım: ', 'Step ' + n + ': ')) + s.title + ' — ' + (ck.missing === 0 ? t('tamamlandı', 'completed') : ck.missing + t(' ölçüt eksik', ' criteria missing'))}
               onClick={() => { goStep(n); if (onNavigate) onNavigate(); }}
               style={{
                 display: 'flex', gap: 10, alignItems: 'flex-start', padding: 10, borderRadius: 8, cursor: 'pointer',
-                background: active ? 'var(--pri-soft)' : 'transparent', border: 'none', textAlign: 'left', width: '100%', font: 'inherit'
+                background: active ? 'var(--pri-soft)' : 'transparent', border: 'none', textAlign: 'left', width: '100%', font: 'inherit',
+                // Rapor adımlardan ayrı durur: üstünde ince bir ayraç
+                ...(isReport ? { marginTop: 6, borderTop: '1px solid var(--line-2)', borderRadius: '0 0 8px 8px', paddingTop: 12 } : null)
               }}
             >
               <div aria-hidden="true" style={{
@@ -245,7 +253,7 @@ export default function Sidebar({ onNavigate, onCollapse }) {
                 background: active ? 'var(--pri)' : (ck.missing === 0 ? 'var(--ok-soft-2)' : (done ? 'var(--pri-soft)' : 'var(--line-2)')),
                 color: active ? 'var(--on-pri)' : (ck.missing === 0 ? 'var(--ok)' : (done ? 'var(--pri)' : 'var(--ink-4)')),
                 font: '700 11px/22px Helvetica,Arial,sans-serif', textAlign: 'center'
-              }}>{!active && ck.missing === 0 ? '✓' : n}</div>
+              }}>{isReport ? '▤' : (!active && ck.missing === 0 ? '✓' : n)}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ font: '600 13px/1.35 Helvetica,Arial,sans-serif', color: active ? 'var(--pri)' : 'var(--ink-2)' }}>{s.title}</div>
                 <div style={{ font: '11px/1.4 Helvetica,Arial,sans-serif', color: active ? 'var(--pri-soft-ink)' : 'var(--muted-3)', marginTop: 1 }}>

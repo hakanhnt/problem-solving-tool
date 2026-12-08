@@ -1,7 +1,7 @@
 import React from 'react';
 import { useStore, verMeta } from '../lib/store.jsx';
 import { fishboneCatsFor, whyPlaceholdersFor } from '../lib/defaults.js';
-import { rcStatusesFor } from '../lib/derive.js';
+import { rcStatusesFor, removeRootCause } from '../lib/derive.js';
 import { Card, MethodBox, AddButton, RemoveButton, VerifyBadge, YZButton, Badge, AdvancedSection, S, useNarrow } from '../ui/primitives.jsx';
 
 const STATUS_COLORS = {
@@ -23,7 +23,7 @@ export const questionsFor = t => [
   t('En kolay hatırladığım olay gerçekten en yaygın olan mı, yoksa en akılda kalan mı? (mevcudiyet yanlılığı)', 'Is the event I recall most easily really the most common one, or just the most memorable? (availability bias)')
 ];
 
-export default function Step5RootCause() {
+export default function Step4RootCause() {
   const { c, principles, updC, inp, fieldHelp, removeC, t, lang } = useStore();
   const aiReady = (c.problem.statement || '').trim().length > 0;
   const narrow = useNarrow();
@@ -164,7 +164,7 @@ export default function Step5RootCause() {
                     style={{ ...S.textarea, flex: 1, width: 'auto', minHeight: 52 }}
                   />
                   {aiReady ? <YZButton onClick={() => fieldHelp(t('Kök neden KN', 'Root cause RC') + (i + 1), (rc.text || '') + (rc.competency ? t(' | Yetkinlik gelişim alanı: ', ' | Competency development area: ') + rc.competency : ''))} title={t("YZ'den bu kök neden için yardım al", 'Get AI help for this root cause')} /> : null}
-                  <RemoveButton onClick={() => removeC(t('kök neden', 'root cause'), cc => cc.rootCauses.splice(i, 1))} />
+                  <RemoveButton onClick={() => removeC(t('kök neden', 'root cause'), cc => removeRootCause(cc, i))} />
                 </div>
 
                 <div>
@@ -251,7 +251,7 @@ export default function Step5RootCause() {
                       })}
                     </div>
                   ) : (
-                    <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t("Adım 4'te henüz bulgu yok — kök nedenler bulgulara bağlanmalıdır.", 'No findings in Step 4 yet — root causes must be linked to findings.')}</div>
+                    <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t("Adım 3'te henüz bulgu yok — kök nedenler bulgulara bağlanmalıdır.", 'No findings in Step 3 yet — root causes must be linked to findings.')}</div>
                   )}
                   {!(rc.findings || []).length && (rc.text || '').trim() ? (
                     <div style={{ marginTop: 6, font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>{t('Hiçbir bulguya bağlı değil — izlenebilirlik denetiminde "desteklenmeyen kök neden" olarak görünür.', 'Not linked to any finding — it appears as an "unsupported root cause" in the traceability audit.')}</div>

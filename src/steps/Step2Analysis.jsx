@@ -19,7 +19,8 @@ const SIPOC_COLS = [
 
 const GRID = '1fr 1.3fr 1.3fr 1.1fr 1fr 52px';
 
-export default function Step3Analysis() {
+/** Adım 2'nin ikinci bölümü: sürücülerin alt bileşen analizi ve SIPOC. */
+export default function DriverAnalysis() {
   const { c, updC, inp, fieldHelp, removeC, t, lang } = useStore();
   const aiReady = (c.problem.statement || '').trim().length > 0;
 

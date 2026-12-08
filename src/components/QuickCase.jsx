@@ -125,7 +125,7 @@ export default function QuickCase() {
           style={{ flex: 'none', padding: '10px 16px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 13px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
           hover={{ background: 'var(--pri-hover)' }}
         >{t('⤴ Tam akışa terfi ettir (8 adım)', '⤴ Promote to the full flow (8 steps)')}</HButton>
-        <span style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('Girilenler kayıpsız taşınır: tanım → Adım 1, sürücü → Adım 2, nedenler → Adım 5, önlem → Adım 7.', 'Your entries carry over losslessly: definition → Step 1, driver → Step 2, whys → Step 5, countermeasure → Step 7.')}</span>
+        <span style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('Girilenler kayıpsız taşınır: tanım → Adım 1, sürücü → Adım 2, nedenler → Adım 4, önlem → Adım 8.', 'Your entries carry over losslessly: definition → Step 1, driver → Step 2, whys → Step 4, countermeasure → Step 8.')}</span>
       </div>
     </div>
   );

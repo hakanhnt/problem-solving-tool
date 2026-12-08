@@ -72,7 +72,7 @@ export function buildCaseMap(c, lang) {
       id, type: 'finding',
       label: FB + (x.i + 1) + ' · ' + cut(x.f.text, 42),
       sub: noContribution ? T('sapma yok', 'no deviation') : '',
-      tone: noContribution ? 'muted' : 'pri', orphan, step: 4, ref: FB + (x.i + 1)
+      tone: noContribution ? 'muted' : 'pri', orphan, step: 3, ref: FB + (x.i + 1)
     });
   });
 
@@ -86,7 +86,7 @@ export function buildCaseMap(c, lang) {
       id, type: 'rc',
       label: RC + (x.i + 1) + ' · ' + cut(x.r.text, 42),
       sub: eliminated ? T('elendi', 'eliminated') : (verified ? '' : T('hipotez', 'hypothesis')),
-      tone: eliminated ? 'muted' : (verified ? 'ok' : 'warn'), orphan, step: 5, ref: RC + (x.i + 1)
+      tone: eliminated ? 'muted' : (verified ? 'ok' : 'warn'), orphan, step: 4, ref: RC + (x.i + 1)
     });
     (x.r.findings || []).forEach(fi => {
       if (findings.some(ff => ff.i === fi)) edges.push({ from: 'f' + fi, to: id, kind: 'main' });
@@ -99,7 +99,7 @@ export function buildCaseMap(c, lang) {
       id: 'dec', type: 'decision',
       label: T('Karar', 'Decision'),
       sub: cut(c.decision.choice, 46),
-      tone: 'pri', orphan: actions.length === 0, step: 6, ref: T('Karar', 'Decision')
+      tone: 'pri', orphan: actions.length === 0, step: 7, ref: T('Karar', 'Decision')
     });
     // Karar, elenmemiş kök nedenleri adresler
     rcs.forEach(x => { if (x.r.status !== 'elendi') edges.push({ from: 'r' + x.i, to: 'dec', kind: 'soft' }); });
@@ -115,7 +115,7 @@ export function buildCaseMap(c, lang) {
       sub: done ? '✓' : (x.a.status === 'gecikti' ? '⏰' : ''),
       tone: done ? 'ok' : 'pri',
       orphan: String(x.a.rcIdx ?? '') === '',
-      step: 6, ref: 'A' + (x.i + 1)
+      step: 8, ref: 'A' + (x.i + 1)
     });
     if (String(x.a.rcIdx ?? '') !== '' && rcs.some(rr => String(rr.i) === String(x.a.rcIdx))) {
       edges.push({ from: 'r' + x.a.rcIdx, to: id, kind: 'main' });
@@ -131,7 +131,7 @@ export function buildCaseMap(c, lang) {
       id: 'trk', type: 'tracking',
       label: T('KPI İzleme', 'KPI Tracking'),
       sub: T('son ölçüm: ', 'last: ') + last.value + ' (' + tracking.length + T(' ölçüm', ' pts') + ')',
-      tone: 'pri', orphan: false, step: 7, ref: T('İzleme', 'Tracking')
+      tone: 'pri', orphan: false, step: 8, ref: T('İzleme', 'Tracking')
     });
     actions.forEach(x => { if (x.a.status === 'tamam' || x.a.status === 'devam') edges.push({ from: 'a' + x.i, to: 'trk', kind: 'soft' }); });
     if (!actions.length) edges.push({ from: 'kpi', to: 'trk', kind: 'soft' });

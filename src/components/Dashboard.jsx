@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { stepsFor } from '../lib/defaults.js';
+import { STEP_COUNT, STEP_NUMBERS, REPORT_STEP } from '../lib/flow.js';
 import { gapInfo, caseMaturity, confidenceScore, stepChecklist, isOverdue, trackingGapText } from '../lib/derive.js';
 
 const VERIFIED_RC = ['dogrulandi', 'test-edildi', 'destekleniyor'];
@@ -28,7 +29,7 @@ function casePack(cc, lang, t) {
   const actions = (cc.actions || []).filter(a => (a.text || '').trim());
   const overdue = actions.filter(a => isOverdue(a));
   const rcs = (cc.rootCauses || []).filter(r => (r.text || '').trim());
-  const checks = [1, 2, 3, 4, 5, 6, 7, 8].map(n => stepChecklist(cc, n, lang));
+  const checks = STEP_NUMBERS.map(n => stepChecklist(cc, n, lang));
   const okSteps = checks.map((ck, i) => (ck.missing === 0 ? i + 1 : 0)).filter(Boolean);
   const empty = !((cc.problem || {}).statement || '').trim();
 
@@ -36,12 +37,12 @@ function casePack(cc, lang, t) {
   if (cc.mode === 'quick') {
     next = { step: null, label: t('Hızlı çözüme devam et', 'Continue the quick solve'), note: '' };
   } else if (overdue.length) {
-    next = { step: 7, label: t('Geciken aksiyonları güncelle', 'Update overdue actions'), note: t('Adım 7 · ', 'Step 7 · ') + steps[6].title };
+    next = { step: 8, label: t('Geciken aksiyonları güncelle', 'Update overdue actions'), note: t('Adım 8 · ', 'Step 8 · ') + steps[7].title };
   } else {
     const n = checks.findIndex(ck => ck.missing > 0) + 1;
     next = n
       ? { step: n, label: empty ? t('Problemi tanımlayarak başla', 'Start by defining the problem') : t('Devam et: ', 'Continue: ') + steps[n - 1].title, note: t('Adım ', 'Step ') + n + ' · ' + checks[n - 1].missing + t(' ölçüt eksik', ' criteria missing') }
-      : { step: 8, label: t('Raporu aç', 'Open the report'), note: t('Tüm adımların ölçütleri tamam', 'All steps meet their criteria') };
+      : { step: REPORT_STEP, label: t('Raporu aç', 'Open the report'), note: t('Tüm adımların ölçütleri tamam', 'All steps meet their criteria') };
   }
 
   return {
@@ -130,10 +131,10 @@ export default function Dashboard() {
 
               {cc.mode !== 'quick' && !p.empty ? (
                 <div className="pcx-dash-steps" role="img" aria-label={t('8 adımdan ' + p.okSteps.length + ' adımın ölçütleri tamam', p.okSteps.length + ' of 8 steps meet their criteria')}>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map(n => (
+                  {STEP_NUMBERS.map(n => (
                     <span key={n} title={n + '. ' + steps[n - 1].title} className={p.okSteps.includes(n) ? 'is-ok' : (p.next.step === n ? 'is-next' : '')} />
                   ))}
-                  <b>{p.okSteps.length}/8</b>
+                  <b>{p.okSteps.length}/{STEP_COUNT}</b>
                 </div>
               ) : null}
 

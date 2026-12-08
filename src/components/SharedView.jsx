@@ -2,7 +2,7 @@
 // Alıcı isterse çalışmayı kendi listesine kopyalayıp düzenlemeye devam eder.
 
 import React from 'react';
-import { useStore } from '../lib/store.jsx';
+import { useStore, normalizeCase } from '../lib/store.jsx';
 import ReportBody from './ReportBody.jsx';
 import A3Body from './A3Body.jsx';
 import CaseMap from './CaseMap.jsx';
@@ -17,7 +17,8 @@ export default function SharedView({ payload, onExit }) {
     upd(n => {
       const copy = structuredClone(payload.c);
       copy.name = (copy.name || t('Çalışma', 'Case')) + t(' (paylaşılan kopya)', ' (shared copy)');
-      n.cases[id] = copy;
+      // Eski paylaşım linkleri de güncel şemaya ve 8 adımlı akışa taşınır.
+      n.cases[id] = normalizeCase(copy, id);
       n.activeCase = id;
       n.step = 1;
       if (Array.isArray(payload.principles) && payload.principles.length && (!Array.isArray(n.principles) || !n.principles.length)) {

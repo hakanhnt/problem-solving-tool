@@ -13,7 +13,7 @@ export const questionsFor = t => [
   t('Bulguyu "bence" ile mi yazdım, "gördüğüm/ölçtüğüm veri şu" ile mi? (gözlem yapmadan yorum yapmama)', 'Did I write the finding as "I think", or as "here is the data I observed/measured"? (no interpretation without observation)')
 ];
 
-export default function Step4Findings() {
+export default function Step3Findings() {
   const { c, updC, inp, fieldHelp, removeC, t, lang } = useStore();
   const aiReady = (c.problem.statement || '').trim().length > 0;
   const pareto = paretoData(c, lang);
@@ -80,7 +80,7 @@ export default function Step4Findings() {
               — {pareto.mode === 'kpi' ? t('KPI sapmasına göre', 'by KPI gap') : t('bulguların kendi içindeki dağılımı', 'distribution among the findings themselves')}
             </span>
           </div>
-          <MethodBox margin="10px 0 14px">{t('Pareto ilkesi — sapmanın büyük bölümü genellikle az sayıda bulgudan gelir. Katkıları KPI ile ', 'Pareto principle — most of the gap usually comes from a small number of findings. Enter contributions in the ')}<strong>{t('aynı birimde', 'same unit')}</strong>{t(' girin; paylar KPI sapmasının kendisine göre hesaplanır, bulgu toplamı %100 sayılmaz. Kök neden analizine (Adım 5) en büyük katkılı bulgudan başlayın.', ' as the KPI; shares are computed against the KPI gap itself, so the findings are not assumed to sum to 100%. Start root cause analysis (Step 5) with the highest-contribution finding.')}</MethodBox>
+          <MethodBox margin="10px 0 14px">{t('Pareto ilkesi — sapmanın büyük bölümü genellikle az sayıda bulgudan gelir. Katkıları KPI ile ', 'Pareto principle — most of the gap usually comes from a small number of findings. Enter contributions in the ')}<strong>{t('aynı birimde', 'same unit')}</strong>{t(' girin; paylar KPI sapmasının kendisine göre hesaplanır, bulgu toplamı %100 sayılmaz. Kök neden analizine (Adım 4) en büyük katkılı bulgudan başlayın.', ' as the KPI; shares are computed against the KPI gap itself, so the findings are not assumed to sum to 100%. Start root cause analysis (Step 4) with the highest-contribution finding.')}</MethodBox>
 
           {pareto.mode === 'kpi' ? (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px', font: '12px Helvetica,Arial,sans-serif' }}>
@@ -138,11 +138,11 @@ export default function Step4Findings() {
           <div style={{ marginTop: 12, display: 'inline-block', background: 'var(--pri-soft)', border: '1px solid var(--pri-border-5)', borderRadius: 8, padding: '8px 12px', font: '600 12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink)' }}>
             {pareto.vital.join(' + ')} → {pareto.mode === 'kpi'
               ? <>{t('KPI sapmasındaki pay ', 'Share of KPI gap ')}{pct(Math.min(100, Math.round(pareto.bars.slice(0, pareto.vital.length).reduce((a, b) => a + b.v, 0) / pareto.gap * 100)))}{t(' · açıklanan bölümdeki pay ', ' · share of explained portion ')}{pct(pareto.vitalPct)}.</>
-              : <>{t('girilen katkılardaki kümülatif pay ', 'cumulative share of entered contributions ')}{pct(pareto.vitalPct)}.</>}{t(" Adım 5'e ", ' Start Step 5 with ')}{pareto.bars[0].label}{t(' ile başlayın.', '.')}
+              : <>{t('girilen katkılardaki kümülatif pay ', 'cumulative share of entered contributions ')}{pct(pareto.vitalPct)}.</>}{t(" Adım 4'e ", ' Start Step 4 with ')}{pareto.bars[0].label}{t(' ile başlayın.', '.')}
           </div>
           {pareto.mode === 'kpi' && pareto.unexplained > 0 && pareto.unexplainedPct >= 30 ? (
             <div style={{ marginTop: 8, font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
-              {t("Sapmada bulgularla açıklanmayan pay %" + pareto.unexplainedPct + " — Adım 2-3'e dönüp eksik sürücü/alt bileşen olup olmadığını kontrol etmek isteyebilirsiniz.", pareto.unexplainedPct + '% of the gap is not explained by findings — you may want to revisit Steps 2-3 to check for a missing driver/sub-component.')}
+              {t("Sapmada bulgularla açıklanmayan pay %" + pareto.unexplainedPct + " — Adım 2'ye dönüp eksik sürücü/alt bileşen olup olmadığını kontrol etmek isteyebilirsiniz.", pareto.unexplainedPct + '% of the gap is not explained by findings — you may want to revisit Step 2 to check for a missing driver/sub-component.')}
             </div>
           ) : null}
         </Card>

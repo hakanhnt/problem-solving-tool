@@ -5,7 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import './SettingsModal.css';
-import { useStore } from '../lib/store.jsx';
+import { useStore, normalizeCase } from '../lib/store.jsx';
 import { defaultPrinciples } from '../lib/defaults.js';
 import { CoachSettings, ConnectionSettings } from './SettingsAI.jsx';
 
@@ -85,7 +85,8 @@ function DataTab() {
               if (!cc || !cc.problem) return;
               const key = n.cases[k] ? 'c' + Date.now() + '_' + Math.floor(Math.random() * 1e4) : k;
               if (n.cases[k]) cc.name = (cc.name || 'Çalışma') + ' (içe aktarılan)';
-              n.cases[key] = cc;
+              // Eski yedekler güncel şemaya ve 8 adımlı akışa hemen taşınır (yeniden yüklemeyi beklemeden).
+              n.cases[key] = normalizeCase(cc, key);
               imported.push(cc.name || key);
             });
             if (Array.isArray(j.principles) && j.principles.length && confirm(t('Dosyadaki prensip listesi de içe aktarılsın mı? (Mevcut prensip listenizin yerine geçer)', 'Import the principle list from the file too? (It will replace your current principle list)'))) n.principles = j.principles;

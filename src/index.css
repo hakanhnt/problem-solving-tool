@@ -342,7 +342,7 @@ summary:focus-visible,
   .pcx-dash-og li { grid-template-columns: 1fr; }
 }
 
-/* Adım 8 — rapor */
+/* Rapor görünümü */
 .pcx-rep-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pcx-rep-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 0 0 14px; }
 .pcx-rep-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-4); border: 1px solid var(--line-2); }

@@ -3,8 +3,10 @@ import { useStore } from '../lib/store.jsx';
 import { trackingBars, trackingGapText, isOverdue } from '../lib/derive.js';
 import { Card, MethodBox, AddButton, RemoveButton, HButton, Spinner, S } from '../ui/primitives.jsx';
 import { DAILY_HABITS } from '../lib/thinking.js';
+import ActionPlan from './Step8ActionPlan.jsx';
 
 export const QUESTIONS = t => [
+  t('Kim, neyi, ne zaman yapacak — her aksiyonun sorumlusu, termini ve başarı ölçütü var mı?', 'Who does what by when — does every action have an owner, a due date and a success criterion?'),
   t('Aksiyonlar gerçekten ilerliyor mu, yoksa sadece listede mi duruyor?', 'Are the actions actually moving forward, or just sitting on the list?'),
   t('KPI trendi hedefe kapanıyor mu? Kapanmıyorsa kök neden mi, karşı önlem mi yanlıştı?', 'Is the KPI trend closing toward the target? If not, was the root cause or the countermeasure wrong?'),
   t('Sonuç iyi diye kararı doğru mu sayıyorum — süreç de doğru muydu? (sonuç yanlılığı)', 'Am I calling the decision right just because the outcome is good — was the process right too? (outcome bias)'),
@@ -26,7 +28,8 @@ const DAILY_HABITS_EN = [
   { ad: 'Short post-decision reflection', against: 'Outcome bias', not: 'A good outcome does not make the decision right: was the process right, would I make the same call today?' }
 ];
 
-export default function Step7Tracking() {
+/** Adım 8 — Uygulama, doğrulama ve kalıcılaştırma: aksiyon planı, ilerleme, KPI izleme, retrospektif ve kalıcı standart. */
+export default function Step8Implementation() {
   const { c, updC, inp, removeC, runTrackingCoach, applyTrackingPlan, runRetroCoach, applyRetroCoach, t, lang } = useStore();
   const aiReady = (c.problem.statement || '').trim().length > 0;
   const tc = c.trackingCoach;
@@ -61,9 +64,11 @@ export default function Step7Tracking() {
         </div>
       ) : null}
 
+      <ActionPlan />
+
       <Card>
         <div style={{ ...S.cardTitle, margin: '0 0 4px' }}>{t('Aksiyon Durumu', 'Action Status')}</div>
-        <div style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 12px' }}>{t("Adım 6'daki aksiyon planının ilerlemesini işaretleyin.", 'Track the progress of the action plan from Step 6.')}</div>
+        <div style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 12px' }}>{t('Yukarıdaki aksiyon planının ilerlemesini işaretleyin.', 'Track the progress of the action plan above.')}</div>
 
         {hasActions ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -115,7 +120,7 @@ export default function Step7Tracking() {
           </div>
         ) : (
           <div style={{ font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', background: 'var(--surface-3)', border: '1px dashed var(--field-border)', borderRadius: 8, padding: '12px 14px' }}>
-            {t('Henüz aksiyon yok — önce ', 'No actions yet — first build your action plan in ')}<strong>{t('Adım 6', 'Step 6')}</strong>{t("'da aksiyon planınızı oluşturun.", '.')}
+            {t('Henüz aksiyon yok — önce yukarıdaki ', 'No actions yet — first build your ')}<strong>{t('Aksiyon Planı', 'Action Plan')}</strong>{t("'nı oluşturun.", ' above.')}
           </div>
         )}
       </Card>
@@ -123,7 +128,7 @@ export default function Step7Tracking() {
       <Card>
         <div style={{ ...S.cardTitle, margin: '0 0 4px' }}>{t('KPI İzleme', 'KPI Tracking')}</div>
         <div style={S.cardSub}>{(c.problem.kpiName || 'KPI') + t(' · Hedef: ', ' · Target: ') + (c.problem.target || '—')}{t(' — dönem dönem ölçüm girin; trend hedefe kapanıyor mu görün.', ' — enter measurements period by period; see whether the trend is closing toward the target.')}</div>
-        <MethodBox margin="0 0 14px">{t('Karşı önlemin işe yarayıp yaramadığını sadece KPI söyler. Trend hedefe kapanmıyorsa kök neden ya da karşı önlem yanlıştır — 5. adıma dönüp analizi güncelleyin (PDCA).', 'Only the KPI tells you whether the countermeasure worked. If the trend is not closing toward the target, the root cause or the countermeasure is wrong — go back to Step 5 and update the analysis (PDCA).')}</MethodBox>
+        <MethodBox margin="0 0 14px">{t('Karşı önlemin işe yarayıp yaramadığını sadece KPI söyler. Trend hedefe kapanmıyorsa kök neden ya da karşı önlem yanlıştır — 4. adıma (kök neden) dönüp analizi güncelleyin (PDCA).', 'Only the KPI tells you whether the countermeasure worked. If the trend is not closing toward the target, the root cause or the countermeasure is wrong — go back to Step 4 and update the analysis (PDCA).')}</MethodBox>
 
         {/* Rehberden trend değerlendirmesi — analizdir, form doldurmaz */}
         {aiReady ? (
@@ -385,6 +390,45 @@ export default function Step7Tracking() {
             })}
           </div>
         </div>
+      </Card>
+
+      {/* Kalıcı standart — işe yarayan çözüm kişilere değil standarda bağlanır */}
+      <Card>
+        <div style={{ ...S.cardTitle, margin: '0 0 4px' }}>{t('Kalıcı Standart', 'Permanent Standard')}</div>
+        <div style={S.cardSub}>{t('Çözüm işe yaradıysa onu kişilerin hafızasına değil standarda bağlayın; aksi halde problem geri döner.', "If the solution worked, anchor it in a standard, not in people's memory; otherwise the problem comes back.")}</div>
+        <MethodBox margin="0 0 14px">{t('Standartlaştırma (PDCA\'nın "Act" adımı) — doğrulanan çözümü prosedüre, kontrol listesine, sistem kuralına ya da eğitime dönüştürün; sahibini ve uyumun nasıl denetleneceğini belirleyin; aynı kök nedenin görülebileceği diğer alanlara yaygınlaştırın (yokoten).', 'Standardization (the "Act" step of PDCA) — turn the verified solution into a procedure, checklist, system rule or training; name its owner and how adherence will be checked; roll it out to other areas where the same root cause can occur (yokoten).')}</MethodBox>
+
+        <label style={S.label}>{t('Hangi standart oluşturuldu ya da güncellendi?', 'Which standard was created or updated?')}</label>
+        <textarea
+          className="pcx-field" value={(c.standard && c.standard.what) || ''} onChange={inp('standard', 'what')}
+          placeholder={t('Örn. Üretici evrak kontrol listesi v2 satın alma prosedürüne eklendi; WMS\'te onaysız sevk engellendi', 'E.g. Manufacturer document checklist v2 added to the purchasing procedure; unapproved shipping blocked in the WMS')}
+          style={{ ...S.textarea, minHeight: 52, margin: '0 0 12px' }}
+        />
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, margin: '0 0 12px' }}>
+          <div>
+            <label style={S.label}>{t('Standardın sahibi', 'Owner of the standard')}</label>
+            <input className="pcx-field" value={(c.standard && c.standard.owner) || ''} onChange={inp('standard', 'owner')} placeholder={t('Rol / kişi', 'Role / person')} style={S.input} />
+          </div>
+          <div>
+            <label style={S.label}>{t('Yürürlük tarihi', 'Effective date')}</label>
+            <input type="date" className="pcx-field" value={(c.standard && c.standard.date) || ''} onChange={inp('standard', 'date')} style={S.input} />
+          </div>
+        </div>
+
+        <label style={S.label}>{t('Standarda uyum nasıl denetlenecek?', 'How will adherence to the standard be checked?')}</label>
+        <textarea
+          className="pcx-field" value={(c.standard && c.standard.check) || ''} onChange={inp('standard', 'check')}
+          placeholder={t('Örn. aylık süreç denetimi, KPI panosunda kalıcı gösterge, sistemde zorunlu alan', 'E.g. monthly process audit, a permanent indicator on the KPI dashboard, a mandatory field in the system')}
+          style={{ ...S.textarea, minHeight: 48, margin: '0 0 12px' }}
+        />
+
+        <label style={S.label}>{t('Yaygınlaştırma — bu çözüm başka nerelere uygulanmalı?', 'Roll-out — where else should this solution be applied?')}</label>
+        <textarea
+          className="pcx-field" value={(c.standard && c.standard.spread) || ''} onChange={inp('standard', 'spread')}
+          placeholder={t('Aynı kök nedenin görülebileceği diğer bölge, ürün grubu, süreç ya da ekipler', 'Other regions, product groups, processes or teams where the same root cause can occur')}
+          style={{ ...S.textarea, minHeight: 48 }}
+        />
       </Card>
     </div>
   );
