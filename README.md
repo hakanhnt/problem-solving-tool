@@ -142,7 +142,7 @@ Gereksinim: Node 18+.
 | Ortam değişkeni | Zorunlu | Açıklama |
 | --- | --- | --- |
 | `MINIMAX_API_KEY` | evet | "Otomatik" modda kullanılan anahtar; tarayıcıya hiç inmez |
-| `MINIMAX_MODEL` | hayır | varsayılan `MiniMax-M4`; eski modele dönmek için `MiniMax-M3` |
+| `MINIMAX_MODEL` | hayır | varsayılan `MiniMax-M3.1-Flash`; en yeni model için `MiniMax-M4`, eski model için `MiniMax-M3` |
 | `MINIMAX_BASE_URL` | hayır | varsayılan MiniMax chat/completions ucu |
 
 Sunucu uçları:

@@ -2,7 +2,7 @@
 // Düşünce bloğu yanıt metnine sızarsa rehber kartları ve rapor üretimi bozulur.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stripThinking, parseJsonReply, extractObjects, repairJson, THINK_MODES, minimaxThinkParams, complete, friendlyProviderError, migrateThinkSetting, THINK_DEFAULT, MINIMAX_MODELS, modelChoice } from '../src/lib/ai.js';
+import { stripThinking, parseJsonReply, extractObjects, repairJson, THINK_MODES, minimaxThinkParams, complete, friendlyProviderError, migrateThinkSetting, THINK_DEFAULT, MINIMAX_MODELS, MINIMAX_DEFAULT_MODEL, modelChoice } from '../src/lib/ai.js';
 
 test('stripThinking: kapalı <think> bloğu temizlenir', () => {
   const s = '<think>Önce bulguları sayayım... 3 tane var.</think>{"giris":"x"}';
@@ -250,9 +250,9 @@ async function callFn(body, envVars = {}) {
 }
 
 for (const [name, call] of [['akışlı köprü (edge)', callEdge], ['akışsız köprü (function)', callFn]]) {
-  test(name + ': varsayılan model MiniMax-M4', async () => {
+  test(name + ': varsayılan model MiniMax-M3.1-Flash', async () => {
     const sent = await call({ system: 's', messages: [], max_tokens: 1000, thinking: 'adaptive' });
-    assert.equal(sent.body.model, 'MiniMax-M4');
+    assert.equal(sent.body.model, 'MiniMax-M3.1-Flash');
     assert.equal(sent.url, 'https://api.minimax.io/v1/chat/completions');
   });
 
@@ -350,6 +350,9 @@ test('migrateThinkSetting: varsayılan düşük efor; eski kayıtlı "Açık" bi
 
 test('MINIMAX_MODELS / modelChoice: Ayarlar\'daki model kartları kayıtlı metinle eşleşir', () => {
   assert.deepEqual(MINIMAX_MODELS, ['MiniMax-M4', 'MiniMax-M3.1-Flash', 'MiniMax-M3']);
+  // Varsayılan model listedeki kartlardan biridir.
+  assert.equal(MINIMAX_DEFAULT_MODEL, 'MiniMax-M3.1-Flash');
+  assert.ok(MINIMAX_MODELS.includes(MINIMAX_DEFAULT_MODEL));
   assert.equal(modelChoice(''), 'default');
   assert.equal(modelChoice(undefined), 'default');
   assert.equal(modelChoice('MiniMax-M3'), 'MiniMax-M3');

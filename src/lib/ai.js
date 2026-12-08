@@ -91,6 +91,8 @@ export function minimaxThinkParams(model, mode, maxTokens) {
 
 /** Ayarlar'da kartla seçilebilen MiniMax modelleri ("Otomatik" ve "MiniMax" sağlayıcıları). */
 export const MINIMAX_MODELS = ['MiniMax-M4', 'MiniMax-M3.1-Flash', 'MiniMax-M3'];
+// Model seçilmediğinde kullanılan MiniMax modeli (netlify köprülerindeki varsayılanla aynı olmalı).
+export const MINIMAX_DEFAULT_MODEL = 'MiniMax-M3.1-Flash';
 
 /**
  * Kayıtlı model metnini seçim kartına eşler: boş → 'default', listedeki ad → kanonik yazımı,
@@ -398,7 +400,7 @@ export async function complete(settings, opts) {
   }
 
   const base = (S.baseUrl || '').trim() || (prov === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://api.minimax.io/v1/chat/completions');
-  const model = (S.model || '').trim() || (prov === 'openai' ? 'gpt-4o-mini' : 'MiniMax-M4');
+  const model = (S.model || '').trim() || (prov === 'openai' ? 'gpt-4o-mini' : MINIMAX_DEFAULT_MODEL);
   const reqBody = {
     model,
     max_tokens: opts.max_tokens || 2000,

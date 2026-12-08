@@ -50,7 +50,7 @@ export default async (request) => {
   const upstreamUrl = env('MINIMAX_BASE_URL') || 'https://api.minimax.io/v1/chat/completions';
   const legacyUpstream = upstreamUrl.includes('chatcompletion_v2');
   const num = (v, lo, hi) => (isFinite(parseFloat(v)) ? Math.max(lo, Math.min(hi, parseFloat(v))) : undefined);
-  const model = (typeof body.model === 'string' && body.model.trim().slice(0, 64)) || env('MINIMAX_MODEL') || 'MiniMax-M4';
+  const model = (typeof body.model === 'string' && body.model.trim().slice(0, 64)) || env('MINIMAX_MODEL') || 'MiniMax-M3.1-Flash';
   const temperature = num(body.temperature, 0, 2);
   const topP = num(body.top_p, 0.01, 1);
 
