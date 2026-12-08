@@ -363,3 +363,53 @@ test('MINIMAX_MODELS / modelChoice: Ayarlar\'daki model kartları kayıtlı meti
   assert.equal(modelChoice('MiniMax-M3.1'), 'other');
   assert.equal(modelChoice('gpt-4o-mini'), 'other');
 });
+
+// ---- Yapılandırma hataları kullanıcıyı doğru sekmeye ve basit çıkışa yönlendirir ----
+test('complete: özel sağlayıcı adressizken hata doğru sekmeyi ve Otomatik seçeneğini söyler', async () => {
+  await assert.rejects(() => complete({ provider: 'ozel', baseUrl: '' }, { system: 's', messages: [] }), e => {
+    assert.match(e.message, /Yapay zekâ bağlantısı/);
+    assert.match(e.message, /Otomatik/);
+    assert.doesNotMatch(e.message, /YZ Sağlayıcı/);
+    return true;
+  });
+});
+
+test('complete: anahtarsız sağlayıcıda hata doğru sekmeyi gösterir', async () => {
+  await assert.rejects(() => complete({ provider: 'minimax', apiKey: '' }, { system: 's', messages: [] }), e => {
+    assert.match(e.message, /^Sağlayıcı "MiniMax" seçili, ama API anahtarı girilmemiş/);
+    assert.equal(e.message.split('seçili').length, 2, 'mesaj yinelenmemeli');
+    assert.match(e.message, /Yapay zekâ bağlantısı/);
+    assert.match(e.message, /Otomatik/);
+    return true;
+  });
+});
+
+test('friendlyProviderError: mesajlar eski bölüm adını kullanmaz ve 200 karakteri aşmaz', () => {
+  for (const raw of ['usage limit reached (2056)', 'insufficient balance (1008)', 'rate limit (1002)']) {
+    const m = friendlyProviderError(raw);
+    assert.doesNotMatch(m, /YZ Sağlayıcı/);
+    assert.ok(m.length <= 200, m.length + ': ' + m);
+  }
+});
+
+// ---- Yanıt token sınırına takılırsa (finish_reason: length) arayüz bunu öğrenir ----
+test('complete (auto): yanıt uzunluk sınırında kesilirse onFinish truncated:true ile çağrılır', async () => {
+  const fin = [];
+  const text = await withFetch(sse([
+    { choices: [{ delta: { content: 'Adım 1: tanımla. ' } }] },
+    { choices: [{ delta: { content: 'Adım 2: en gü' }, finish_reason: 'length' }] },
+    '[DONE]'
+  ]), () => complete({ provider: 'auto' }, { system: 's', messages: [], onFinish: m => fin.push(m) }));
+  assert.equal(text, 'Adım 1: tanımla. Adım 2: en gü');
+  assert.deepEqual(fin, [{ truncated: true }]);
+});
+
+test('complete (auto): normal biten yanıtta onFinish truncated:false ile çağrılır', async () => {
+  const fin = [];
+  await withFetch(sse([
+    { choices: [{ delta: { content: 'Tamam.' } }] },
+    { choices: [{ delta: {}, finish_reason: 'stop' }] },
+    '[DONE]'
+  ]), () => complete({ provider: 'auto' }, { system: 's', messages: [], onFinish: m => fin.push(m) }));
+  assert.deepEqual(fin, [{ truncated: false }]);
+});

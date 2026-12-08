@@ -149,6 +149,14 @@ export default function HelpChat() {
               );
             })}
 
+            {!busy && messages.length && messages[messages.length - 1].role === 'assistant' && messages[messages.length - 1].cut ? (
+              <HButton
+                onClick={() => send(t('Kaldığın yerden devam et.', 'Continue from where you left off.'))}
+                style={{ alignSelf: 'flex-start', padding: '6px 12px', border: '1px solid var(--pri-border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--pri)', font: '600 12px var(--sans)', cursor: 'pointer' }}
+                hover={{ background: 'var(--pri-soft)' }}
+                title={t('Yanıt uzunluk sınırına takıldı; kaldığı yerden sürdürür.', 'The reply hit the length limit; this continues it.')}
+              >{t('Yanıt yarıda kaldı — devam et', 'Reply was cut off — continue')}</HButton>
+            ) : null}
             {busy && !messages.some(m => m.live) ? (
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', font: 'italic 12px var(--sans)', color: 'var(--muted)' }}>
                 <Spinner size={13} border={2} />{t('Danışman düşünüyor…', 'Advisor is thinking…')}

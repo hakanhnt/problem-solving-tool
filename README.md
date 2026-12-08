@@ -130,7 +130,7 @@ npm test           # hesaplama katmanının otomatik testleri (node --test)
 ```
 
 > `npm run dev` ile "Otomatik" YZ modu çalışmaz (Netlify uçları yok). Yerelde denemek için
-> `netlify dev` kullanın ya da Ayarlar → YZ Sağlayıcı'dan kendi API anahtarınızı girin.
+> `netlify dev` kullanın ya da Ayarlar → Yapay zekâ bağlantısı sekmesinden kendi API anahtarınızı girin.
 
 Gereksinim: Node 18+.
 

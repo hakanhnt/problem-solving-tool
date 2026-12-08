@@ -1066,11 +1066,13 @@ export function StoreProvider({ children }) {
               last.content = content;
               if (done) delete last.live; else last.live = true;
             }
-            if (done) n.aiBusy = false;
+            if (done) { n.aiBusy = false; if (cut) arr[arr.length - 1].cut = true; }
           });
         };
+        let cut = false;   // yanıt uzunluk sınırında kesildi — arayüz "Devam et" sunar
         const reply = await callAi({
           max_tokens: 2500, system: systemFor(step, c), messages,
+          onFinish: m => { cut = !!(m && m.truncated); },
           onDelta: raw => {
             const text = stripThinking(raw);
             const now = Date.now();
@@ -1116,11 +1118,14 @@ export function StoreProvider({ children }) {
               last.content = content;
               if (done) delete last.live; else last.live = true;
             }
-            if (done) n.helpBusy = false;
+            if (done) { n.helpBusy = false; if (cut) n.helpChat[n.helpChat.length - 1].cut = true; }
           });
         };
+        let cut = false;   // yanıt uzunluk sınırında kesildi — arayüz "Devam et" sunar
+        // Ayrıntılı Türkçe açıklamalar 1.800 token'a sığmıyordu; yanıt cümle ortasında kesiliyordu.
         const reply = await callAi({
-          max_tokens: 1800,
+          max_tokens: 4000,
+          onFinish: m => { cut = !!(m && m.truncated); },
           system: buildHelpSystem(s.step, stepsFor(s.lang).map(x => x.title), s.lang),
           messages,
           onDelta: raw => {

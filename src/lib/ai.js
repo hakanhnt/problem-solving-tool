@@ -21,14 +21,11 @@ const BIAS_RULE ='\n\nDÜŞÜNME YANILGILARI FARKINDALIĞI — kurum dokümanın
  * - openai    : OpenAI (veya uyumlu) chat/completions
  * - anthropic : Anthropic Messages API (tarayıcıdan doğrudan erişim başlığıyla)
  */
-const BRIDGE_HINT = ' — Ayarlar > YZ Sağlayıcı bölümünden kendi API anahtarınızı girebilirsiniz';
+const BRIDGE_HINT = ' — Ayarlar > Yapay zekâ bağlantısı sekmesinden kendi API anahtarınızı girebilirsiniz';
 
 /** Anahtar eksikken gösterilecek, hangi sağlayıcının seçili olduğunu söyleyen mesajlar. */
-const PROVIDER_LABELS = {
-  minimax: 'Ayarlar\'da "MiniMax" sağlayıcısı seçili ama API anahtarı girilmemiş — anahtarı girin ya da "Otomatik" moda dönün',
-  openai: 'Ayarlar\'da "OpenAI" sağlayıcısı seçili ama API anahtarı girilmemiş — anahtarı girin ya da "Otomatik" moda dönün',
-  anthropic: 'Ayarlar\'da "Anthropic" sağlayıcısı seçili ama API anahtarı girilmemiş — anahtarı girin ya da "Otomatik" moda dönün'
-};
+const PROVIDER_LABELS = { minimax: 'MiniMax', openai: 'OpenAI', anthropic: 'Anthropic' };
+const NO_KEY = name => 'Sağlayıcı "' + name + '" seçili, ama API anahtarı girilmemiş — Ayarlar > Yapay zekâ bağlantısı sekmesinde sağlayıcıyı "Otomatik" yapın ya da anahtarınızı girin';
 
 /**
  * Geçerli düşünme (reasoning) modları — MiniMax thinking.type yalnızca bu ikisini
@@ -179,8 +176,8 @@ function pickError(j) {
  */
 export function friendlyProviderError(msg) {
   const m = String(msg == null ? '' : msg);
-  if (/\(2056\)|usage limit reached/i.test(m)) return 'YZ sağlayıcısının kullanım limiti doldu — limit yenilenene kadar öneri üretilemez. MiniMax planını yükseltin ya da Ayarlar > YZ Sağlayıcı bölümünden başka bir anahtar girin. (2056)';
-  if (/\(1008\)|insufficient balance/i.test(m)) return 'YZ sağlayıcısındaki hesabın bakiyesi yetersiz — MiniMax hesabına kredi ekleyin ya da Ayarlar > YZ Sağlayıcı bölümünden başka bir anahtar girin. (1008)';
+  if (/\(2056\)|usage limit reached/i.test(m)) return 'YZ sağlayıcısının kullanım limiti doldu — limit yenilenene kadar öneri üretilemez. MiniMax planını yükseltin ya da Ayarlar > Yapay zekâ bağlantısı sekmesinden başka bir anahtar girin. (2056)';
+  if (/\(1008\)|insufficient balance/i.test(m)) return 'YZ sağlayıcısındaki hesabın bakiyesi yetersiz — MiniMax hesabına kredi ekleyin ya da Ayarlar > Yapay zekâ bağlantısı sekmesinden başka bir anahtar girin. (1008)';
   if (/\(1002\)|rate limit/i.test(m)) return 'Çok sık istek gönderildi — sağlayıcı kısa süreliğine sınırladı. Bir dakika bekleyip tekrar deneyin. (1002)';
   return m;
 }
@@ -238,6 +235,7 @@ async function streamBridge(S, opts) {
   let sawThinking = false;   // model düşündü mü (arayüzde "düşünüyor" bilgisi için)
   let thinkChars = 0;        // o ana kadarki düşünce uzunluğu — yalnız ilerleme göstergesi için
   let providerError = '';
+  let truncated = false;     // yanıt token sınırına takılıp yarıda kaldı mı (finish_reason: length)
 
   // MiniMax delta'ların ardından son pakette tüm metni message.content olarak tekrar
   // gönderir; ikisini toplarsak metin çiftlenir (JSON ayrıştırma patlar). Delta gördüysek
@@ -251,6 +249,7 @@ async function streamBridge(S, opts) {
     if (j.error && (j.error.message || j.error.type)) providerError = j.error.message || j.error.type;
     const ch = (j.choices && j.choices[0]) || null;
     if (!ch) return;
+    if (ch.finish_reason === 'length') truncated = true;
     // Düşünce parçaları (reasoning_content / reasoning_details) BİLEREK yok sayılır:
     // yanıt metnine karışırsa JSON ayrıştırması bozulur. Yalnız content birleştirilir.
     const dp = ch.delta && ch.delta.content;
@@ -308,6 +307,10 @@ async function streamBridge(S, opts) {
     if (sawThinking) throw new Error('Model düşündü ama yanıt üretmeden bütçe doldu — Ayarlar\'dan analiz derinliğini artırın ya da düşünme modunu "Kapalı"ya alın.');
     throw new Error(friendlyProviderError(providerError) || ('Sağlayıcıdan boş yanıt geldi' + BRIDGE_HINT));
   }
+  // Sohbet arayüzleri kesilen yanıt için "Devam et" sunabilsin.
+  if (typeof opts.onFinish === 'function') {
+    try { opts.onFinish({ truncated }); } catch (e) { /* arayüz hatası sonucu bozmasın */ }
+  }
   return text;
 }
 
@@ -344,7 +347,7 @@ export async function complete(settings, opts) {
   // anahtarsız (yerel), Bearer (çoğu servis) ya da özel başlık (örn. Azure: api-key).
   if (prov === 'ozel') {
     const base = (S.baseUrl || '').trim();
-    if (!base) throw new Error('Özel sağlayıcı için API adresi gerekli — Ayarlar > YZ Sağlayıcı bölümüne uç nokta adresini girin');
+    if (!base) throw new Error('Sağlayıcı "Özel / Yerel" seçili, ama API adresi girilmemiş — Ayarlar > Yapay zekâ bağlantısı sekmesinde sağlayıcıyı "Otomatik" yapın ya da uç nokta adresini girin');
     const headers = { 'content-type': 'application/json', ...parseHeaderLines(S.extraHeaders) };
     const k = (S.apiKey || '').trim();
     if (k) {
@@ -375,7 +378,7 @@ export async function complete(settings, opts) {
   }
 
   const key = (S.apiKey || '').trim();
-  if (!key) throw new Error(PROVIDER_LABELS[prov] || prov + ' seçili, ama API anahtarı girilmemiş — Ayarlar > YZ Sağlayıcı bölümünden anahtarınızı girin ya da "Otomatik" moda dönün');
+  if (!key) throw new Error(NO_KEY(PROVIDER_LABELS[prov] || prov));
 
   if (prov === 'anthropic') {
     const r = await fetch((S.baseUrl || '').trim() || 'https://api.anthropic.com/v1/messages', {

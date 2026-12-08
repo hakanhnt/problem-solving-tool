@@ -37,6 +37,14 @@ export default function AssistantChat() {
                 }}>{m.content}{m.live ? <span style={{ display: 'inline-block', width: 7, height: 13, background: 'var(--pri)', marginLeft: 3, verticalAlign: 'text-bottom', animation: 'pcxpulse 1s ease-in-out infinite' }} /> : null}</div>
               );
             })}
+            {!state.aiBusy && messages.length && messages[messages.length - 1].role === 'assistant' && messages[messages.length - 1].cut ? (
+              <HButton
+                onClick={() => askAi(t('Kaldığın yerden devam et.', 'Continue from where you left off.'))}
+                style={{ alignSelf: 'flex-start', padding: '6px 12px', border: '1px solid var(--pri-border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--pri)', font: '600 12px var(--sans)', cursor: 'pointer' }}
+                hover={{ background: 'var(--pri-soft)' }}
+                title={t('Yanıt uzunluk sınırına takıldı; kaldığı yerden sürdürür.', 'The reply hit the length limit; this continues it.')}
+              >{t('Yanıt yarıda kaldı — devam et', 'Reply was cut off — continue')}</HButton>
+            ) : null}
           </div>
         ) : null}
 
