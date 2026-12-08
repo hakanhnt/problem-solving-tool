@@ -19,6 +19,16 @@ const json = (status, obj) =>
 
 const env = k => (globalThis.Netlify ? Netlify.env.get(k) : undefined) || (globalThis.Deno ? Deno.env.get(k) : undefined);
 
+// M4 ve M3.1-Flash düşünmeyi kapatamaz: thinking.type="disabled" 400 (2013) döndürür.
+// Derinlik reasoning_effort ile ayarlanır; verilmezse 'max' olur ve düşünme tokenları
+// yanıt bütçesini yer. Ayarlardaki "Kapalı" düşük, "Açık" orta efora eşlenir.
+// (Aynı mantık: src/lib/ai.js minimaxThinkParams ve netlify/functions/ai.js.)
+const ALWAYS_THINKS = /^minimax-m(?:4|3\.1)/i;
+const EFFORT_FOR_MODE = { disabled: 'low', adaptive: 'medium' };
+// Düşünme tokenları max_tokens'tan düşer; kapatılamadığı için yanıta ek pay bırakılır.
+const THINK_HEADROOM = { low: 1500, medium: 4000 };
+const MAX_TOKENS_CAP = 64000;
+
 export default async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (request.method !== 'POST') return json(405, { error: 'Yalnızca POST' });
@@ -33,32 +43,38 @@ export default async (request) => {
     return json(400, { error: 'Geçersiz istek gövdesi' });
   }
 
-  // OpenAI uyumlu uç — M serisi (M3) ve thinking parametresi burada desteklenir.
+  // OpenAI uyumlu uç — M serisi (M4, M3) ve thinking parametresi burada desteklenir.
   // Eski yerel uç (v1/text/chatcompletion_v2) yalnız MINIMAX_BASE_URL ile seçilirse kullanılır.
   const upstreamUrl = env('MINIMAX_BASE_URL') || 'https://api.minimax.io/v1/chat/completions';
   const legacyUpstream = upstreamUrl.includes('chatcompletion_v2');
   const num = (v, lo, hi) => (isFinite(parseFloat(v)) ? Math.max(lo, Math.min(hi, parseFloat(v))) : undefined);
-  const model = (typeof body.model === 'string' && body.model.trim().slice(0, 64)) || env('MINIMAX_MODEL') || 'MiniMax-M3';
+  const model = (typeof body.model === 'string' && body.model.trim().slice(0, 64)) || env('MINIMAX_MODEL') || 'MiniMax-M4';
   const temperature = num(body.temperature, 0, 2);
   const topP = num(body.top_p, 0.01, 1);
 
   const payload = {
     model,
-    max_tokens: Math.min(body.max_tokens || 2000, 64000),
+    max_tokens: Math.min(body.max_tokens || 2000, MAX_TOKENS_CAP),
     stream: true,
     messages: [{ role: 'system', content: body.system || '' }].concat(Array.isArray(body.messages) ? body.messages : [])
   };
   if (temperature !== undefined) payload.temperature = temperature;
   if (topP !== undefined) payload.top_p = topP;
 
-  // Düşünme (reasoning) modu — M3 yalnız adaptive | disabled kabul eder.
+  // Düşünme (reasoning) modu — thinking.type yalnız adaptive | disabled kabul eder.
   // reasoning_split=true, düşünce metnini content'ten AYIRIR; aksi hâlde yanıtın
   // içine <think>...</think> olarak gömülür ve JSON ayrıştırması bozulur.
   // Eski uç bu parametreleri tanımaz — orada hiç gönderilmez. Eski önbellekli
   // istemcilerin gönderebileceği 'enabled' (2013 hatası) adaptive'e eşlenir.
   const rawThink = typeof body.thinking === 'string' ? body.thinking.trim() : '';
   const think = rawThink === 'enabled' ? 'adaptive' : rawThink;
-  if (!legacyUpstream && (think === 'adaptive' || think === 'disabled')) {
+  if (!legacyUpstream && ALWAYS_THINKS.test(model)) {
+    const effort = EFFORT_FOR_MODE[think] || 'medium';
+    payload.thinking = { type: 'adaptive' };
+    payload.reasoning_split = true;
+    payload.reasoning_effort = effort;
+    payload.max_tokens = Math.min(payload.max_tokens + THINK_HEADROOM[effort], MAX_TOKENS_CAP);
+  } else if (!legacyUpstream && (think === 'adaptive' || think === 'disabled')) {
     payload.thinking = { type: think };
     if (think !== 'disabled') payload.reasoning_split = true;
   }

@@ -16,7 +16,7 @@ export const useStore = () => useContext(Ctx);
 
 /** Ayarlardaki analiz derinliğinin token bütçesi çarpanı. */
 const DEPTH_MULT = { standart: 1, genis: 1.6, derin: 2.5 };
-// Düşünen modellerde (M3 "adaptive") düşünme tokenları da bu bütçeden
+// Düşünen modellerde (M4, M3 "adaptive") düşünme tokenları da bu bütçeden
 // harcanır; yanıtın kesilmemesi için bütçe ayrıca çarpılır.
 const THINK_MULT = { disabled: 1, adaptive: 1.8 };
 

@@ -18,6 +18,16 @@ const json = (statusCode, obj) => ({
 // gövdesiz 502 yerine anlaşılır bir hata döndürüyoruz.
 const PROVIDER_TIMEOUT_MS = 9000;
 
+// M4 ve M3.1-Flash düşünmeyi kapatamaz: thinking.type="disabled" 400 (2013) döndürür.
+// Derinlik reasoning_effort ile ayarlanır; verilmezse 'max' olur ve düşünme tokenları
+// yanıt bütçesini yer. Ayarlardaki "Kapalı" düşük, "Açık" orta efora eşlenir.
+// (Aynı mantık: src/lib/ai.js minimaxThinkParams ve netlify/edge-functions/ai.js.)
+const ALWAYS_THINKS = /^minimax-m(?:4|3\.1)/i;
+const EFFORT_FOR_MODE = { disabled: 'low', adaptive: 'medium' };
+// Düşünme tokenları max_tokens'tan düşer; kapatılamadığı için yanıta ek pay bırakılır.
+const THINK_HEADROOM = { low: 1500, medium: 4000 };
+const MAX_TOKENS_CAP = 64000;
+
 export const handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return json(405, { error: 'Yalnızca POST' });
@@ -32,8 +42,8 @@ export const handler = async (event) => {
     const { system, messages, max_tokens } = body;
     const num = (v, lo, hi) => (isFinite(parseFloat(v)) ? Math.max(lo, Math.min(hi, parseFloat(v))) : undefined);
     const payload = {
-      model: (typeof body.model === 'string' && body.model.trim().slice(0, 64)) || process.env.MINIMAX_MODEL || 'MiniMax-M3',
-      max_tokens: Math.min(max_tokens || 2000, 64000),
+      model: (typeof body.model === 'string' && body.model.trim().slice(0, 64)) || process.env.MINIMAX_MODEL || 'MiniMax-M4',
+      max_tokens: Math.min(max_tokens || 2000, MAX_TOKENS_CAP),
       messages: [{ role: 'system', content: system || '' }].concat(Array.isArray(messages) ? messages : [])
     };
     const temperature = num(body.temperature, 0, 2);
@@ -47,7 +57,14 @@ export const handler = async (event) => {
     // adaptive|disabled kabul eder (2013 hatası) — adaptive'e eşlenir.
     const rawThink = typeof body.thinking === 'string' ? body.thinking.trim() : '';
     const think = rawThink === 'enabled' ? 'adaptive' : rawThink;
-    if (!upstreamUrl.includes('chatcompletion_v2') && (think === 'adaptive' || think === 'disabled')) {
+    const legacyUpstream = upstreamUrl.includes('chatcompletion_v2');
+    if (!legacyUpstream && ALWAYS_THINKS.test(payload.model)) {
+      const effort = EFFORT_FOR_MODE[think] || 'medium';
+      payload.thinking = { type: 'adaptive' };
+      payload.reasoning_split = true;
+      payload.reasoning_effort = effort;
+      payload.max_tokens = Math.min(payload.max_tokens + THINK_HEADROOM[effort], MAX_TOKENS_CAP);
+    } else if (!legacyUpstream && (think === 'adaptive' || think === 'disabled')) {
       payload.thinking = { type: think };
       if (think !== 'disabled') payload.reasoning_split = true;
     }

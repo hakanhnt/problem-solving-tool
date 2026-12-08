@@ -39,10 +39,11 @@ const LEVELS = t => [
   { key: 'hizli', label: t('Hızlandıran', 'Accelerating'), hint: t('Eksiksiz taslaklar üretir', 'Produces complete drafts') }
 ];
 
-// Düşünme (reasoning) modu — MiniMax M3 ailesinin "thinking" parametresine karşılık gelir.
+// Düşünme (reasoning) modu — MiniMax "thinking" / "reasoning_effort" alanlarına çevrilir.
+// M4 düşünmeyi kapatamaz: "Kapalı" düşük, "Açık" orta efor olarak gider (bkz. ai.js minimaxThinkParams).
 const THINKS = t => [
-  { key: 'disabled', label: t('Kapalı', 'Off'), hint: t('En hızlı ve en ucuz; kısa görevler için', 'Fastest and cheapest; for short tasks') },
-  { key: 'adaptive', label: t('Açık (uyarlanabilir)', 'On (adaptive)'), hint: t('Model gerektiğinde akıl yürütür', 'The model reasons when needed') }
+  { key: 'disabled', label: t('Kapalı', 'Off'), hint: t('En hızlı ve en ucuz; M4 düşük eforla düşünür', 'Fastest and cheapest; M4 reasons at low effort') },
+  { key: 'adaptive', label: t('Açık (uyarlanabilir)', 'On (adaptive)'), hint: t('Model gerektiğinde akıl yürütür; M4 orta eforla', 'The model reasons when needed; M4 at medium effort') }
 ];
 
 // Bütçe göstergesinde kullanılan çarpanlar (store.jsx ile aynı).
@@ -177,7 +178,7 @@ export function ConnectionSettings() {
               <input className="pcx-field-sm pcx-set-input" type="password" value={A.apiKey || ''} onChange={e => set('apiKey', e.target.value)} placeholder="sk-…" />
             </Field>
             <Field label="Model" note={t('boşsa varsayılan', 'default if empty')}>
-              <input className="pcx-field-sm pcx-set-input" value={A.model || ''} onChange={e => set('model', e.target.value)} placeholder={t('Örn. MiniMax-M3', 'e.g. MiniMax-M3')} />
+              <input className="pcx-field-sm pcx-set-input" value={A.model || ''} onChange={e => set('model', e.target.value)} placeholder={t('Örn. MiniMax-M4', 'e.g. MiniMax-M4')} />
             </Field>
           </div>
           <Field label={t('API adresi', 'API URL')} note={prov === 'ozel' ? t('zorunlu, OpenAI uyumlu sohbet uç noktası', 'required, OpenAI-compatible chat endpoint') : t('isteğe bağlı', 'optional')}>
@@ -216,13 +217,13 @@ export function ConnectionSettings() {
         <div className="pcx-set-adv-body">
           {prov === 'auto' ? (
             <Field label="Model" note={t('boşsa sunucu varsayılanı', 'server default if empty')}>
-              <input className="pcx-field-sm pcx-set-input" value={A.model || ''} onChange={e => set('model', e.target.value)} placeholder={t('Örn. MiniMax-M3', 'e.g. MiniMax-M3')} />
+              <input className="pcx-field-sm pcx-set-input" value={A.model || ''} onChange={e => set('model', e.target.value)} placeholder={t('Örn. MiniMax-M4', 'e.g. MiniMax-M4')} />
             </Field>
           ) : null}
           <div>
             <span className="pcx-set-label">{t('Düşünme eforu', 'Reasoning effort')}</span>
             <Cards label={t('Düşünme eforu', 'Reasoning effort')} items={THINKS(t)} value={A.thinking || 'adaptive'} onPick={k => set('thinking', k)} />
-            <p className="pcx-set-help">{t('Yalnızca düşünen modellerde etkilidir; düşünme tokenları da bütçeden harcanır.', 'Only effective on reasoning models; thinking tokens are also spent from the budget.')}</p>
+            <p className="pcx-set-help">{t('Yalnızca düşünen modellerde etkilidir; düşünme tokenları da bütçeden harcanır. MiniMax-M4 düşünmeyi tümüyle kapatamaz: "Kapalı" seçiliyken en düşük eforla düşünür.', 'Only effective on reasoning models; thinking tokens are also spent from the budget. MiniMax-M4 cannot turn reasoning off entirely: with "Off" selected it reasons at the lowest effort.')}</p>
           </div>
           <div>
             <span className="pcx-set-label">{t('Analiz derinliği', 'Analysis depth')}</span>

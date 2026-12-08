@@ -138,7 +138,7 @@ Gereksinim: Node 18+.
 | Ortam değişkeni | Zorunlu | Açıklama |
 | --- | --- | --- |
 | `MINIMAX_API_KEY` | evet | "Otomatik" modda kullanılan anahtar; tarayıcıya hiç inmez |
-| `MINIMAX_MODEL` | hayır | varsayılan `MiniMax-M3` |
+| `MINIMAX_MODEL` | hayır | varsayılan `MiniMax-M4`; eski modele dönmek için `MiniMax-M3` |
 | `MINIMAX_BASE_URL` | hayır | varsayılan MiniMax chat/completions ucu |
 
 Sunucu uçları:
@@ -164,15 +164,25 @@ Kenar çubuğundaki **⚙ Ayarlar** panelinden:
 - **Model üretim ayarları** — model adı (Otomatik modda da geçerli), **düşünme eforu**,
   **analiz derinliği**, **yaratıcılık** (temperature) ve `top_p`.
 
-  **Düşünme eforu (reasoning)** düşünen modellerde — MiniMax M3 ve benzerleri — modelin
-  cevaptan önce akıl yürütüp yürütmeyeceğini belirler; sağlayıcıya `thinking: {type: …}`
-  olarak gider. M3 yalnızca iki değer kabul eder: `Kapalı` (disabled) en hızlı ve ucuz;
-  `Açık` (adaptive, varsayılan) modelin gerektiğinde akıl yürütmesine izin verir.
-  Desteklemeyen modeller alanı yok sayar; eski uçta (chatcompletion_v2) hiç gönderilmez.
+  **Düşünme eforu (reasoning)** düşünen modellerde — MiniMax M4, M3 ve benzerleri — modelin
+  cevaptan önce ne kadar akıl yürüteceğini belirler. Ayarda iki seçenek vardır: `Kapalı`
+  (en hızlı ve ucuz) ve `Açık` (varsayılan). Sağlayıcıya giden alanlar modele göre değişir:
+
+  | Model | `Kapalı` | `Açık` |
+  |---|---|---|
+  | `MiniMax-M4`, `MiniMax-M3.1-Flash` | `thinking: adaptive` + `reasoning_effort: low` | `thinking: adaptive` + `reasoning_effort: medium` |
+  | `MiniMax-M3` | `thinking: disabled` (hiç düşünmez) | `thinking: adaptive` |
+
+  M4 ailesi düşünmeyi kapatamaz (`thinking: disabled` 400/2013 hatası verir); derinlik
+  `reasoning_effort` ile ayarlanır ve belirtilmezse `max` olur — bu yüzden her istekte
+  açıkça gönderilir. Desteklemeyen modeller alanı yok sayar; eski uçta (chatcompletion_v2)
+  hiç gönderilmez.
 
   Düşünme tokenları da bütçeden harcandığı için etkin bütçe iki çarpanın çarpımıdır:
   derinlik (standart ×1 · geniş ×1,6 · derin ×2,5) × düşünme (kapalı ×1 · açık ×1,8),
-  üst sınır 60.000 token. Ayarlar ekranı seçime göre etkin bütçeyi gösterir.
+  üst sınır 60.000 token. Ayarlar ekranı seçime göre etkin bütçeyi gösterir. M4 ailesinde
+  düşünme kapatılamadığından köprü bu bütçeye ayrıca düşünme payı ekler (düşük efor +1.500,
+  orta efor +4.000 token; tavan 64.000) — yanıt, düşünme yüzünden kesilmesin diye.
 
   > Düşünen modeller düşünceyi ya ayrı bir alanda (`reasoning_content`) ya da yanıtın içine
   > `<think>…</think>` olarak gömerek döndürür. Uygulama isteğe `reasoning_split: true` ekler,

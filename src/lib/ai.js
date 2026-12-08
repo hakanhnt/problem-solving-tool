@@ -30,10 +30,45 @@ const PROVIDER_LABELS = {
 };
 
 /**
- * Geçerli düşünme (reasoning) modları — MiniMax M3 yalnızca bu ikisini kabul eder
- * (thinking.type: adaptive | disabled; "enabled" sağlayıcıda 2013 hatası verir).
+ * Geçerli düşünme (reasoning) modları — MiniMax thinking.type yalnızca bu ikisini
+ * tanır ("enabled" sağlayıcıda 2013 hatası verir). M4'te 'disabled' de reddedilir;
+ * bkz. minimaxThinkParams.
  */
 export const THINK_MODES = ['disabled', 'adaptive'];
+
+// M4 ve M3.1-Flash düşünmeyi kapatamaz: thinking.type="disabled" 400 (2013) döndürür.
+// Derinlik reasoning_effort ile ayarlanır; verilmezse 'max' olur ve düşünme tokenları
+// yanıt bütçesini yer. Aynı mantık iki köprüde de (netlify/…/ai.js) yinelenir.
+const ALWAYS_THINKS = /^minimax-m(?:4|3\.1)/i;
+const EFFORT_FOR_MODE = { disabled: 'low', adaptive: 'medium' };
+// Düşünme tokenları max_tokens'tan düşer; kapatılamadığı için yanıta ek pay bırakılır.
+const THINK_HEADROOM = { low: 1500, medium: 4000 };
+const MAX_TOKENS_CAP = 64000;
+
+/**
+ * Ayarlardaki düşünme modunu ('disabled' | 'adaptive') MiniMax istek alanlarına çevirir.
+ * - M4 ailesi: düşünme hep açık; "Kapalı" düşük, "Açık" orta efor demektir.
+ * - M3: disabled gerçekten düşünmeyi atlar; efor alanını yok saydığı için gönderilmez.
+ * reasoning_split=true düşünceyi content'ten ayırır (yoksa <think> olarak gömülür).
+ */
+export function minimaxThinkParams(model, mode, maxTokens) {
+  const think = mode === 'enabled' ? 'adaptive' : mode;
+  if (ALWAYS_THINKS.test(String(model || '').trim())) {
+    const effort = EFFORT_FOR_MODE[think] || 'medium';
+    return {
+      thinking: { type: 'adaptive' },
+      reasoning_split: true,
+      reasoning_effort: effort,
+      max_tokens: Math.min(maxTokens + THINK_HEADROOM[effort], MAX_TOKENS_CAP)
+    };
+  }
+  const o = { max_tokens: maxTokens };
+  if (THINK_MODES.includes(think)) {
+    o.thinking = { type: think };
+    if (think !== 'disabled') o.reasoning_split = true;
+  }
+  return o;
+}
 
 /** Ayarlardaki üretim parametrelerini (sıcaklık / top_p / düşünme) istek gövdesine çevirir. */
 function genParams(S) {
@@ -309,16 +344,23 @@ export async function complete(settings, opts) {
   }
 
   const base = (S.baseUrl || '').trim() || (prov === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://api.minimax.io/v1/chat/completions');
-  const model = (S.model || '').trim() || (prov === 'openai' ? 'gpt-4o-mini' : 'MiniMax-M3');
+  const model = (S.model || '').trim() || (prov === 'openai' ? 'gpt-4o-mini' : 'MiniMax-M4');
+  const reqBody = {
+    model,
+    max_tokens: opts.max_tokens || 2000,
+    messages: [{ role: 'system', content: opts.system }].concat(opts.messages),
+    ...genParams(S)
+  };
+  // MiniMax düşünme alanlarını nesne biçiminde ve modele göre bekler (M4 kapatılamaz);
+  // eski uç (chatcompletion_v2) bu alanları tanımaz.
+  if (prov === 'minimax') {
+    delete reqBody.thinking;
+    if (!base.includes('chatcompletion_v2')) Object.assign(reqBody, minimaxThinkParams(model, S.thinking, reqBody.max_tokens));
+  }
   const r = await fetch(base, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-    body: JSON.stringify({
-      model,
-      max_tokens: opts.max_tokens || 2000,
-      messages: [{ role: 'system', content: opts.system }].concat(opts.messages),
-      ...genParams(S)
-    })
+    body: JSON.stringify(reqBody)
   });
   const j = await r.json();
   if (!r.ok) throw new Error((j.error && (j.error.message || j.error.type)) || ('HTTP ' + r.status));

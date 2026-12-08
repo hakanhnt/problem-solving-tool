@@ -2,7 +2,7 @@
 // Düşünce bloğu yanıt metnine sızarsa rehber kartları ve rapor üretimi bozulur.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stripThinking, parseJsonReply, extractObjects, repairJson, THINK_MODES } from '../src/lib/ai.js';
+import { stripThinking, parseJsonReply, extractObjects, repairJson, THINK_MODES, minimaxThinkParams } from '../src/lib/ai.js';
 
 test('stripThinking: kapalı <think> bloğu temizlenir', () => {
   const s = '<think>Önce bulguları sayayım... 3 tane var.</think>{"giris":"x"}';
@@ -54,7 +54,7 @@ test('parseJsonReply: JSON sonrası artık metin varsa ilk dengeli nesne alını
   assert.equal(j.giris, 'a');
 });
 
-test('THINK_MODES: yalnızca sağlayıcının kabul ettiği değerler (M3: adaptive|disabled)', () => {
+test('THINK_MODES: yalnızca sağlayıcının kabul ettiği değerler (adaptive|disabled)', () => {
   assert.deepEqual(THINK_MODES, ['disabled', 'adaptive']);
   // 'enabled' sağlayıcıda 2013 hatası verir — listede asla yer almamalı.
   assert.ok(!THINK_MODES.includes('enabled'));
@@ -160,3 +160,129 @@ test('parseJsonReply: düşünce dışında JSON varsa ham metne hiç bakılmaz'
 test('parseJsonReply: hiç JSON yoksa açıklayıcı hata atılır', () => {
   assert.throws(() => parseJsonReply('Üzgünüm, bu konuda düz metin yazacağım.'), /JSON bulunamadı/);
 });
+
+// ---- MiniMax-M4 geçişi: düşünme kapatılamaz, derinlik reasoning_effort ile ayarlanır ----
+// Sağlayıcı dokümanı: M4 ve M3.1-Flash'ta thinking.type="disabled" 400 (2013) döndürür;
+// reasoning_effort verilmezse 'max' olur ve düşünme tokenları yanıt bütçesini yer.
+
+test('minimaxThinkParams: M4 "Kapalı" seçiliyken disabled göndermez, düşük efora iner', () => {
+  const p = minimaxThinkParams('MiniMax-M4', 'disabled', 900);
+  assert.deepEqual(p.thinking, { type: 'adaptive' });
+  assert.equal(p.reasoning_effort, 'low');
+  assert.equal(p.reasoning_split, true);
+  // Düşünme kapatılamadığı için yanıta pay bırakılır.
+  assert.ok(p.max_tokens > 900);
+});
+
+test('minimaxThinkParams: M4 "Açık" seçiliyken orta efor ve ayrık düşünce', () => {
+  const p = minimaxThinkParams('MiniMax-M4', 'adaptive', 2000);
+  assert.deepEqual(p.thinking, { type: 'adaptive' });
+  assert.equal(p.reasoning_effort, 'medium');
+  assert.equal(p.reasoning_split, true);
+  assert.ok(p.max_tokens > 2000);
+});
+
+test('minimaxThinkParams: M4 mod bilinmiyorsa da efor belirtilir (varsayılan max olmasın)', () => {
+  const p = minimaxThinkParams('MiniMax-M4', undefined, 2000);
+  assert.equal(p.reasoning_effort, 'medium');
+  assert.deepEqual(p.thinking, { type: 'adaptive' });
+});
+
+test('minimaxThinkParams: M3.1-Flash da kapatılamayan aileden sayılır', () => {
+  assert.equal(minimaxThinkParams('MiniMax-M3.1-Flash', 'disabled', 1000).thinking.type, 'adaptive');
+});
+
+test('minimaxThinkParams: M3 eski davranışı korur (disabled geçerli, efor yok)', () => {
+  const off = minimaxThinkParams('MiniMax-M3', 'disabled', 900);
+  assert.deepEqual(off, { thinking: { type: 'disabled' }, max_tokens: 900 });
+  const on = minimaxThinkParams('MiniMax-M3', 'adaptive', 900);
+  assert.deepEqual(on, { thinking: { type: 'adaptive' }, reasoning_split: true, max_tokens: 900 });
+});
+
+test('minimaxThinkParams: bütçe tavanı aşılmaz', () => {
+  assert.equal(minimaxThinkParams('MiniMax-M4', 'adaptive', 63900).max_tokens, 64000);
+});
+
+// Köprüler sağlayıcıya gerçekte ne gönderiyor? fetch yakalanıp gövde incelenir.
+async function captureUpstream(run) {
+  const realFetch = globalThis.fetch;
+  let sent = null;
+  globalThis.fetch = async (url, init) => {
+    sent = { url: String(url), body: JSON.parse(init.body) };
+    return new Response('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n', {
+      status: 200, headers: { 'content-type': 'text/event-stream' }
+    });
+  };
+  try { await run(); } finally { globalThis.fetch = realFetch; }
+  return sent;
+}
+
+async function callEdge(body, envVars = {}) {
+  const realNetlify = globalThis.Netlify;
+  globalThis.Netlify = { env: { get: k => ({ MINIMAX_API_KEY: 'test-key', ...envVars })[k] } };
+  try {
+    const { default: edge } = await import('../netlify/edge-functions/ai.js');
+    return await captureUpstream(() => edge(new Request('http://localhost/api/ai', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+    })));
+  } finally { globalThis.Netlify = realNetlify; }
+}
+
+async function callFn(body, envVars = {}) {
+  const keys = ['MINIMAX_API_KEY', 'MINIMAX_MODEL', 'MINIMAX_BASE_URL'];
+  const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
+  keys.forEach(k => { delete process.env[k]; });
+  Object.assign(process.env, { MINIMAX_API_KEY: 'test-key', ...envVars });
+  const realFetch = globalThis.fetch;
+  let sent = null;
+  globalThis.fetch = async (url, init) => {
+    sent = { url: String(url), body: JSON.parse(init.body) };
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 });
+  };
+  try {
+    const { handler } = await import('../netlify/functions/ai.js');
+    await handler({ httpMethod: 'POST', body: JSON.stringify(body) });
+  } finally {
+    globalThis.fetch = realFetch;
+    keys.forEach(k => { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; });
+  }
+  return sent;
+}
+
+for (const [name, call] of [['akışlı köprü (edge)', callEdge], ['akışsız köprü (function)', callFn]]) {
+  test(name + ': varsayılan model MiniMax-M4', async () => {
+    const sent = await call({ system: 's', messages: [], max_tokens: 1000, thinking: 'adaptive' });
+    assert.equal(sent.body.model, 'MiniMax-M4');
+    assert.equal(sent.url, 'https://api.minimax.io/v1/chat/completions');
+  });
+
+  test(name + ': M4\'e asla thinking=disabled gitmez ("Kapalı" → düşük efor)', async () => {
+    const sent = await call({ system: 's', messages: [], max_tokens: 1000, thinking: 'disabled' });
+    assert.deepEqual(sent.body.thinking, { type: 'adaptive' });
+    assert.equal(sent.body.reasoning_effort, 'low');
+    assert.equal(sent.body.reasoning_split, true);
+    assert.ok(sent.body.max_tokens > 1000);
+  });
+
+  test(name + ': M4 "Açık" → orta efor', async () => {
+    const sent = await call({ system: 's', messages: [], max_tokens: 1000, thinking: 'adaptive' });
+    assert.equal(sent.body.reasoning_effort, 'medium');
+    assert.deepEqual(sent.body.thinking, { type: 'adaptive' });
+  });
+
+  test(name + ': MINIMAX_MODEL=MiniMax-M3 ile eski davranış aynen sürer', async () => {
+    const sent = await call({ system: 's', messages: [], max_tokens: 1000, thinking: 'disabled' }, { MINIMAX_MODEL: 'MiniMax-M3' });
+    assert.equal(sent.body.model, 'MiniMax-M3');
+    assert.deepEqual(sent.body.thinking, { type: 'disabled' });
+    assert.equal(sent.body.reasoning_effort, undefined);
+    assert.equal(sent.body.max_tokens, 1000);
+  });
+
+  test(name + ': eski uçta (chatcompletion_v2) düşünme parametreleri hiç gönderilmez', async () => {
+    const sent = await call({ system: 's', messages: [], max_tokens: 1000, thinking: 'adaptive' },
+      { MINIMAX_BASE_URL: 'https://api.minimax.io/v1/text/chatcompletion_v2' });
+    assert.equal(sent.body.thinking, undefined);
+    assert.equal(sent.body.reasoning_effort, undefined);
+    assert.equal(sent.body.max_tokens, 1000);
+  });
+}
