@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   gapInfo, effDirection, paretoData, decisionMatrix, rcStatusMeta,
-  traceability, isOverdue, caseMaturity, stepChecklist, confidenceScore
+  traceability, isOverdue, caseMaturity, stepChecklist, confidenceScore, num
 } from '../src/lib/derive.js';
 
 const problem = (over = {}) => ({ statement: 'x', kpiName: 'KPI', target: '45', actual: '65', direction: 'dusuk', unit: 'gün', ...over });
@@ -245,4 +245,51 @@ test('Rapor: boş çalışmada ölçüt eksik; problem ve kök neden varsa rapor
   };
   const item = stepChecklist(filled, 9).items.find(i => /içerik/i.test(i.label));
   assert.ok(item && item.ok, 'problem ifadesi ve kök neden varken içerik ölçütü karşılanmalı');
+});
+
+// ---- Sayı okuma: kullanıcı değeri sembol ya da binlik ayraçla yazabilir ----
+test('num: yalın sayılar ve ondalık virgül/nokta eskisi gibi okunur', () => {
+  assert.equal(num('45'), 45);
+  assert.equal(num(' 12,5 '), 12.5);
+  assert.equal(num('4.60'), 4.6);
+  assert.equal(num('.5'), 0.5);
+  assert.equal(num('-3'), -3);
+  assert.equal(num(7), 7);
+  assert.equal(num('45 gün'), 45);
+  assert.equal(num('85%'), 85);
+});
+
+test('num: baştaki yüzde, para birimi ve karşılaştırma işaretleri değeri gizlemez', () => {
+  assert.equal(num('%85'), 85);
+  assert.equal(num('% 12,5'), 12.5);
+  assert.equal(num('₺1200'), 1200);
+  assert.equal(num('$ 5'), 5);
+  assert.equal(num('TL 100'), 100);
+  assert.equal(num('~65'), 65);
+  assert.equal(num('≥95'), 95);
+  assert.equal(num('<5'), 5);
+  assert.equal(num('−3'), -3);   // U+2212 eksi işareti
+  assert.equal(num('%-3'), -3);
+  assert.equal(num('+7'), 7);
+});
+
+test('num: binlik ayraçlı yazımlar doğru büyüklükte okunur', () => {
+  assert.equal(num('1.250,5'), 1250.5);
+  assert.equal(num('1,250.5'), 1250.5);
+  assert.equal(num('1.250.000'), 1250000);
+  assert.equal(num('1,250,000'), 1250000);
+  assert.equal(num('₺1.250.000,75'), 1250000.75);
+});
+
+test('num: sayı içermeyen ya da harfle başlayan metin sayı sayılmaz', () => {
+  for (const v of ['', '  ', 'yok', 'Q3 45', 'yaklaşık 65', '%', null, undefined]) assert.equal(num(v), null, JSON.stringify(v));
+});
+
+test('Adım 1: "%85" ve "%92" yazılınca hedef ve gerçekleşen girilmiş sayılır', () => {
+  const c = { problem: problem({ target: '%92', actual: '%85', direction: 'yuksek', unit: '%' }) };
+  const item = stepChecklist(c, 1, 'tr').items.find(i => i.label === 'Hedef ve gerçekleşen girildi');
+  assert.equal(item.ok, true);
+  const g = gapInfo(c.problem, 'tr');
+  assert.equal(g.diff, -7);
+  assert.equal(g.good, false);
 });

@@ -3,12 +3,7 @@
 // Katmanlar: KPI → sürücüler → bulgular → kök nedenler → karar → aksiyonlar → izleme.
 // Yapısal kopukluklar (izlenebilirlik kurallarının aynısı) düğümde 'orphan' olarak işaretlenir.
 
-import { gapInfo } from './derive.js';
-
-const num = v => {
-  const n = parseFloat(String(v ?? '').replace(',', '.'));
-  return isFinite(n) ? n : null;
-};
+import { gapInfo, num } from './derive.js';
 
 export const MAP_COL_W = 196;
 export const MAP_ROW_H = 76;

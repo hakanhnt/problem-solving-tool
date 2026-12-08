@@ -4,6 +4,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { STORAGE_KEY, STEPS, stepsFor, blankCase, exampleCase, exampleCase2, defaultPrinciples } from './defaults.js';
 import { mkT } from './i18n.js';
+import { num } from './derive.js';
 import { REPORT_STEP, FLOW_VERSION, migrateStep, migrateCaseFlow, ensureCaseFields } from './flow.js';
 import {
   complete, buildSystem, buildCoachTask, coachItems, parseJsonReply, migrateThinkSetting, THINK_DEFAULT,
@@ -534,7 +535,7 @@ export function StoreProvider({ children }) {
     const s0 = stateRef.current;
     const eff = effCase(s0);
     if (s0.cases[eff].trackingCoach && s0.cases[eff].trackingCoach.status === 'busy') return;
-    const hasMeasure = (s0.cases[eff].tracking || []).some(x => isFinite(parseFloat(String(x.value).replace(',', '.'))));
+    const hasMeasure = (s0.cases[eff].tracking || []).some(x => num(x.value) !== null);
     upd(n => { n.cases[eff].trackingCoach = { status: 'busy' }; });
     (async () => {
       try {

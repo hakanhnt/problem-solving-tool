@@ -1,9 +1,35 @@
 // Girdilerden türetilen değerler — SAF hesaplama katmanı (arayüz bileşeni içermez).
 // Kritik fonksiyonlar tests/derive.test.mjs ile otomatik test edilir.
 
-const num = v => {
-  const n = parseFloat(String(v ?? '').replace(',', '.'));
-  return isFinite(n) ? n : null;
+/**
+ * Kullanıcının yazdığı değeri sayıya çevirir; okunamıyorsa null döner.
+ * Baştaki yüzde, para birimi ve karşılaştırma işaretleri atlanır ("%85", "₺1.200",
+ * "≥95", "TL 100"); sondaki birim metni yok sayılır ("45 gün").
+ * Ayraçlar: virgül ve nokta birlikteyse sonuncusu ondalıktır ("1.250,5" → 1250,5);
+ * aynı ayraç birden çok kez geçiyorsa binliktir ("1.250.000"); tek ayraç ondalıktır.
+ * Harfle başlayan metin ("Q3 45") sayı sayılmaz.
+ */
+const NUM_PREFIX = /^[\s%‰₺$€£¥~≈≤≥<>=±:#+\-−–]*(?:(?:TL|TRY|USD|EUR|GBP)\b[\s:]*)?[\s%₺$€£+\-−–]*$/i;
+export const num = v => {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const s = String(v ?? '').trim();
+  const at = s.search(/\d|[.,]\d/);
+  if (at < 0) return null;
+  const head = s.slice(0, at);
+  if (!NUM_PREFIX.test(head)) return null;
+  let body = s.slice(at).match(/^[\d.,]+/)[0].replace(/[.,]+$/, '');
+  const dots = (body.match(/\./g) || []).length, commas = (body.match(/,/g) || []).length;
+  if (dots && commas) {
+    const dec = body.lastIndexOf('.') > body.lastIndexOf(',') ? '.' : ',';
+    body = body.split(dec === '.' ? ',' : '.').join('').replace(dec, '.');
+  } else if (commas > 1 || dots > 1) {
+    body = body.replace(/[.,]/g, '');
+  } else {
+    body = body.replace(',', '.');
+  }
+  const n = parseFloat(body);
+  if (!isFinite(n)) return null;
+  return /[-−–]/.test(head) ? -n : n;
 };
 
 /** KPI yönü: kayıtta yoksa eski davranışla uyumlu tahmin (gerçekleşen > hedef ⇒ düşük iyi). */

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useStore } from '../lib/store.jsx';
-import { gapInfo, statementChecks } from '../lib/derive.js';
+import { gapInfo, statementChecks, num } from '../lib/derive.js';
 import { Card, CardHead, MethodBox, HButton, RemoveButton, S, YZButton, AdvancedSection, useNarrow } from '../ui/primitives.jsx';
 import { extractFileText } from '../lib/extract.js';
 
@@ -29,6 +29,9 @@ export default function Step1Problem() {
   const aiReady = (p.statement || '').trim().length > 0;
   const g = gapInfo(p, lang);
   const { hasGap, kpiGapText } = g;
+  // Yazılmış ama sayı olarak okunamayan KPI alanları — kullanıcıya nedenini söylemek için.
+  const unread = [[p.target, t('Hedef', 'Target')], [p.actual, t('Gerçekleşen', 'Actual')], ...(g.direction === 'aralik' ? [[p.targetHigh, t('Üst sınır', 'Upper bound')]] : [])]
+    .filter(([v]) => String(v ?? '').trim() && num(v) === null).map(([, label]) => label);
   const refs = c.references || [];
   const form = state.refForm;
   const [extracting, setExtracting] = React.useState('');
@@ -169,6 +172,11 @@ export default function Step1Problem() {
             <input id="pcx-kpi-unit" className="pcx-field" value={p.unit || ''} onChange={inp('problem', 'unit')} placeholder={t('gün, %, adet, TL…', 'days, %, units, TRY…')} style={S.input} title={t("Adım 3'teki sapmaya katkılar da bu birimde girilmelidir", 'Contributions to the deviation in Step 3 must also be entered in this unit')} />
           </div>
         </div>
+        {unread.length ? (
+          <div role="status" style={{ marginTop: 8, font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>
+            {unread.join(t(' ve ', ' and ')) + t(' sayı olarak okunamadı. Yalnızca sayıyı yazın (örn. 45 ya da %85); birimi Birim alanına girin.', ' could not be read as a number. Enter just the number (e.g. 45 or 85%); put the unit in the Unit field.')}
+          </div>
+        ) : null}
         <div style={{ marginTop: 12 }}>
           <label style={S.label}>{t('KPI yönü — hangi değer başarıdır?', 'KPI direction — which value means success?')}</label>
           <div role="radiogroup" aria-label={t('KPI yönü', 'KPI direction')} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

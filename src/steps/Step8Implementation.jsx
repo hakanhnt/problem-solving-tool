@@ -1,6 +1,6 @@
 import React from 'react';
 import { useStore } from '../lib/store.jsx';
-import { trackingBars, trackingGapText, isOverdue } from '../lib/derive.js';
+import { trackingBars, trackingGapText, isOverdue, num } from '../lib/derive.js';
 import { Card, MethodBox, AddButton, RemoveButton, HButton, Spinner, S } from '../ui/primitives.jsx';
 import { DAILY_HABITS } from '../lib/thinking.js';
 import ActionPlan from './Step8ActionPlan.jsx';
@@ -38,7 +38,7 @@ export default function Step8Implementation() {
   const actions = c.actions || [];
   const hasActions = actions.some(a => (a.text || '').trim());
   const bars = trackingBars(c, lang);
-  const hasBars = (c.tracking || []).some(x => isFinite(parseFloat(x.value)));
+  const hasBars = (c.tracking || []).some(x => num(x.value) !== null);
   const statusMeta = STATUS_META(t);
 
   return (
