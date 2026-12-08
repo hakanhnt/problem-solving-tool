@@ -25,6 +25,8 @@ const env = k => (globalThis.Netlify ? Netlify.env.get(k) : undefined) || (globa
 // (Aynı mantık: src/lib/ai.js minimaxThinkParams ve netlify/functions/ai.js.)
 const ALWAYS_THINKS = /^minimax-m(?:4|3\.1)/i;
 const EFFORT_FOR_MODE = { disabled: 'low', adaptive: 'medium' };
+// Mod verilmezse DÜŞÜK efor: orta eforda M4 ilk yanıttan önce 1–2 dakika düşünüyor ve bazen
+// bütçeyi düşünmeyle tüketip hiç yanıt yazmıyor (canlı ölçüm, Aralık 2026).
 // Düşünme tokenları max_tokens'tan düşer; kapatılamadığı için yanıta ek pay bırakılır.
 const THINK_HEADROOM = { low: 1500, medium: 4000 };
 const MAX_TOKENS_CAP = 64000;
@@ -69,7 +71,7 @@ export default async (request) => {
   const rawThink = typeof body.thinking === 'string' ? body.thinking.trim() : '';
   const think = rawThink === 'enabled' ? 'adaptive' : rawThink;
   if (!legacyUpstream && ALWAYS_THINKS.test(model)) {
-    const effort = EFFORT_FOR_MODE[think] || 'medium';
+    const effort = EFFORT_FOR_MODE[think] || 'low';
     payload.thinking = { type: 'adaptive' };
     payload.reasoning_split = true;
     payload.reasoning_effort = effort;

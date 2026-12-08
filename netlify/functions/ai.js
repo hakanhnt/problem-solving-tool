@@ -24,6 +24,8 @@ const PROVIDER_TIMEOUT_MS = 9000;
 // (Aynı mantık: src/lib/ai.js minimaxThinkParams ve netlify/edge-functions/ai.js.)
 const ALWAYS_THINKS = /^minimax-m(?:4|3\.1)/i;
 const EFFORT_FOR_MODE = { disabled: 'low', adaptive: 'medium' };
+// Mod verilmezse DÜŞÜK efor: orta eforda M4 ilk yanıttan önce 1–2 dakika düşünüyor ve bazen
+// bütçeyi düşünmeyle tüketip hiç yanıt yazmıyor (canlı ölçüm, Aralık 2026).
 // Düşünme tokenları max_tokens'tan düşer; kapatılamadığı için yanıta ek pay bırakılır.
 const THINK_HEADROOM = { low: 1500, medium: 4000 };
 const MAX_TOKENS_CAP = 64000;
@@ -59,7 +61,7 @@ export const handler = async (event) => {
     const think = rawThink === 'enabled' ? 'adaptive' : rawThink;
     const legacyUpstream = upstreamUrl.includes('chatcompletion_v2');
     if (!legacyUpstream && ALWAYS_THINKS.test(payload.model)) {
-      const effort = EFFORT_FOR_MODE[think] || 'medium';
+      const effort = EFFORT_FOR_MODE[think] || 'low';
       payload.thinking = { type: 'adaptive' };
       payload.reasoning_split = true;
       payload.reasoning_effort = effort;

@@ -80,7 +80,7 @@
       <li><b>Open your own case.</b> Press <em>New</em>, answer the three-question triage if you like, then pick a template or <em>Quick solve</em>.</li>
       <li><b>Write the problem in one sentence.</b> In Step 1, write what happened, where and by how much, and enter the target and actual values. Leave out solutions and causes.</li>
       <li><b>Get suggestions from the coach and verify them.</b> The <em>Coach</em> in the toolbar prepares candidate inputs for your problem. Take the ones that fit with <em>Add to form</em>; every suggestion stays a hypothesis until you verify it.</li>
-      <li><b>Watch the status chip.</b> The chip in the step header shows how many criteria are missing; click it to see the list. Move on once the criteria are met.</li>
+      <li><b>Watch the status indicator.</b> The indicator in the step header shows how many criteria are missing; click it to see the list. Move on once the criteria are met.</li>
     </ol>
   </section>
 
@@ -112,7 +112,7 @@
     </figure>
     <ol class="g-keys">
       <li><b>Sidebar.</b> The case list (open, rename, delete, undo), the <em>Dashboard</em> and <em>New</em> buttons, the progress and maturity indicator, and the list of the eight steps with the <em>Case Report</em> below it. At the bottom are the language switch (TR/EN), theme, <em>Settings</em>, <em>User guide</em> and <em>Intro</em> links. The « button in the header collapses the sidebar to a thin strip of step numbers, and the app remembers your choice. On narrow screens the sidebar opens from the menu button.</li>
-      <li><b>Step header.</b> The step number, title and status chip. The chip shows how many criteria are missing, or <em>✓ Criteria met</em> when all are done. Click it to open the criteria list.</li>
+      <li><b>Step header.</b> The step number, title and status indicator. It shows how many criteria are missing, or <em>✓ Criteria met</em> when all are done. Click it to open the criteria list.</li>
       <li><b>Toolbar.</b> <em>Coach</em>, <em>Mind Check</em> and <em>Questions to ask</em>. Only one panel is open at a time; the coach opens by itself while it prepares suggestions.</li>
       <li><b>Step form.</b> The fields of the step. Core fields come first; advanced analysis tools sit in expandable cards below. Long text fields can be enlarged by dragging their bottom edge.</li>
       <li><b>AI Assistant.</b> A free-form chat at the bottom of the page, in the role of that step's expert.</li>
@@ -134,7 +134,7 @@
 
   <section id="steps">
     <h2>The eight steps</h2>
-    <p>The flow has eight steps: define the problem, identify the drivers, prioritize the sub-problems, verify the root cause, set the decision criteria, generate options, decide, then implement and standardize. The status chip in each step header checks the <em>Done when</em> criteria below. The criteria measure the minimum the method requires, not how many fields are filled; the maturity indicator in the sidebar looks at evidence, verification and KPI confirmation.</p>
+    <p>The flow has eight steps: define the problem, identify the drivers, prioritize the sub-problems, verify the root cause, set the decision criteria, generate options, decide, then implement and standardize. The status indicator in each step header checks the <em>Done when</em> criteria below. The criteria measure the minimum the method requires, not how many fields are filled; the maturity indicator in the sidebar looks at evidence, verification and KPI confirmation.</p>
 
     <section id="triage" class="g-step">
       <h3>Before you start: triage and quick solve</h3>
@@ -146,7 +146,7 @@
       <h3><span class="g-n">1</span>Problem definition</h3>
       <p class="g-step-lead">A measurable answer to "what should have happened, and what happened instead?": one statement with a clear scope, size and importance, and no solution or cause in it.</p>
       <div class="g-done"><b>Done when</b><ul data-step="1"><li>Problem statement written</li><li>Target and actual entered</li><li>KPI direction selected</li><li>Importance of the problem written</li></ul></div>
-      <p>Enter the dimensions (location or unit, period, breakdown) and the KPI gap; in <em>Why does this problem matter?</em> write who or what the deviation costs. The quality chips under the statement give instant feedback; <em>Refine my statement</em> in the coach panel has the coach rewrite your statement to fit the method. You cannot move to later steps until a problem statement is written.</p>
+      <p>Enter the dimensions (location or unit, period, breakdown) and the KPI gap; in <em>Why does this problem matter?</em> write who or what the deviation costs. The quality checks under the statement give instant feedback; <em>Refine my statement</em> in the coach panel has the coach rewrite your statement to fit the method. You cannot move to later steps until a problem statement is written.</p>
       <details class="g-more">
         <summary>Advanced tools: IS / IS-NOT, change analysis, references</summary>
         <p>The <b>IS / IS-NOT specification</b> (Kepner-Tregoe) draws the boundaries of the problem: where, when and in which breakdown it occurs, and where it could occur but does not. The true root cause must explain both sides; in Step 4 candidates are tested against this.</p>
@@ -248,7 +248,7 @@
       <div><dt>Verification badges</dt><dd>Drivers, analyses, findings and root causes added from the coach carry an orange ⚠ badge meaning they are AI suggestions that have not been verified. After checking them against data, click the badge to mark them verified. If unverified items remain, you get a warning when moving to the next step.</dd></div>
       <div><dt>Mind Check</dt><dd>Sits in the toolbar in Steps 1–8. It shows the biases people fall into most often in that step, their antidotes and questions to ask yourself. The same content is added to the coach's prompts.</dd></div>
       <div><dt>Questions to ask</dt><dd>Lists the questions for the step that you should ask yourself and your stakeholders; use it to prepare for meetings.</dd></div>
-      <div><dt>AI Assistant</dt><dd>The chat at the bottom of the page. <em>Evaluate my inputs in this step</em> and <em>Generate suggestions and the right questions</em> turn the most common requests into one click. The small <em>AI</em> buttons next to fields ask for help with that field.</dd></div>
+      <div><dt>AI Assistant</dt><dd>The chat at the bottom of the page. <em>Evaluate my inputs in this step</em> and <em>Generate suggestions and the right questions</em> turn the most common requests into one click. The small <em>AI</em> buttons next to fields ask for help with that field; they appear when you hover over or click into the field.</dd></div>
       <div><dt>The golden rule</dt><dd>AI output is a hypothesis. Verify what you add with your own data and leave out what does not fit your problem. To prevent made-up citations, similar cases and the bias scan never produce sources, names or links.</dd></div>
     </dl>
   </section>
@@ -268,7 +268,8 @@
       <li>In <b>Automatic</b> mode you do not need to enter anything; the site owner's key on the server is used and never reaches your browser.</li>
       <li><b>Your own key:</b> MiniMax, OpenAI or Anthropic. The key is stored only in this browser and sent directly to the provider you choose.</li>
       <li><b>Custom / Local:</b> any OpenAI-compatible endpoint: OpenRouter, a corporate gateway, Azure OpenAI, or Ollama and LM Studio on your computer. Preset profiles fill in the address and headers. Subscriptions such as Claude Pro/Max or ChatGPT Plus are not available to third-party apps; you need a credit- or key-based service.</li>
-      <li><b>Advanced generation settings</b> are collapsed: model name, reasoning effort, analysis depth (standard, broad, deep) and token budget, creativity (consistent 0.2, balanced 0.6, creative 0.9), temperature and top_p. A range of 0.3–0.7 is recommended for structured output; deep analysis takes noticeably longer.</li>
+      <li><b>Model:</b> in Automatic mode and with your own MiniMax key you can pick MiniMax-M4, MiniMax-M3.1-Flash or MiniMax-M3; “Other” lets you type a model name. M4 and M3.1-Flash reason before every reply, so answers start later; on M3 reasoning can be turned off completely.</li>
+      <li><b>Advanced generation settings</b> are collapsed: reasoning effort, analysis depth (standard, broad, deep) and token budget, creativity (consistent 0.2, balanced 0.6, creative 0.9), temperature and top_p. A range of 0.3–0.7 is recommended for structured output; deep analysis takes noticeably longer.</li>
     </ul>
     <h3 id="set-principles">Organization principles</h3>
     <p>Edit or delete the 20 default principles, or write your own organization's values. The list is used in root cause mapping, coach suggestions and the report. When you delete a principle, the mappings in root causes update automatically.</p>
@@ -317,7 +318,7 @@
     <details class="g-faq"><summary>Charts are missing from the PDF.</summary><p>Report charts print regardless of the browser's "background graphics" setting. If they are missing, an old version may be cached; reload the page with Ctrl+F5 (Cmd+Shift+R on a Mac).</p></details>
     <details class="g-faq"><summary>The quick solve was not enough.</summary><p><em>Promote to the full flow</em> on the quick solve screen moves the case into the eight steps; everything you entered carries over to the matching steps.</p></details>
     <details class="g-faq"><summary>The countermeasure did not work. What now?</summary><p>Do not start over. If the trend in Step 8 does not close on the target, go back to Step 4 and review the root cause, generate new alternatives in Step 6 if needed, and record this in the retrospective.</p></details>
-    <details class="g-faq"><summary>I broke the example case.</summary><p>Example cases cannot be deleted. With the example open, <em>Reset example</em> at the bottom of the sidebar returns it to its original state.</p></details>
+    <details class="g-faq"><summary>I broke the example case.</summary><p>Example cases cannot be deleted. With the example open, the ↺ (<em>Reset example</em>) button next to its name in the case list returns it to its original state.</p></details>
     <details class="g-faq"><summary>The sidebar disappeared.</summary><p>It may be collapsed. Press the » button at the top of the thin strip on the left of the screen; on narrow screens use the menu button in the top bar.</p></details>
   </section>
 

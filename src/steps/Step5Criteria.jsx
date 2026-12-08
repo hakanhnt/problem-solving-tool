@@ -32,11 +32,11 @@ export default function Step5Criteria() {
         />
         <MethodBox margin="0 0 14px">{t('Karar kriterleri kısıtları ve riskleri yansıtır; ağırlıkları önem sırasına göre, toplam 100 olacak şekilde dağıtın. Puanlamanın öznel kalmaması için her kritere ', 'Decision criteria reflect constraints and risks; distribute the weights by importance so they total 100. To keep scoring objective, write a ')}<strong>{t('1-3-5 puan tanımı', '1-3-5 score definition')}</strong>{t(' yazın: "5" tam olarak neye verilir?', ' for each criterion: what exactly earns a "5"?')}</MethodBox>
         {!M.valid ? (
-          <div role="alert" style={{ margin: '0 0 12px', font: '12.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--alert)', background: 'var(--alert-soft)', border: '1px solid var(--alert-border)', borderRadius: 8, padding: '9px 12px' }}>
+          <div role="alert" style={{ margin: '0 0 12px', font: '13px/1.6 var(--sans)', color: 'var(--alert)', background: 'var(--alert-soft)', border: '1px solid var(--alert-border)', borderRadius: 8, padding: '9px 12px' }}>
             <strong>{t('Ağırlık toplamı %' + fmtNum(lang, M.wsum), 'Weight total ' + fmtNum(lang, M.wsum) + '%')}</strong> — {M.wDelta > 0 ? fmtNum(lang, M.wDelta) + t(' puan eksik', ' points missing') : fmtNum(lang, -M.wDelta) + t(' puan fazla', ' points over')}. {t('Toplam %100 olana kadar matris puanları ', 'Until the total is 100%, matrix scores count as a ')}<strong>{t('taslak', 'draft')}</strong>{t(' sayılır.', '.')}
           </div>
         ) : (
-          <div style={{ margin: '0 0 12px', display: 'inline-block', font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ok-ink)', background: 'var(--ok-soft)', border: '1px solid var(--ok-border)', borderRadius: 20, padding: '4px 11px' }}>{t('✓ Ağırlık toplamı %100 — matris geçerli', '✓ Weight total 100% — matrix valid')}</div>
+          <div style={{ margin: '0 0 12px', display: 'inline-block', font: '600 12px var(--sans)', color: 'var(--ok-ink)', background: 'var(--ok-soft)', border: '1px solid var(--ok-border)', borderRadius: 20, padding: '4px 11px' }}>{t('✓ Ağırlık toplamı %100 — matris geçerli', '✓ Weight total 100% — matrix valid')}</div>
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {c.criteria.map((cr, i) => (
@@ -51,7 +51,7 @@ export default function Step5Criteria() {
                 <input
                   className="pcx-field-sm" type="number" min="0" max="100" value={cr.weight} onChange={inp('criteria', i, 'weight')} placeholder="%"
                   aria-label={t('Kriter ' + (i + 1) + ' ağırlığı (yüzde)', 'Criterion ' + (i + 1) + ' weight (percent)')}
-                  style={{ width: 76, boxSizing: 'border-box', padding: '9px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.45 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
+                  style={{ width: 76, boxSizing: 'border-box', padding: '9px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.45 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
                 />
                 <select
                   value={cr.yon || 'yuksek'} onChange={inp('criteria', i, 'yon')}
@@ -65,23 +65,23 @@ export default function Step5Criteria() {
                 <RemoveButton onClick={() => removeC(t('karar kriteri (matris puanlarıyla)', 'decision criterion (with its matrix scores)'), cc => { cc.criteria.splice(i, 1); cc.scores = {}; })} />
               </div>
               <details open>
-                <summary style={{ cursor: 'pointer', font: '600 11.5px Helvetica,Arial,sans-serif', color: 'var(--pri)' }}>
+                <summary style={{ cursor: 'pointer', font: '600 12px var(--sans)', color: 'var(--pri)' }}>
                   {t('Puan tanımları ve kaynak ', 'Score definitions and source ')}{((cr.d1 || '') + (cr.d3 || '') + (cr.d5 || '')).trim() ? '✓' : t('(önerilir — puanlamayı nesnelleştirir)', '(recommended — makes scoring objective)')}
                 </summary>
                 <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 1fr 1fr', gap: 8, marginTop: 8 }}>
                   {[['d1', t('1 PUAN = zayıf', '1 POINT = weak')], ['d3', t('3 PUAN = orta', '3 POINTS = fair')], ['d5', t('5 PUAN = çok iyi', '5 POINTS = excellent')]].map(([k, lb]) => (
                     <div key={k}>
-                      <label style={{ display: 'block', font: '600 10.5px Helvetica,Arial,sans-serif', color: 'var(--muted)', letterSpacing: '.4px', margin: '0 0 4px' }}>{lb}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--muted)', margin: '0 0 4px' }}>{lb}</label>
                       <textarea
                         className="pcx-field-sm" value={cr[k] || ''} onChange={inp('criteria', i, k)}
                         placeholder={t('Bu puan neye verilir?', 'What earns this score?')}
-                        style={{ ...S.textarea, font: '12px/1.45 Helvetica,Arial,sans-serif', minHeight: 40 }}
+                        style={{ ...S.textarea, font: '12px/1.45 var(--sans)', minHeight: 40 }}
                       />
                     </div>
                   ))}
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <label style={{ display: 'block', font: '600 10.5px Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 4px' }}>{t('Puanlama kaynağı / dayanağı', 'Scoring source / basis')}</label>
+                  <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--muted)', margin: '0 0 4px' }}>{t('Puanlama kaynağı / dayanağı', 'Scoring source / basis')}</label>
                   <input
                     className="pcx-field-sm" value={cr.source || ''} onChange={inp('criteria', i, 'source')}
                     placeholder={t('Puanlar neye dayanıyor? Örn. pilot sonuçları, efor tahmini, uzman görüşü…', 'What are the scores based on? E.g. pilot results, effort estimate, expert opinion…')}

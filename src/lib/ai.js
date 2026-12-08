@@ -37,11 +37,29 @@ const PROVIDER_LABELS = {
  */
 export const THINK_MODES = ['disabled', 'adaptive'];
 
+/** Varsayılan düşünme modu: 'disabled' — M4'te düşük efor, M3'te düşünme kapalı. */
+export const THINK_DEFAULT = 'disabled';
+const THINK_SETTING_VERSION = 2;
+
+/**
+ * Düşünme ayarını güncel varsayılana taşır (yerinde değiştirir, aynı nesneyi döndürür).
+ * Eskiden varsayılan 'adaptive' idi; kayıtlı 'adaptive' kullanıcının seçimi mi yoksa
+ * eski varsayılan mı ayırt edilemediğinden bir kez düşük efora çekilir (thinkV işareti).
+ * Sonrasında kullanıcının bilerek seçtiği "Açık" korunur.
+ */
+export function migrateThinkSetting(A) {
+  if (A.thinkV !== THINK_SETTING_VERSION) { A.thinking = THINK_DEFAULT; A.thinkV = THINK_SETTING_VERSION; }
+  else if (!THINK_MODES.includes(A.thinking)) A.thinking = THINK_DEFAULT;
+  return A;
+}
+
 // M4 ve M3.1-Flash düşünmeyi kapatamaz: thinking.type="disabled" 400 (2013) döndürür.
 // Derinlik reasoning_effort ile ayarlanır; verilmezse 'max' olur ve düşünme tokenları
 // yanıt bütçesini yer. Aynı mantık iki köprüde de (netlify/…/ai.js) yinelenir.
 const ALWAYS_THINKS = /^minimax-m(?:4|3\.1)/i;
 const EFFORT_FOR_MODE = { disabled: 'low', adaptive: 'medium' };
+// Mod verilmezse DÜŞÜK efor: orta eforda M4 ilk yanıttan önce 1–2 dakika düşünüyor ve bazen
+// bütçeyi düşünmeyle tüketip hiç yanıt yazmıyor (canlı ölçüm, Aralık 2026).
 // Düşünme tokenları max_tokens'tan düşer; kapatılamadığı için yanıta ek pay bırakılır.
 const THINK_HEADROOM = { low: 1500, medium: 4000 };
 const MAX_TOKENS_CAP = 64000;
@@ -55,7 +73,7 @@ const MAX_TOKENS_CAP = 64000;
 export function minimaxThinkParams(model, mode, maxTokens) {
   const think = mode === 'enabled' ? 'adaptive' : mode;
   if (ALWAYS_THINKS.test(String(model || '').trim())) {
-    const effort = EFFORT_FOR_MODE[think] || 'medium';
+    const effort = EFFORT_FOR_MODE[think] || 'low';
     return {
       thinking: { type: 'adaptive' },
       reasoning_split: true,
@@ -69,6 +87,19 @@ export function minimaxThinkParams(model, mode, maxTokens) {
     if (think !== 'disabled') o.reasoning_split = true;
   }
   return o;
+}
+
+/** Ayarlar'da kartla seçilebilen MiniMax modelleri ("Otomatik" ve "MiniMax" sağlayıcıları). */
+export const MINIMAX_MODELS = ['MiniMax-M4', 'MiniMax-M3.1-Flash', 'MiniMax-M3'];
+
+/**
+ * Kayıtlı model metnini seçim kartına eşler: boş → 'default', listedeki ad → kanonik yazımı,
+ * başka her şey → 'other' (kullanıcının elle yazdığı ad).
+ */
+export function modelChoice(model) {
+  const m = String(model == null ? '' : model).trim().toLowerCase();
+  if (!m) return 'default';
+  return MINIMAX_MODELS.find(k => k.toLowerCase() === m) || 'other';
 }
 
 /** Ayarlardaki üretim parametrelerini (sıcaklık / top_p / düşünme) istek gövdesine çevirir. */
@@ -139,6 +170,19 @@ function pickError(j) {
   return '';
 }
 
+/**
+ * Sağlayıcının sık görülen hata kodlarını kullanıcının ne yapacağını söyleyen mesaja çevirir.
+ * "Tekrar deneyin" ile geçmeyen durumlar (limit, bakiye) geçici hata sanılmasın diye ayrılır.
+ * Tanınmayan mesaj olduğu gibi döner.
+ */
+export function friendlyProviderError(msg) {
+  const m = String(msg == null ? '' : msg);
+  if (/\(2056\)|usage limit reached/i.test(m)) return 'YZ sağlayıcısının kullanım limiti doldu — limit yenilenene kadar öneri üretilemez. MiniMax planını yükseltin ya da Ayarlar > YZ Sağlayıcı bölümünden başka bir anahtar girin. (2056)';
+  if (/\(1008\)|insufficient balance/i.test(m)) return 'YZ sağlayıcısındaki hesabın bakiyesi yetersiz — MiniMax hesabına kredi ekleyin ya da Ayarlar > YZ Sağlayıcı bölümünden başka bir anahtar girin. (1008)';
+  if (/\(1002\)|rate limit/i.test(m)) return 'Çok sık istek gönderildi — sağlayıcı kısa süreliğine sınırladı. Bir dakika bekleyip tekrar deneyin. (1002)';
+  return m;
+}
+
 /** Köprülere gönderilen ortak gövde: mesajlar + model/üretim tercihleri. */
 function bridgeBody(S, opts) {
   return JSON.stringify({
@@ -180,7 +224,7 @@ async function streamBridge(S, opts) {
     let j = null;
     try { j = await r.json(); } catch (e) { /* gövde JSON değil */ }
     if (r.status === 404 || r.status === 405) throw missing('Akışlı köprü bulunamadı');
-    throw new Error((j && j.error) || ('Demo YZ hizmetine ulaşılamadı (HTTP ' + r.status + ')' + BRIDGE_HINT));
+    throw new Error(friendlyProviderError(j && j.error) || ('Demo YZ hizmetine ulaşılamadı (HTTP ' + r.status + ')' + BRIDGE_HINT));
   }
 
   const reader = r.body.getReader();
@@ -190,6 +234,7 @@ async function streamBridge(S, opts) {
   let wholeText = '';   // message.content ile gelen tam metin (son paket kazanır)
   let sawDelta = false;
   let sawThinking = false;   // model düşündü mü (arayüzde "düşünüyor" bilgisi için)
+  let thinkChars = 0;        // o ana kadarki düşünce uzunluğu — yalnız ilerleme göstergesi için
   let providerError = '';
 
   // MiniMax delta'ların ardından son pakette tüm metni message.content olarak tekrar
@@ -208,15 +253,23 @@ async function streamBridge(S, opts) {
     // yanıt metnine karışırsa JSON ayrıştırması bozulur. Yalnız content birleştirilir.
     const dp = ch.delta && ch.delta.content;
     if (dp) { sawDelta = true; deltaText += dp; notify(); return; }
-    if (ch.delta && (ch.delta.reasoning_content || ch.delta.reasoning_details)) { sawThinking = true; return; }
+    if (ch.delta && (ch.delta.reasoning_content || ch.delta.reasoning_details)) {
+      // Düşünme dakikalar sürebilir; metin gelmese de arayüze haber verilir ki donmuş görünmesin.
+      const rc = ch.delta.reasoning_content;
+      const rd = ch.delta.reasoning_details;
+      thinkChars += typeof rc === 'string' ? rc.length : Array.isArray(rd) ? rd.reduce((n, x) => n + String((x && x.text) || '').length, 0) : 0;
+      sawThinking = true;
+      notify();
+      return;
+    }
     const mp = ch.message && ch.message.content;
     if (mp) { wholeText = mp; notify(); }
   };
 
-  // onDelta: o ana kadarki tam metinle çağrılır; arayüz kendisi throttle eder.
+  // onDelta: o ana kadarki tam metinle çağrılır (düşünme sürerken boş metinle); arayüz kendisi throttle eder.
   const notify = () => {
     if (typeof opts.onDelta === 'function') {
-      try { opts.onDelta(sawDelta ? deltaText : wholeText, { thinking: sawThinking }); } catch (e) { /* arayüz hatası akışı durdurmasın */ }
+      try { opts.onDelta(sawDelta ? deltaText : wholeText, { thinking: sawThinking, thinkChars }); } catch (e) { /* arayüz hatası akışı durdurmasın */ }
     }
   };
 
@@ -251,7 +304,7 @@ async function streamBridge(S, opts) {
   const text = sawDelta ? deltaText : wholeText;
   if (!text.trim()) {
     if (sawThinking) throw new Error('Model düşündü ama yanıt üretmeden bütçe doldu — Ayarlar\'dan analiz derinliğini artırın ya da düşünme modunu "Kapalı"ya alın.');
-    throw new Error(providerError || ('Sağlayıcıdan boş yanıt geldi' + BRIDGE_HINT));
+    throw new Error(friendlyProviderError(providerError) || ('Sağlayıcıdan boş yanıt geldi' + BRIDGE_HINT));
   }
   return text;
 }
@@ -266,7 +319,7 @@ async function plainBridge(S, opts) {
   let j = null;
   try { j = await r.json(); } catch (e) { /* gövde JSON değil */ }
   if (!r.ok || !j || !j.text) {
-    throw new Error((j && j.error) || ('Demo YZ hizmetine ulaşılamadı (HTTP ' + r.status + ')' + BRIDGE_HINT));
+    throw new Error(friendlyProviderError(j && j.error) || ('Demo YZ hizmetine ulaşılamadı (HTTP ' + r.status + ')' + BRIDGE_HINT));
   }
   return j.text;
 }

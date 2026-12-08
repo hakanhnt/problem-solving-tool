@@ -37,12 +37,12 @@ export default function CaseMap({ c, lang = 'tr', onNavigate }) {
   return (
     <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, padding: '16px 18px' }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap', margin: '0 0 4px' }}>
-        <div style={{ font: '700 15px Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>{t('🕸 Vaka Haritası', '🕸 Case Map')}</div>
-        <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
+        <div style={{ font: '700 15px var(--sans)', color: 'var(--ink)' }}>{t('🕸 Vaka Haritası', '🕸 Case Map')}</div>
+        <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)' }}>
           {t('Girdiğiniz verilerden türetilir — ayrı bir çizim değildir. Kesik kenarlar yapısal, düz kenarlar sizin kurduğunuz bağlardır.', 'Derived from the data you entered — not a separate drawing. Dashed edges are structural; solid edges are links you created.')}
         </div>
       </div>
-      <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: m.orphanCount ? 'var(--alert)' : 'var(--ok-ink)', margin: '0 0 10px' }}>
+      <div style={{ font: '12px/1.5 var(--sans)', color: m.orphanCount ? 'var(--alert)' : 'var(--ok-ink)', margin: '0 0 10px' }}>
         {m.orphanCount
           ? t('⚠ ' + m.orphanCount + ' kopuk düğüm var (kırmızı çerçeveli) — zincire bağlayın ya da nedenini raporda açıklayın.', '⚠ ' + m.orphanCount + ' disconnected node(s) (red border) — link them into the chain or explain why in the report.')
           : t('✓ Zincirde kopukluk yok — her düğüm bağlantılı.', '✓ No breaks in the chain — every node is linked.')}
@@ -53,7 +53,7 @@ export default function CaseMap({ c, lang = 'tr', onNavigate }) {
         <div data-casemap-fit="1" style={{ position: 'relative', width: m.w, minHeight: m.h + 30, '--pz': Math.min(1, 660 / m.w) }}>
           {/* Sütun başlıkları */}
           {headers.map((h, i) => (
-            <div key={i} style={{ position: 'absolute', left: i * MAP_COL_W + 14, top: 0, width: MAP_NODE_W, font: '700 9.5px Helvetica,Arial,sans-serif', color: 'var(--muted)', letterSpacing: '.7px' }}>{h}</div>
+            <div key={i} style={{ position: 'absolute', left: i * MAP_COL_W + 14, top: 0, width: MAP_NODE_W, font: '700 10px var(--sans)', color: 'var(--muted)', letterSpacing: '.7px' }}>{h}</div>
           ))}
           {/* Kenarlar */}
           <svg width={m.w} height={m.h + 30} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }} aria-hidden="true">
@@ -78,9 +78,9 @@ export default function CaseMap({ c, lang = 'tr', onNavigate }) {
             };
             const inner = (
               <>
-                <span style={{ font: '600 10.5px/1.35 Helvetica,Arial,sans-serif', color: tone.ink, display: 'block' }}>{n.label}</span>
-                {n.sub ? <span style={{ font: '10px/1.3 Helvetica,Arial,sans-serif', color: 'var(--muted)', display: 'block' }}>{n.sub}</span> : null}
-                {n.orphan ? <span style={{ font: '700 9px Helvetica,Arial,sans-serif', color: 'var(--alert)', display: 'block' }}>{t('⚠ bağlantısız', '⚠ unlinked')}</span> : null}
+                <span style={{ font: '600 11px/1.35 var(--sans)', color: tone.ink, display: 'block' }}>{n.label}</span>
+                {n.sub ? <span style={{ font: '10px/1.3 var(--sans)', color: 'var(--muted)', display: 'block' }}>{n.sub}</span> : null}
+                {n.orphan ? <span style={{ font: '700 9px var(--sans)', color: 'var(--alert)', display: 'block' }}>{t('⚠ bağlantısız', '⚠ unlinked')}</span> : null}
               </>
             );
             return onNavigate ? (
@@ -93,7 +93,7 @@ export default function CaseMap({ c, lang = 'tr', onNavigate }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, font: '10.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, font: '11px/1.5 var(--sans)', color: 'var(--muted)' }}>
         <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: 'var(--ok-soft)', border: '1px solid var(--ok-border)', verticalAlign: 'middle', marginRight: 4 }} />{t('doğrulanmış / tamam', 'verified / done')}</span>
         <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: 'var(--warn-soft)', border: '1px solid var(--warn-border)', verticalAlign: 'middle', marginRight: 4 }} />{t('hipotez', 'hypothesis')}</span>
         <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: 'var(--surface)', border: '2px solid var(--alert)', verticalAlign: 'middle', marginRight: 4 }} />{t('bağlantısız (izlenebilirlik boşluğu)', 'unlinked (traceability gap)')}</span>

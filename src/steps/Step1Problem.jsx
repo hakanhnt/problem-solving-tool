@@ -92,25 +92,22 @@ export default function Step1Problem() {
           value={p.statement}
           onChange={inp('problem', 'statement')}
           placeholder={t('Örn. ... hedefi 45 gün olmasına rağmen, gerçekleşen 65 gün olmuştur.', 'E.g. Although the target for ... was 45 days, the actual came in at 65 days.')}
-          style={{ ...S.textarea, font: '14px/1.45 Helvetica,Arial,sans-serif', minHeight: 76 }}
+          style={{ ...S.textarea, font: '14px/1.45 var(--sans)', minHeight: 76 }}
         />
         {aiReady ? (
-          <div style={{ marginTop: 10 }}>
-            <div style={{ font: '700 10px Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 6px' }}>{t('İfade kalite kontrolü', 'Statement quality check')}</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {statementChecks(p, lang).map((pc, i) => (
-                <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'center', background: pc.bg, border: '1px solid ' + pc.border, borderRadius: 20, padding: '5px 11px 5px 8px' }}>
-                  <div style={{ flex: 'none', width: 15, height: 15, borderRadius: '50%', background: pc.color, color: 'var(--on-pri)', font: '700 9px/15px Helvetica,Arial,sans-serif', textAlign: 'center' }}>{pc.icon}</div>
-                  <div style={{ font: '600 11.5px/1.3 Helvetica,Arial,sans-serif', color: pc.color }}>{pc.text}</div>
-                </div>
-              ))}
-            </div>
+          <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: '4px 16px', font: '12px/1.5 var(--sans)', color: 'var(--ink-4)' }}>
+            <span style={{ fontWeight: 600, color: 'var(--muted)' }}>{t('İfade kalite kontrolü', 'Statement quality check')}</span>
+            {statementChecks(p, lang).map((pc, i) => (
+              <span key={i} style={{ display: 'inline-flex', gap: 5, alignItems: 'baseline' }}>
+                <span aria-hidden="true" style={{ fontWeight: 700, color: pc.color }}>{pc.icon}</span>{pc.text}
+              </span>
+            ))}
           </div>
         ) : null}
 
         <div style={{ marginTop: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 6px' }}>
-            <label htmlFor="pcx-importance" style={{ font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{t('Bu problem neden önemli?', 'Why does this problem matter?')}</label>
+            <label htmlFor="pcx-importance" style={{ font: '600 12px var(--sans)', color: 'var(--ink-3)' }}>{t('Bu problem neden önemli?', 'Why does this problem matter?')}</label>
             {aiReady ? <YZButton small title={t("YZ'den problemin önemi için yardım al", 'Get AI help for the importance of the problem')} onClick={() => fieldHelp(t('Problemin önemi', 'Importance of the problem'), p.importance || '')} /> : null}
           </div>
           <textarea
@@ -119,7 +116,7 @@ export default function Step1Problem() {
             placeholder={t('Kime, neye mal oluyor? Örn. müşteri etkisi, maliyet, gelir kaybı, uyum riski — ve neden şimdi çözülmeli?', 'Who or what does it cost? E.g. customer impact, cost, lost revenue, compliance risk — and why solve it now?')}
             style={{ ...S.textarea, minHeight: 56 }}
           />
-          <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', marginTop: 5 }}>{t('Kapsam (boyutlar) ve büyüklük (KPI farkı) aşağıda; önem ise bu problemin neden öncelik hak ettiğini söyler.', 'Scope (dimensions) and size (KPI gap) are below; importance says why this problem deserves priority.')}</div>
+          <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)', marginTop: 5 }}>{t('Kapsam (boyutlar) ve büyüklük (KPI farkı) aşağıda; önem ise bu problemin neden öncelik hak ettiğini söyler.', 'Scope (dimensions) and size (KPI gap) are below; importance says why this problem deserves priority.')}</div>
         </div>
       </Card>
 
@@ -131,7 +128,7 @@ export default function Step1Problem() {
           {dims.map(d => (
             <div key={d.key}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 6px' }}>
-                <label htmlFor={'pcx-dim-' + d.key} style={{ font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{d.label}</label>
+                <label htmlFor={'pcx-dim-' + d.key} style={{ font: '600 12px var(--sans)', color: 'var(--ink-3)' }}>{d.label}</label>
                 {aiReady ? <YZButton small title={t("YZ'den " + d.aria + ' için yardım al', 'Get AI help for the ' + d.aria)} onClick={() => fieldHelp(d.helpLabel, p[d.key])} /> : null}
               </div>
               <input id={'pcx-dim-' + d.key} className="pcx-field" value={p[d.key]} onChange={inp('problem', d.key)} placeholder={d.ph} style={S.input} />
@@ -189,17 +186,17 @@ export default function Step1Problem() {
                     cursor: 'pointer', textAlign: 'left', borderRadius: 8, padding: '8px 12px',
                     border: '1px solid ' + (sel ? 'var(--pri)' : 'var(--field-border)'),
                     background: sel ? 'var(--pri-soft)' : 'var(--surface)',
-                    color: sel ? 'var(--pri-ink)' : 'var(--ink-3)', font: '600 12px/1.4 Helvetica,Arial,sans-serif'
+                    color: sel ? 'var(--pri-ink)' : 'var(--ink-3)', font: '600 12px/1.4 var(--sans)'
                   }}
                 >
                   {o.t}
-                  <span style={{ display: 'block', font: '400 10.5px/1.4 Helvetica,Arial,sans-serif', color: sel ? 'var(--pri-soft-ink)' : 'var(--muted)' }}>{o.d}</span>
+                  <span style={{ display: 'block', font: '400 11px/1.4 var(--sans)', color: sel ? 'var(--pri-soft-ink)' : 'var(--muted)' }}>{o.d}</span>
                 </button>
               );
             })}
           </div>
           {!(p.direction || '') && hasGap ? (
-            <div style={{ marginTop: 8, font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>
+            <div style={{ marginTop: 8, font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>
               {t('Yön seçilmedi — şimdilik "', 'No direction selected — for now "')}{g.direction === 'dusuk' ? t('düşük iyidir', 'lower is better') : t('yüksek iyidir', 'higher is better')}{t('" varsayıldı. Doğru değilse yukarıdan seçin.', '" is assumed. If that is not right, select above.')}
             </div>
           ) : null}
@@ -207,13 +204,13 @@ export default function Step1Problem() {
         {hasGap ? (
           <div style={{ marginTop: 14, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{
-              display: 'inline-block', borderRadius: 6, padding: '7px 12px', font: '600 13px Helvetica,Arial,sans-serif',
+              display: 'inline-block', borderRadius: 6, padding: '7px 12px', font: '600 13px var(--sans)',
               background: g.good ? 'var(--ok-soft)' : 'var(--alert-soft)',
               border: '1px solid ' + (g.good ? 'var(--ok-border)' : 'var(--alert-border)'),
               color: g.good ? 'var(--ok-ink)' : 'var(--alert)'
             }}>{kpiGapText}</div>
-            {g.remainText ? <div style={{ font: '12.5px Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{g.remainText}</div> : null}
-            {g.zeroTargetNote ? <div style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', width: '100%' }}>{g.zeroTargetNote}</div> : null}
+            {g.remainText ? <div style={{ font: '13px var(--sans)', color: 'var(--ink-3)' }}>{g.remainText}</div> : null}
+            {g.zeroTargetNote ? <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)', width: '100%' }}>{g.zeroTargetNote}</div> : null}
           </div>
         ) : null}
       </Card>
@@ -238,32 +235,32 @@ export default function Step1Problem() {
           <div style={{ background: 'var(--pri-soft-2)', border: '1px solid var(--pri-border)', borderRadius: 8, padding: '12px 14px', margin: '0 0 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             {!sc || sc.status === 'error' ? (
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div style={{ font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
+                <div style={{ font: '13px/1.5 var(--sans)', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
                   {t('Rehber; problem ifadenize, boyutlarınıza ve varsa bulgularınıza bakarak VAR/YOK tablosu için bir taslak hazırlayabilir. Bilmediği hücreleri "[doldurun: …]" diye işaretler.', 'The Coach can prepare a draft for the IS / IS-NOT table based on your problem statement, dimensions, and any findings. Cells it does not know are marked "[fill in: …]".')}
                   {sc && sc.status === 'error' ? <span style={{ color: 'var(--alert)' }}> {t('Taslak hazırlanamadı', 'The draft could not be prepared')}{sc.errMsg ? ' (' + sc.errMsg + ')' : ''}{t(' — tekrar deneyin.', ' — try again.')}</span> : null}
                 </div>
-                <HButton onClick={runSpecCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ background: 'var(--pri-hover)' }}>{t('Rehberden VAR/YOK taslağı al', 'Get an IS / IS-NOT draft from the Coach')}</HButton>
+                <HButton onClick={runSpecCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={{ background: 'var(--pri-hover)' }}>{t('Rehberden VAR/YOK taslağı al', 'Get an IS / IS-NOT draft from the Coach')}</HButton>
               </div>
             ) : null}
 
             {sc && sc.status === 'busy' ? (
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <span style={{ width: 16, height: 16, border: '2px solid var(--spinner-track)', borderTopColor: 'var(--pri)', borderRadius: '50%', display: 'inline-block', animation: 'pcxspin .8s linear infinite' }} />
-                <div style={{ font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--pri-ink)' }}>{t('VAR/YOK taslağı hazırlanıyor…', 'Preparing the IS / IS-NOT draft…')}</div>
+                <div style={{ font: '600 13px var(--sans)', color: 'var(--pri-ink)' }}>{t('VAR/YOK taslağı hazırlanıyor…', 'Preparing the IS / IS-NOT draft…')}</div>
               </div>
             ) : null}
 
             {sc && sc.status === 'done' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', letterSpacing: '.8px' }}>{t('REHBERİN VAR/YOK TASLAĞI — hipotezdir, veriyle doğrulayın', "COACH'S IS / IS-NOT DRAFT — a hypothesis, verify with data")}</div>
-                {sc.giris ? <div style={{ font: '12.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)' }}>{sc.giris}</div> : null}
+                <div style={{ font: '700 11px var(--sans)', color: 'var(--pri-soft-ink)' }}>{t('REHBERİN VAR/YOK TASLAĞI — hipotezdir, veriyle doğrulayın', "COACH'S IS / IS-NOT DRAFT — a hypothesis, verify with data")}</div>
+                {sc.giris ? <div style={{ font: '13px/1.6 var(--sans)', color: 'var(--pri-ink-2)' }}>{sc.giris}</div> : null}
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ borderCollapse: 'collapse', width: '100%', background: 'var(--surface)', borderRadius: 6 }}>
                     <thead>
                       <tr>
-                        <th style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 11px Helvetica,Arial,sans-serif', color: 'var(--pri-ink)', background: 'var(--pri-soft)', textAlign: 'left' }}> </th>
-                        <th style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 11px Helvetica,Arial,sans-serif', color: 'var(--ok-ink)', background: 'var(--pri-soft)', textAlign: 'left' }}>{t('VAR', 'IS')}</th>
-                        <th style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 11px Helvetica,Arial,sans-serif', color: 'var(--alert)', background: 'var(--pri-soft)', textAlign: 'left' }}>{t('YOK', 'IS NOT')}</th>
+                        <th style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 11px var(--sans)', color: 'var(--pri-ink)', background: 'var(--pri-soft)', textAlign: 'left' }}> </th>
+                        <th style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 11px var(--sans)', color: 'var(--ok-ink)', background: 'var(--pri-soft)', textAlign: 'left' }}>{t('VAR', 'IS')}</th>
+                        <th style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 11px var(--sans)', color: 'var(--alert)', background: 'var(--pri-soft)', textAlign: 'left' }}>{t('YOK', 'IS NOT')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -271,32 +268,32 @@ export default function Step1Problem() {
                         const r = (sc.belirtim || {})[row.key] || {};
                         return (
                           <tr key={row.key}>
-                            <td style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 11.5px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>{row.label}</td>
-                            <td style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>{r.v || '—'}</td>
-                            <td style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>{r.y || '—'}</td>
+                            <td style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '700 12px var(--sans)', color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>{row.label}</td>
+                            <td style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '12px/1.5 var(--sans)', color: 'var(--ink)' }}>{r.v || '—'}</td>
+                            <td style={{ padding: '6px 9px', border: '1px solid var(--line)', font: '12px/1.5 var(--sans)', color: 'var(--ink)' }}>{r.y || '—'}</td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
                 </div>
-                {sc.degisiklik ? <div style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}><strong>{t('Değişiklik taslağı:', 'Change analysis draft:')}</strong> {sc.degisiklik}</div> : null}
+                {sc.degisiklik ? <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--ink-3)' }}><strong>{t('Değişiklik taslağı:', 'Change analysis draft:')}</strong> {sc.degisiklik}</div> : null}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <HButton
                     onClick={applySpecCoach}
                     disabled={sc.applied}
-                    style={{ padding: '8px 14px', border: '1px solid ' + (sc.applied ? 'var(--ok-border)' : 'var(--pri)'), borderRadius: 8, background: sc.applied ? 'var(--ok-soft)' : 'var(--pri)', color: sc.applied ? 'var(--ok)' : 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: sc.applied ? 'default' : 'pointer' }}
+                    style={{ padding: '8px 14px', border: '1px solid ' + (sc.applied ? 'var(--ok-border)' : 'var(--pri)'), borderRadius: 8, background: sc.applied ? 'var(--ok-soft)' : 'var(--pri)', color: sc.applied ? 'var(--ok)' : 'var(--on-pri)', font: '600 12px var(--sans)', cursor: sc.applied ? 'default' : 'pointer' }}
                     hover={sc.applied ? {} : { background: 'var(--pri-hover)' }}
                   >{sc.applied ? t('Aktarıldı ✓', 'Applied ✓') : t('Boş alanlara aktar', 'Apply to empty fields')}</HButton>
-                  <HButton onClick={runSpecCoach} style={{ padding: '8px 14px', border: '1px solid var(--pri-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={S.ghostHover}>{t('Yeniden öner', 'Suggest again')}</HButton>
-                  <HButton onClick={() => updC(cc => { delete cc.specCoach; })} style={{ padding: '8px 14px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>{t('Kapat', 'Close')}</HButton>
+                  <HButton onClick={runSpecCoach} style={{ padding: '8px 14px', border: '1px solid var(--pri-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={S.ghostHover}>{t('Yeniden öner', 'Suggest again')}</HButton>
+                  <HButton onClick={() => updC(cc => { delete cc.specCoach; })} style={{ padding: '8px 14px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>{t('Kapat', 'Close')}</HButton>
                 </div>
                 {(sc.sorular || []).length ? (
                   <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    {sc.sorular.map((q, i) => <li key={i} style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)' }}>{q}</li>)}
+                    {sc.sorular.map((q, i) => <li key={i} style={{ font: '12px/1.5 var(--sans)', color: 'var(--pri-ink-2)' }}>{q}</li>)}
                   </ul>
                 ) : null}
-                <div style={{ font: '11px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('Aktarım yalnız boş hücrelere yapılır — yazdıklarınız ezilmez. "[doldurun: …]" işaretli yerleri kendi verinizle değiştirin; özellikle YOK tarafını paydaşlarınızla doğrulayın.', 'Only empty cells are filled — nothing you wrote is overwritten. Replace the "[fill in: …]" markers with your own data; verify the IS-NOT side with your stakeholders in particular.')}</div>
+                <div style={{ font: '11px/1.5 var(--sans)', color: 'var(--muted)' }}>{t('Aktarım yalnız boş hücrelere yapılır — yazdıklarınız ezilmez. "[doldurun: …]" işaretli yerleri kendi verinizle değiştirin; özellikle YOK tarafını paydaşlarınızla doğrulayın.', 'Only empty cells are filled — nothing you wrote is overwritten. Replace the "[fill in: …]" markers with your own data; verify the IS-NOT side with your stakeholders in particular.')}</div>
               </div>
             ) : null}
           </div>
@@ -305,22 +302,22 @@ export default function Step1Problem() {
           {!narrow ? (
             <>
               <div />
-              <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--ok-ink)', letterSpacing: '.6px' }}>{t('VAR — nerede görülüyor?', 'IS — where is it seen?')}</div>
-              <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--alert)', letterSpacing: '.6px' }}>{t('YOK — görülebilirdi ama görülmüyor', 'IS NOT — could be seen but is not')}</div>
+              <div style={{ font: '700 11px var(--sans)', color: 'var(--ok-ink)' }}>{t('VAR — nerede görülüyor?', 'IS — where is it seen?')}</div>
+              <div style={{ font: '700 11px var(--sans)', color: 'var(--alert)' }}>{t('YOK — görülebilirdi ama görülmüyor', 'IS NOT — could be seen but is not')}</div>
             </>
           ) : null}
           {specRows.map(row => (
             <React.Fragment key={row.key}>
-              <div style={{ font: '600 12px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink-3)', paddingTop: 9 }}>{row.label}</div>
+              <div style={{ font: '600 12px/1.4 var(--sans)', color: 'var(--ink-3)', paddingTop: 9 }}>{row.label}</div>
               <textarea
                 className="pcx-field-sm" value={(c.spec[row.key] || {}).v || ''} onChange={inp('spec', row.key, 'v')}
                 placeholder={narrow ? t('VAR — ', 'IS — ') + row.phV : row.phV}
-                style={{ ...S.textarea, font: '12.5px/1.45 Helvetica,Arial,sans-serif', minHeight: 44 }}
+                style={{ ...S.textarea, font: '13px/1.45 var(--sans)', minHeight: 44 }}
               />
               <textarea
                 className="pcx-field-sm" value={(c.spec[row.key] || {}).y || ''} onChange={inp('spec', row.key, 'y')}
                 placeholder={narrow ? t('YOK — ', 'IS NOT — ') + row.phY : row.phY}
-                style={{ ...S.textarea, font: '12.5px/1.45 Helvetica,Arial,sans-serif', minHeight: 44 }}
+                style={{ ...S.textarea, font: '13px/1.45 var(--sans)', minHeight: 44 }}
               />
             </React.Fragment>
           ))}
@@ -328,7 +325,7 @@ export default function Step1Problem() {
         <div style={{ marginTop: 12 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', margin: '0 0 6px' }}>
             <label style={{ ...S.label, margin: 0 }}>{t('Değişiklik analizi — sapma başladığı dönemde ne değişti?', 'Change analysis — what changed when the deviation began?')}</label>
-            <span style={{ font: '11px Helvetica,Arial,sans-serif', color: 'var(--warn-ink)', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)', borderRadius: 20, padding: '2px 8px' }}>{t('sapma problemlerinin klasik anahtarı', 'the classic key to deviation problems')}</span>
+            <span style={{ font: '11px var(--sans)', color: 'var(--warn-ink)', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)', borderRadius: 20, padding: '2px 8px' }}>{t('sapma problemlerinin klasik anahtarı', 'the classic key to deviation problems')}</span>
           </div>
           <textarea
             className="pcx-field" value={c.spec.degisiklik || ''} onChange={inp('spec', 'degisiklik')}
@@ -339,8 +336,8 @@ export default function Step1Problem() {
       </Card>
 
       <Card>
-        <div style={{ ...S.cardTitle, margin: '0 0 4px' }}>{t('Referanslar', 'References')} <span style={{ font: '400 12px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('— YZ bağlamı', '— AI context')}</span></div>
-        <div style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 12px' }}>{t('Rapor, veri, e-posta alıntısı, link ya da dosya ekleyin — rehber ve asistan tüm adımlarda bunlardan yararlanır ve R1, R2 biçiminde atıf yapar.', 'Add a report, data, an email excerpt, a link, or a file — the coach and assistant use them across all steps and cite them as R1, R2.')}</div>
+        <div style={{ ...S.cardTitle, margin: '0 0 4px' }}>{t('Referanslar', 'References')} <span style={{ font: '400 12px var(--sans)', color: 'var(--muted)' }}>{t('— YZ bağlamı', '— AI context')}</span></div>
+        <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)', margin: '0 0 12px' }}>{t('Rapor, veri, e-posta alıntısı, link ya da dosya ekleyin — rehber ve asistan tüm adımlarda bunlardan yararlanır ve R1, R2 biçiminde atıf yapar.', 'Add a report, data, an email excerpt, a link, or a file — the coach and assistant use them across all steps and cite them as R1, R2.')}</div>
 
         {refs.length ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: '0 0 12px' }}>
@@ -363,19 +360,19 @@ export default function Step1Problem() {
               return (
                 <div key={r.id || i} style={{ border: '1px solid ' + (isOpen ? 'var(--pri-border-4)' : 'var(--line-2)'), borderRadius: 8, background: 'var(--surface-2)' }}>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px' }}>
-                    <div style={{ flex: 'none', background: 'var(--pri)', color: 'var(--on-pri)', borderRadius: 5, font: '700 10px/1 Helvetica,Arial,sans-serif', padding: '4px 7px', marginTop: 2 }}>R{i + 1}</div>
+                    <div style={{ flex: 'none', background: 'var(--pri)', color: 'var(--on-pri)', borderRadius: 5, font: '700 10px/1 var(--sans)', padding: '4px 7px', marginTop: 2 }}>R{i + 1}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <span style={{ flex: 'none', font: '700 9.5px Helvetica,Arial,sans-serif', letterSpacing: '.6px', color: 'var(--pri-soft-ink)', background: 'var(--tag-bg)', borderRadius: 4, padding: '3px 6px' }}>{typeLabel}</span>
-                        <span style={{ font: '600 13px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)', overflowWrap: 'anywhere' }}>{r.title || r.url || t('Referans', 'Reference')}</span>
+                        <span style={{ flex: 'none', font: '700 10px var(--sans)', color: 'var(--pri-soft-ink)', background: 'var(--tag-bg)', borderRadius: 4, padding: '3px 6px' }}>{typeLabel}</span>
+                        <span style={{ font: '600 13px/1.4 var(--sans)', color: 'var(--ink)', overflowWrap: 'anywhere' }}>{r.title || r.url || t('Referans', 'Reference')}</span>
                       </div>
-                      <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', marginTop: 3, overflowWrap: 'anywhere' }}>{meta}</div>
+                      <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)', marginTop: 3, overflowWrap: 'anywhere' }}>{meta}</div>
                     </div>
                     <HButton
                       onClick={() => (isOpen ? closeEditor() : setOpenRefId(r.id || i))}
                       aria-expanded={isOpen}
                       aria-label={t((isOpen ? 'Referans düzenleyiciyi kapat: ' : 'Referansı görüntüle ve düzenle: ') + (r.title || 'R' + (i + 1)), (isOpen ? 'Close the reference editor: ' : 'View and edit the reference: ') + (r.title || 'R' + (i + 1)))}
-                      style={{ flex: 'none', padding: '5px 10px', border: '1px solid var(--field-border)', borderRadius: 6, background: 'var(--surface)', color: isOpen ? 'var(--pri)' : 'var(--ink-3)', font: '600 11.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+                      style={{ flex: 'none', padding: '5px 10px', border: '1px solid var(--field-border)', borderRadius: 6, background: 'var(--surface)', color: isOpen ? 'var(--pri)' : 'var(--ink-3)', font: '600 12px var(--sans)', cursor: 'pointer' }}
                       hover={{ background: 'var(--surface-4)' }}
                     >{isOpen ? t('Kapat ▲', 'Close ▲') : t('✎ Aç', '✎ Open')}</HButton>
                     <RemoveButton onClick={() => { if (isOpen) setOpenRefId(null); removeC(t('referans', 'reference'), cc => cc.references.splice(i, 1)); }} />
@@ -384,25 +381,25 @@ export default function Step1Problem() {
                   {isOpen ? (
                     <div style={{ borderTop: '1px solid var(--line-2)', padding: '11px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <label style={{ display: 'block' }}>
-                        <span style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 3px' }}>{t('Başlık', 'Title')}</span>
+                        <span style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--muted)', margin: '0 0 3px' }}>{t('Başlık', 'Title')}</span>
                         <input
                           className="pcx-field-sm" value={r.title || ''}
                           onChange={e => setField('title', e.target.value)}
-                          style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
+                          style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
                         />
                       </label>
                       {r.type === 'link' ? (
                         <label style={{ display: 'block' }}>
-                          <span style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 3px' }}>URL</span>
+                          <span style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--muted)', margin: '0 0 3px' }}>URL</span>
                           <input
                             className="pcx-field-sm" value={r.url || ''}
                             onChange={e => setField('url', e.target.value)}
-                            style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
+                            style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
                           />
                         </label>
                       ) : null}
                       <label style={{ display: 'block' }}>
-                        <span style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 3px' }}>
+                        <span style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--muted)', margin: '0 0 3px' }}>
                           {r.type === 'dosya' ? t('Dosyadan çıkarılan metin — ilgisiz bölümleri silebilirsiniz', 'Text extracted from the file — you can delete irrelevant parts') : r.type === 'link' ? t('Linkten alınan içerik', 'Content fetched from the link') : t('Not metni', 'Note text')}
                           {' · '}{(r.text || '').length}{t(' karakter', ' characters')}
                         </span>
@@ -410,23 +407,23 @@ export default function Step1Problem() {
                           className="pcx-field-sm" value={r.text || ''}
                           onChange={e => setField('text', e.target.value)}
                           placeholder={t('Referans metni…', 'Reference text…')}
-                          style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none', resize: 'vertical', minHeight: 130, maxHeight: 340 }}
+                          style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.5 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none', resize: 'vertical', minHeight: 130, maxHeight: 340 }}
                         />
                       </label>
                       {(r.summary || '').trim() ? (
                         <div style={{ background: 'var(--pri-soft-2)', border: '1px solid var(--pri-border-4)', borderRadius: 7, padding: '8px 11px' }}>
-                          <div style={{ font: '700 10px Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', letterSpacing: '.5px', margin: '0 0 3px' }}>{t('YZ ÖZETİ (rehbere bu gider)', 'AI SUMMARY (this is what the coach uses)')}</div>
-                          <div style={{ font: '11.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--ink-3)', whiteSpace: 'pre-wrap' }}>{r.summary}</div>
+                          <div style={{ font: '700 10px var(--sans)', color: 'var(--pri-soft-ink)', margin: '0 0 3px' }}>{t('YZ ÖZETİ (rehbere bu gider)', 'AI SUMMARY (this is what the coach uses)')}</div>
+                          <div style={{ font: '12px/1.55 var(--sans)', color: 'var(--ink-3)', whiteSpace: 'pre-wrap' }}>{r.summary}</div>
                         </div>
                       ) : null}
                       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                         <HButton
                           onClick={closeEditor}
                           aria-label={t('Referans düzenlemeyi bitir', 'Finish editing the reference')}
-                          style={{ flex: 'none', padding: '7px 13px', border: '1px solid var(--pri)', borderRadius: 7, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+                          style={{ flex: 'none', padding: '7px 13px', border: '1px solid var(--pri)', borderRadius: 7, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }}
                           hover={{ background: 'var(--pri-hover)' }}
                         >{t('Tamam', 'Done')}</HButton>
-                        <span style={{ font: '11px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('Değişiklikler anında kaydedilir; uzun metinlerde YZ özeti kapatınca yeniden üretilir.', 'Changes are saved instantly; for long texts the AI summary is regenerated on close.')}</span>
+                        <span style={{ font: '11px/1.5 var(--sans)', color: 'var(--muted)' }}>{t('Değişiklikler anında kaydedilir; uzun metinlerde YZ özeti kapatınca yeniden üretilir.', 'Changes are saved instantly; for long texts the AI summary is regenerated on close.')}</span>
                       </div>
                     </div>
                   ) : null}
@@ -442,14 +439,14 @@ export default function Step1Problem() {
               className="pcx-field-sm" value={form.title || ''}
               onChange={e => upd(n => { if (n.refForm) n.refForm.title = e.target.value; })}
               placeholder={t('Başlık — örn. Q2 lojistik raporu', 'Title — e.g. Q2 logistics report')}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
             />
             {form.type === 'link' ? (
               <input
                 className="pcx-field-sm" value={form.url || ''}
                 onChange={e => upd(n => { if (n.refForm) n.refForm.url = e.target.value; })}
                 placeholder={t('https://… (içerik sunucu üzerinden okunur)', 'https://… (content is read via the server)')}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.4 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
               />
             ) : null}
             {form.type === 'not' ? (
@@ -457,18 +454,18 @@ export default function Step1Problem() {
                 className="pcx-field-sm" value={form.text || ''}
                 onChange={e => upd(n => { if (n.refForm) n.refForm.text = e.target.value; })}
                 placeholder={t('Referans metnini buraya yapıştırın — rapor özeti, veri, e-posta alıntısı…', 'Paste the reference text here — report summary, data, email excerpt…')}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.45 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none', resize: 'vertical', minHeight: 90 }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px/1.45 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none', resize: 'vertical', minHeight: 90 }}
               />
             ) : null}
             <div style={{ display: 'flex', gap: 8 }}>
-              <HButton onClick={saveRef} style={{ padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 7, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ background: 'var(--pri-hover)' }}>{t('Kaydet', 'Save')}</HButton>
-              <HButton onClick={() => upd(n => { n.refForm = null; })} style={{ padding: '8px 14px', border: '1px solid var(--field-border)', borderRadius: 7, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ background: 'var(--surface-4)' }}>{t('Vazgeç', 'Cancel')}</HButton>
+              <HButton onClick={saveRef} style={{ padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 7, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={{ background: 'var(--pri-hover)' }}>{t('Kaydet', 'Save')}</HButton>
+              <HButton onClick={() => upd(n => { n.refForm = null; })} style={{ padding: '8px 14px', border: '1px solid var(--field-border)', borderRadius: 7, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={{ background: 'var(--surface-4)' }}>{t('Vazgeç', 'Cancel')}</HButton>
             </div>
           </div>
         ) : null}
 
         {extracting ? (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 10px', font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--pri)' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 10px', font: '600 12px var(--sans)', color: 'var(--pri)' }}>
             <span style={{ width: 13, height: 13, border: '2px solid var(--spinner-track)', borderTopColor: 'var(--pri)', borderRadius: '50%', display: 'inline-block', animation: 'pcxspin .8s linear infinite' }} />
             {t('"' + extracting + '" içinden metin çıkarılıyor…', 'Extracting text from "' + extracting + '"…')}
           </div>
@@ -481,7 +478,7 @@ export default function Step1Problem() {
           ].map(b => (
             <HButton
               key={b.label} onClick={b.onClick}
-              style={{ padding: '9px 14px', border: '1px dashed var(--dash-border)', borderRadius: 8, background: 'transparent', color: 'var(--ink-3)', font: '600 12.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+              style={{ padding: '9px 14px', border: '1px dashed var(--dash-border)', borderRadius: 8, background: 'transparent', color: 'var(--ink-3)', font: '600 13px var(--sans)', cursor: 'pointer' }}
               hover={{ background: 'var(--surface-4)' }}
             >{b.label}</HButton>
           ))}

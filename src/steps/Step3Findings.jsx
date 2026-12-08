@@ -23,7 +23,7 @@ export default function Step3Findings() {
   return (
     <div>
 
-      <div style={{ background: 'var(--warn-soft-2)', border: '1px solid var(--warn-border-2)', borderRadius: 8, padding: '12px 14px', margin: '0 0 16px', font: '12.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--warn-ink-3)' }}>
+      <div style={{ background: 'var(--warn-soft-2)', border: '1px solid var(--warn-border-2)', borderRadius: 8, padding: '12px 14px', margin: '0 0 16px', font: '13px/1.6 var(--sans)', color: 'var(--warn-ink-3)' }}>
         <strong>{t('Unutmayın:', 'Remember:')}</strong> {t('Problem başka şeydir, problem bulgusu başka şeydir, kök neden başka şeydir. Bulgu, veriye dayalı ölçülmüş spesifik bir sapmadır; kök neden bu sapmanın altında yatan sebeptir.', 'The problem, the problem finding, and the root cause are different things. A finding is a specific, measured, data-based deviation; the root cause is the reason underlying that deviation.')}
       </div>
 
@@ -50,10 +50,10 @@ export default function Step3Findings() {
                   <textarea
                     className="pcx-field" value={f.evidence} onChange={inp('findings', i, 'evidence')}
                     placeholder={t('Veri / kanıt kaynağı — örn. forwarder milestone raporu, son 30 yükleme', 'Data / evidence source — e.g. forwarder milestone report, last 30 shipments')}
-                    style={{ ...S.textarea, flex: 1, width: 'auto', minWidth: 220, font: '12.5px/1.45 Helvetica,Arial,sans-serif', color: 'var(--ink-3)', minHeight: 40 }}
+                    style={{ ...S.textarea, flex: 1, width: 'auto', minWidth: 220, font: '13px/1.45 var(--sans)', color: 'var(--ink-3)', minHeight: 40 }}
                   />
                   <div style={{ flex: 'none' }}>
-                    <label htmlFor={'pcx-share-' + i} style={{ display: 'block', font: '600 10.5px Helvetica,Arial,sans-serif', color: 'var(--muted)', letterSpacing: '.4px', margin: '0 0 3px' }}>
+                    <label htmlFor={'pcx-share-' + i} style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--muted)', margin: '0 0 3px' }}>
                       {t('Sapmaya katkı', 'Contribution to gap')}{(c.problem.unit || '').trim() ? ' (' + c.problem.unit.trim() + ')' : ''}
                     </label>
                     <input
@@ -61,7 +61,7 @@ export default function Step3Findings() {
                       className="pcx-field-sm" type="number" min="0" step="any" value={f.share || ''} onChange={inp('findings', i, 'share')}
                       placeholder={t('örn. 7', 'e.g. 7')}
                       title={t('Bu bulgunun KPI sapmasına katkısı — KPI ile AYNI birimde girin', "This finding's contribution to the KPI gap — enter it in the SAME unit as the KPI") + ((c.problem.unit || '').trim() ? ' (' + c.problem.unit.trim() + ')' : '') + t('. En az 2 bulguda girilirse Pareto analizi çizilir.', '. If entered for at least 2 findings, a Pareto analysis is drawn.')}
-                      style={{ width: 100, boxSizing: 'border-box', padding: '8px 10px', border: '1px solid var(--field-border)', borderRadius: 6, font: '12.5px Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
+                      style={{ width: 100, boxSizing: 'border-box', padding: '8px 10px', border: '1px solid var(--field-border)', borderRadius: 6, font: '13px var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
                     />
                   </div>
                 </div>
@@ -76,14 +76,14 @@ export default function Step3Findings() {
       {pareto ? (
         <Card>
           <div style={{ ...S.cardTitle, margin: '0 0 4px' }}>
-            {t('Pareto Önceliklendirme', 'Pareto prioritization')} <span style={{ font: '400 12px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
+            {t('Pareto Önceliklendirme', 'Pareto prioritization')} <span style={{ font: '400 12px var(--sans)', color: 'var(--muted)' }}>
               — {pareto.mode === 'kpi' ? t('KPI sapmasına göre', 'by KPI gap') : t('bulguların kendi içindeki dağılımı', 'distribution among the findings themselves')}
             </span>
           </div>
           <MethodBox margin="10px 0 14px">{t('Pareto ilkesi — sapmanın büyük bölümü genellikle az sayıda bulgudan gelir. Katkıları KPI ile ', 'Pareto principle — most of the gap usually comes from a small number of findings. Enter contributions in the ')}<strong>{t('aynı birimde', 'same unit')}</strong>{t(' girin; paylar KPI sapmasının kendisine göre hesaplanır, bulgu toplamı %100 sayılmaz. Kök neden analizine (Adım 4) en büyük katkılı bulgudan başlayın.', ' as the KPI; shares are computed against the KPI gap itself, so the findings are not assumed to sum to 100%. Start root cause analysis (Step 4) with the highest-contribution finding.')}</MethodBox>
 
           {pareto.mode === 'kpi' ? (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px', font: '12px Helvetica,Arial,sans-serif' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px', font: '12px var(--sans)' }}>
               <span style={{ background: 'var(--surface-2)', border: '1px solid var(--line-2)', borderRadius: 20, padding: '4px 11px', color: 'var(--ink-3)' }}>
                 {t('KPI sapması:', 'KPI gap:')} <strong>{num(pareto.gap)}{pareto.unit ? ' ' + pareto.unit : ''}</strong>
               </span>
@@ -97,13 +97,13 @@ export default function Step3Findings() {
               ) : null}
             </div>
           ) : (
-            <div style={{ margin: '0 0 12px', font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)', borderRadius: 8, padding: '8px 12px' }}>
+            <div style={{ margin: '0 0 12px', font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)', borderRadius: 8, padding: '8px 12px' }}>
               {t("Adım 1'de ölçülmüş bir KPI sapması olmadığı için yalnızca bulguların ", 'Since Step 1 has no measured KPI gap, only the distribution of the findings ')}<strong>{t('kendi içindeki', 'among themselves')}</strong>{t(' dağılımı gösteriliyor. KPI hedef/gerçekleşen girildiğinde paylar sapmaya göre hesaplanır.', ' is shown. Once KPI target/actual are entered, shares are computed against the gap.')}
             </div>
           )}
 
           {pareto.overflow > 0 ? (
-            <div role="alert" style={{ margin: '0 0 12px', font: '12.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--alert)', background: 'var(--alert-soft)', border: '1px solid var(--alert-border)', borderRadius: 8, padding: '10px 12px' }}>
+            <div role="alert" style={{ margin: '0 0 12px', font: '13px/1.6 var(--sans)', color: 'var(--alert)', background: 'var(--alert-soft)', border: '1px solid var(--alert-border)', borderRadius: 8, padding: '10px 12px' }}>
               <strong>{t('⚠ Tutarlılık uyarısı:', '⚠ Consistency warning:')}</strong> {t('Bulgu katkılarının toplamı (', 'The sum of finding contributions (')}{num(pareto.explained)}{pareto.unit ? ' ' + pareto.unit : ''}{t(') KPI sapmasından (', ') exceeds the KPI gap (')}{num(pareto.gap)}{pareto.unit ? ' ' + pareto.unit : ''}) <strong>{t('', 'by ')}{num(pareto.overflow)}{pareto.unit ? ' ' + pareto.unit : ''}{t(' fazla', '')}</strong>. {t('Katkılar çakışıyor (aynı gecikme iki bulguda sayılmış), farklı birimde girilmiş ya da abartılı olabilir — verileri gözden geçirin.', 'Contributions may overlap (the same delay counted in two findings), be in a different unit, or be overstated — review the data.')}
             </div>
           ) : null}
@@ -111,11 +111,11 @@ export default function Step3Findings() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {pareto.bars.map(bar => (
               <div key={bar.label} style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <div style={{ flex: 'none', width: 30, font: '700 11px Helvetica,Arial,sans-serif', color: 'var(--pri)' }}>{bar.label}</div>
+                <div style={{ flex: 'none', width: 30, font: '700 11px var(--sans)', color: 'var(--pri)' }}>{bar.label}</div>
                 <div style={{ flex: 1, height: 20, background: 'var(--surface-4)', borderRadius: 5, overflow: 'hidden' }}>
                   <div style={{ width: bar.w + '%', height: '100%', background: pareto.vital.includes(bar.label) ? 'var(--pri)' : 'var(--pri-bar)', borderRadius: 5 }} />
                 </div>
-                <div style={{ flex: 'none', width: 170, font: '11.5px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', textAlign: 'right' }}>
+                <div style={{ flex: 'none', width: 170, font: '12px var(--sans)', color: 'var(--ink-3)', textAlign: 'right' }}>
                   {num(bar.v)}{pareto.unit ? ' ' + pareto.unit : ''}
                   {bar.pctOfGap !== null ? <> · {t('sapmanın %' + bar.pctOfGap, bar.pctOfGap + '% of gap')}</> : <> · {pct(bar.pctInternal)}</>}
                   <span style={{ color: 'var(--muted)' }}> {t('(küm. %' + bar.cumInternal + ')', '(cum. ' + bar.cumInternal + '%)')}</span>
@@ -124,24 +124,24 @@ export default function Step3Findings() {
             ))}
             {pareto.mode === 'kpi' && pareto.unexplained > 0 ? (
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <div style={{ flex: 'none', width: 30, font: '700 11px Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>?</div>
+                <div style={{ flex: 'none', width: 30, font: '700 11px var(--sans)', color: 'var(--warn-ink)' }}>?</div>
                 <div style={{ flex: 1, height: 20, background: 'var(--surface-4)', borderRadius: 5, overflow: 'hidden' }}>
                   <div style={{ width: Math.max(3, Math.round(pareto.unexplained / Math.max(pareto.gap, pareto.explained) * 100)) + '%', height: '100%', background: 'repeating-linear-gradient(45deg, var(--warn-border), var(--warn-border) 6px, var(--warn-soft) 6px, var(--warn-soft) 12px)', borderRadius: 5 }} />
                 </div>
-                <div style={{ flex: 'none', width: 170, font: '11.5px Helvetica,Arial,sans-serif', color: 'var(--warn-ink)', textAlign: 'right' }}>
+                <div style={{ flex: 'none', width: 170, font: '12px var(--sans)', color: 'var(--warn-ink)', textAlign: 'right' }}>
                   {t('Açıklanamayan', 'Unexplained')} · {num(pareto.unexplained)}{pareto.unit ? ' ' + pareto.unit : ''} ({pct(pareto.unexplainedPct)})
                 </div>
               </div>
             ) : null}
           </div>
 
-          <div style={{ marginTop: 12, display: 'inline-block', background: 'var(--pri-soft)', border: '1px solid var(--pri-border-5)', borderRadius: 8, padding: '8px 12px', font: '600 12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink)' }}>
+          <div style={{ marginTop: 12, display: 'inline-block', background: 'var(--pri-soft)', border: '1px solid var(--pri-border-5)', borderRadius: 8, padding: '8px 12px', font: '600 13px/1.5 var(--sans)', color: 'var(--pri-ink)' }}>
             {pareto.vital.join(' + ')} → {pareto.mode === 'kpi'
               ? <>{t('KPI sapmasındaki pay ', 'Share of KPI gap ')}{pct(Math.min(100, Math.round(pareto.bars.slice(0, pareto.vital.length).reduce((a, b) => a + b.v, 0) / pareto.gap * 100)))}{t(' · açıklanan bölümdeki pay ', ' · share of explained portion ')}{pct(pareto.vitalPct)}.</>
               : <>{t('girilen katkılardaki kümülatif pay ', 'cumulative share of entered contributions ')}{pct(pareto.vitalPct)}.</>}{t(" Adım 4'e ", ' Start Step 4 with ')}{pareto.bars[0].label}{t(' ile başlayın.', '.')}
           </div>
           {pareto.mode === 'kpi' && pareto.unexplained > 0 && pareto.unexplainedPct >= 30 ? (
-            <div style={{ marginTop: 8, font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
+            <div style={{ marginTop: 8, font: '12px/1.5 var(--sans)', color: 'var(--muted)' }}>
               {t("Sapmada bulgularla açıklanmayan pay %" + pareto.unexplainedPct + " — Adım 2'ye dönüp eksik sürücü/alt bileşen olup olmadığını kontrol etmek isteyebilirsiniz.", pareto.unexplainedPct + '% of the gap is not explained by findings — you may want to revisit Step 2 to check for a missing driver/sub-component.')}
             </div>
           ) : null}

@@ -7,14 +7,15 @@ Amaç yalnızca bir formu doldurtmak değil; doğru düşünme tekniklerini ger�
 uygulatmak. Araç alan bağımsızdır — lojistik, pazarlama, teknoloji, operasyon, İK, finans.
 Tarayıcıdan açılır, kurulum ve kullanıcı hesabı gerektirmez; girdiler tarayıcıda saklanır.
 
-🔗 **Canlı:** https://problem-solving-tool.netlify.app · 📖 Uygulama içinden **Kullanım Rehberi**
+🔗 **Canlı:** https://problem-solving-tools.netlify.app · 📖 Uygulama içinden **Kullanım Rehberi**
 
-![Adım 1 — problem tanımı ve rehber paneli](docs/screenshots/readme-01-problem.png)
+![Adım 1 — problem tanımı ve ilerleme göstergesi](docs/screenshots/readme-01-problem.png)
 
-Boş bir çalışmada ilk adım, akışın dört evresini ve temel ilkeleri anlatan bir karşılama
-kartıyla açılır; kenar çubuğu aktif çalışmanın kaç adımının dolduğunu gösterir.
+Kenar çubuğu aktif çalışmanın kaç adımının dolduğunu ve olgunluk durumunu gösterir. İlk
+açılışta, aracın ne işe yaradığını ve akışın dört evresini anlatan bir tanıtım sayfası
+karşılar; buradan kendi probleminizle ya da örnek vakayla başlanır.
 
-![Karşılama kartı ve ilerleme göstergesi](docs/screenshots/readme-05-welcome.png)
+![Tanıtım sayfası](docs/screenshots/readme-05-welcome.png)
 
 ---
 

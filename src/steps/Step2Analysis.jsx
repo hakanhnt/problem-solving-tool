@@ -39,7 +39,7 @@ export default function DriverAnalysis() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <textarea
                     className="pcx-field" value={d.driver} onChange={inp('driverAnalysis', i, 'driver')} placeholder="Driver"
-                    style={{ ...S.textarea, flex: 1, width: 'auto', font: '600 13px/1.45 Helvetica,Arial,sans-serif', minHeight: 58 }}
+                    style={{ ...S.textarea, flex: 1, width: 'auto', font: '600 13px/1.45 var(--sans)', minHeight: 58 }}
                   />
                   <textarea
                     className="pcx-field" value={d.component} onChange={inp('driverAnalysis', i, 'component')} placeholder={t('Sorunlu alt bileşen', 'Problem sub-component')}
@@ -75,7 +75,7 @@ export default function DriverAnalysis() {
         <div style={{ minWidth: 640 }}>
         <div style={{ display: 'grid', gridTemplateColumns: GRID, gap: 8, margin: '0 0 8px' }}>
           {SIPOC_COLS.map(col => (
-            <div key={col.key} style={{ font: '700 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', letterSpacing: '.4px' }}>{col.head[0]}{lang === 'en' ? null : <><br />{col.head[1]}</>}</div>
+            <div key={col.key} style={{ font: '700 11px var(--sans)', color: 'var(--ink-3)' }}>{col.head[0]}{lang === 'en' ? null : <><br />{col.head[1]}</>}</div>
           ))}
           <div />
         </div>
@@ -86,12 +86,12 @@ export default function DriverAnalysis() {
               {SIPOC_COLS.map(col => (
                 <textarea
                   key={col.key} className="pcx-field-sm" value={r[col.key]} onChange={inp('sipoc', i, col.key)}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 9px', border: '1px solid var(--field-border)', borderRadius: 6, font: '12px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none', resize: 'vertical', minHeight: 58 }}
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 9px', border: '1px solid var(--field-border)', borderRadius: 6, font: '12px/1.4 var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none', resize: 'vertical', minHeight: 58 }}
                 />
               ))}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center', paddingTop: 4 }}>
                 {aiReady ? <YZButton onClick={() => fieldHelp(t('SIPOC satırı ', 'SIPOC row ') + (i + 1), [r.s, r.i, r.p, r.o, r.c].filter(Boolean).join(' | '))} title={t("YZ'den bu satır için yardım al", 'Get AI help for this row')} /> : null}
-                <RemoveButton onClick={() => removeC(t('SIPOC satırı', 'SIPOC row'), cc => cc.sipoc.splice(i, 1))} style={{ font: '600 11px Helvetica,Arial,sans-serif' }} />
+                <RemoveButton onClick={() => removeC(t('SIPOC satırı', 'SIPOC row'), cc => cc.sipoc.splice(i, 1))} style={{ font: '600 11px var(--sans)' }} />
               </div>
             </div>
           ))}

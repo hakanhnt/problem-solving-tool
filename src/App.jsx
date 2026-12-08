@@ -103,16 +103,16 @@ export default function App() {
           <HButton
             onClick={() => setDrawer(true)}
             aria-label={t('Menüyü aç', 'Open menu')}
-            style={{ flex: 'none', width: 38, height: 38, border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '18px/1 Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+            style={{ flex: 'none', width: 38, height: 38, border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '18px/1 var(--sans)', cursor: 'pointer' }}
             hover={{ background: 'var(--surface-4)' }}
           >☰</HButton>
           <LogoMark size={30} />
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
               <Wordmark size={13.5} />
-              <span style={{ font: '13px/1.3 Helvetica,Arial,sans-serif', color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {STEPS[step - 1].title}</span>
+              <span style={{ font: '13px/1.3 var(--sans)', color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {STEPS[step - 1].title}</span>
             </div>
-            <div style={{ font: '10.5px/1.3 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{stepLabel} · {c.name || t('Çalışma', 'Case')}</div>
+            <div style={{ font: '11px/1.3 var(--sans)', color: 'var(--muted)' }}>{stepLabel} · {c.name || t('Çalışma', 'Case')}</div>
           </div>
         </div>
       ) : null}
@@ -169,13 +169,13 @@ export default function App() {
           <HButton
             onClick={() => goStep(step - 1)}
             aria-label={t('Önceki adım: ', 'Previous step: ') + STEPS[step - 2].title}
-            style={{ flex: 'none', padding: '9px 14px', border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 12.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+            style={{ flex: 'none', padding: '9px 14px', border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 13px var(--sans)', cursor: 'pointer' }}
             hover={{ background: 'var(--surface-4)' }}
           >← {narrow ? t('Önceki', 'Previous') : STEPS[step - 2].title}</HButton>
         ) : null}
 
         <div style={{ flex: 1, minWidth: 120, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ font: '11.5px/1.4 Helvetica,Arial,sans-serif', color: state.saveError ? 'var(--alert)' : 'var(--muted)' }}>
+          <span style={{ font: '12px/1.4 var(--sans)', color: state.saveError ? 'var(--alert)' : 'var(--muted)' }}>
             {state.saveError
               ? t('⚠ Kaydedilemedi', '⚠ Not saved')
               : (missing > 0 ? missing + t(' ölçüt eksik · otomatik kaydedildi', ' criteria missing · autosaved') : t('Bu adım tamam · otomatik kaydedildi', 'This step is complete · autosaved'))}
@@ -183,7 +183,7 @@ export default function App() {
           {missing > 0 ? (
             <HButton
               onClick={() => setShowMissing(n => n + 1)}
-              style={{ flex: 'none', padding: '6px 11px', border: '1px solid var(--warn-border)', borderRadius: 7, background: 'var(--warn-soft)', color: 'var(--warn-ink)', font: '600 11.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+              style={{ flex: 'none', padding: '6px 11px', border: '1px solid var(--warn-border)', borderRadius: 7, background: 'var(--warn-soft)', color: 'var(--warn-ink)', font: '600 12px var(--sans)', cursor: 'pointer' }}
               hover={{ background: 'var(--warn-soft-2)' }}
             >{t('Eksikleri göster', 'Show missing')}</HButton>
           ) : null}
@@ -193,7 +193,7 @@ export default function App() {
           <HButton
             onClick={onNext}
             aria-label={t('Sonraki adım: ', 'Next step: ') + STEPS[step].title}
-            style={{ flex: 'none', padding: '9px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+            style={{ flex: 'none', padding: '9px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 13px var(--sans)', cursor: 'pointer' }}
             hover={{ background: 'var(--pri-hover)' }}
           >{narrow ? t('Sonraki', 'Next') : STEPS[step].title} →</HButton>
         ) : null}
@@ -203,10 +203,10 @@ export default function App() {
 
       {state.undoToast ? (
         <div data-noprint="1" style={{ position: 'fixed', left: '50%', bottom: 22, transform: 'translateX(-50%)', zIndex: 70, display: 'flex', gap: 10, alignItems: 'center', background: 'var(--ink)', color: 'var(--bg)', borderRadius: 10, padding: '10px 14px', boxShadow: '0 8px 26px rgba(0,0,0,.3)' }}>
-          <span style={{ font: '600 12.5px Helvetica,Arial,sans-serif' }}>{t('Silindi: ', 'Deleted: ')}{state.undoToast.label}</span>
+          <span style={{ font: '600 13px var(--sans)' }}>{t('Silindi: ', 'Deleted: ')}{state.undoToast.label}</span>
           <HButton
             onClick={undoLast}
-            style={{ flex: 'none', padding: '6px 12px', border: 'none', borderRadius: 7, background: 'var(--pri-bar)', color: 'var(--ink)', font: '700 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+            style={{ flex: 'none', padding: '6px 12px', border: 'none', borderRadius: 7, background: 'var(--pri-bar)', color: 'var(--ink)', font: '700 12px var(--sans)', cursor: 'pointer' }}
             hover={{ background: 'var(--pri-border)' }}
           >{t('Geri al (Ctrl+Z)', 'Undo (Ctrl+Z)')}</HButton>
         </div>

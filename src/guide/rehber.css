@@ -1,6 +1,6 @@
 /* Kullanım rehberi — uygulamanın tema token'larını (index.css) kullanır. */
-.g { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 Helvetica, Arial, sans-serif; }
-.g h1, .g h2, .g h3 { font-family: 'Archivo Variable', Helvetica, Arial, sans-serif; font-stretch: 86%; color: var(--ink); text-wrap: balance; }
+.g { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 var(--sans); }
+.g h1, .g h2, .g h3 { font-family: var(--sans); font-stretch: 86%; color: var(--ink); text-wrap: balance; }
 .g p, .g li, .g dd { text-wrap: pretty; }
 .g b, .g strong, .g dt { color: var(--ink); }
 .g em { font-style: normal; font-weight: 600; color: var(--ink-2); }
@@ -10,11 +10,11 @@
 
 /* Üst çubuk */
 .g-bar { position: sticky; top: 0; z-index: 20; display: flex; gap: 10px; align-items: center; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line-3); }
-.g-brand { display: inline-flex; gap: 8px; align-items: center; color: var(--ink); text-decoration: none; font: 700 15px Helvetica, Arial, sans-serif; }
+.g-brand { display: inline-flex; gap: 8px; align-items: center; color: var(--ink); text-decoration: none; font: 700 15px var(--sans); }
 .g-brand b { color: var(--pri); }
 .g-brand:hover { color: var(--ink); }
 .g-bar-title { flex: 1; padding-left: 12px; margin-left: 4px; border-left: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-.g-btn { white-space: nowrap; padding: 7px 13px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--surface); color: var(--ink-3); font: 600 13px Helvetica, Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.g-btn { white-space: nowrap; padding: 7px 13px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--surface); color: var(--ink-3); font: 600 13px var(--sans); text-decoration: none; cursor: pointer; }
 .g-btn:hover { background: var(--surface-4); color: var(--ink-2); }
 .g-btn.is-pri { border-color: var(--pri); background: var(--pri); color: var(--on-pri); }
 .g-btn.is-pri:hover { background: var(--pri-hover); color: var(--on-pri); }
@@ -49,7 +49,7 @@
 .g-start { counter-reset: s; margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--pri-border); }
 .g-start li { counter-increment: s; position: relative; margin: 0; padding: 0 0 16px 34px; }
 .g-start li:last-child { padding-bottom: 0; }
-.g-start li::before { content: counter(s); position: absolute; left: -14px; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--pri); color: var(--on-pri); font: 700 13px/26px Helvetica, Arial, sans-serif; text-align: center; }
+.g-start li::before { content: counter(s); position: absolute; left: -14px; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--pri); color: var(--on-pri); font: 700 13px/26px var(--sans); text-align: center; }
 .g-start b { display: block; }
 
 .g-principles, .g-defs { margin: 0 0 14px; }
@@ -80,18 +80,18 @@
 .g-map .pill { width: 70px; height: 20px; border-radius: 12px; background: var(--surface-4); border: 1px solid var(--line); }
 .g-map .field { height: 22px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--line); }
 .g-map .field.is-short { width: 55%; }
-.g-map i { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pri); color: var(--on-pri); font: 700 12px Helvetica, Arial, sans-serif; box-shadow: 0 0 0 3px var(--surface); }
+.g-map i { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pri); color: var(--on-pri); font: 700 12px var(--sans); box-shadow: 0 0 0 3px var(--surface); }
 .g-map-side i { top: 8px; left: 10px; }
 .g-map-main > div > i { right: -6px; top: -6px; }
 .g-map figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .g-keys { margin: 0 0 8px; padding-left: 0; list-style: none; counter-reset: k; }
 .g-keys li { counter-increment: k; position: relative; padding-left: 34px; margin-bottom: 10px; }
-.g-keys li::before { content: counter(k); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--pri); color: var(--on-pri); font: 700 12px/22px Helvetica, Arial, sans-serif; text-align: center; }
+.g-keys li::before { content: counter(k); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--pri); color: var(--on-pri); font: 700 12px/22px var(--sans); text-align: center; }
 
 /* Adımlar */
 .g-step { padding: 4px 0 6px; border-top: 1px solid var(--line-2); margin-top: 26px; }
 .g-step h3 { display: flex; gap: 12px; align-items: center; margin-top: 22px; }
-.g-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; background: var(--pri); color: var(--on-pri); font: 700 16px 'Archivo Variable', Helvetica, Arial, sans-serif; }
+.g-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; background: var(--pri); color: var(--on-pri); font: 700 16px var(--sans); }
 .g-step-lead { font-size: 16px; color: var(--ink-2); }
 .g-done { margin: 4px 0 14px; padding: 11px 14px; border-radius: 10px; background: var(--ok-soft); border: 1px solid var(--ok-border); }
 .g-done b { display: block; margin-bottom: 4px; font-size: 13px; color: var(--ok-ink); }

@@ -37,7 +37,7 @@ export default function Step2Drivers() {
                   <textarea
                     className="pcx-field" value={d.name} onChange={inp('drivers', i, 'name')}
                     placeholder={t('İş sürücüsü / ana etken adı', 'Business driver / main factor name')}
-                    style={{ ...S.textarea, flex: 1, width: 'auto', font: '600 14px/1.45 Helvetica,Arial,sans-serif', minHeight: 44 }}
+                    style={{ ...S.textarea, flex: 1, width: 'auto', font: '600 14px/1.45 var(--sans)', minHeight: 44 }}
                   />
                   {aiReady ? <YZButton title={t("YZ'den " + (i + 1) + '. iş sürücüsü için yardım al', 'Get AI help for business driver ' + (i + 1))} onClick={() => fieldHelp(t('Ana iş sürücüsü ', 'Main business driver ') + (i + 1), (d.name || '') + (d.note ? ' — ' + d.note : ''))} /> : null}
                   <RemoveButton onClick={() => removeC('driver', cc => cc.drivers.splice(i, 1))} />
@@ -59,9 +59,9 @@ export default function Step2Drivers() {
 
       {c.drivers.some(d => (d.name || '').trim()) ? (
         <Card>
-          <div style={{ ...S.cardTitle, margin: '0 0 12px' }}>{t('İş Sürücüsü Haritası', 'Business Driver Map')} <span style={{ font: '400 12px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('— görsel', '— visual')}</span></div>
+          <div style={{ ...S.cardTitle, margin: '0 0 12px' }}>{t('İş Sürücüsü Haritası', 'Business Driver Map')} <span style={{ font: '400 12px var(--sans)', color: 'var(--muted)' }}>{t('— görsel', '— visual')}</span></div>
           <div style={{ display: 'flex', alignItems: 'center', overflowX: 'auto', padding: '4px 0' }}>
-            <div style={{ flex: 'none', background: 'var(--pri)', color: 'var(--on-pri)', borderRadius: 9, padding: '14px 16px', font: '700 13px/1.4 Helvetica,Arial,sans-serif', maxWidth: 190, textAlign: 'center' }}>
+            <div style={{ flex: 'none', background: 'var(--pri)', color: 'var(--on-pri)', borderRadius: 9, padding: '14px 16px', font: '700 13px/1.4 var(--sans)', maxWidth: 190, textAlign: 'center' }}>
               {(c.problem.kpiName || '').trim() || t('Sorunlu KPI', 'Problem KPI')}
             </div>
             <div style={{ flex: 'none', width: 28, height: 2, background: 'var(--pri-border)' }} />
@@ -69,13 +69,13 @@ export default function Step2Drivers() {
               {dmap.map((dn, i) => (
                 <div key={i} style={{ position: 'relative', background: 'var(--pri-soft)', border: '1px solid var(--pri-border-2)', borderRadius: 8, padding: '10px 13px' }}>
                   <div style={{ position: 'absolute', left: -28, top: '50%', width: 28, height: 2, background: 'var(--pri-border)' }} />
-                  <div style={{ font: '600 12.5px/1.4 Helvetica,Arial,sans-serif', color: 'var(--pri-ink)' }}>{dn.name}</div>
-                  {dn.hasSub ? <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', marginTop: 4 }}>↳ {dn.sub}</div> : null}
+                  <div style={{ font: '600 13px/1.4 var(--sans)', color: 'var(--pri-ink)' }}>{dn.name}</div>
+                  {dn.hasSub ? <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--pri-soft-ink)', marginTop: 4 }}>↳ {dn.sub}</div> : null}
                 </div>
               ))}
             </div>
           </div>
-          <div style={{ font: '11px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted-2)', marginTop: 8 }}>{t("İş sürücüsü ve alt bileşen girdilerinizden otomatik çizilir; aşağıda alt bileşen ekledikçe zenginleşir.", 'Drawn automatically from your business driver and sub-component entries; it gets richer as you add sub-components below.')}</div>
+          <div style={{ font: '11px/1.5 var(--sans)', color: 'var(--muted-2)', marginTop: 8 }}>{t("İş sürücüsü ve alt bileşen girdilerinizden otomatik çizilir; aşağıda alt bileşen ekledikçe zenginleşir.", 'Drawn automatically from your business driver and sub-component entries; it gets richer as you add sub-components below.')}</div>
         </Card>
       ) : null}
     </div>

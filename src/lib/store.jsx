@@ -6,7 +6,7 @@ import { STORAGE_KEY, STEPS, stepsFor, blankCase, exampleCase, exampleCase2, def
 import { mkT } from './i18n.js';
 import { REPORT_STEP, FLOW_VERSION, migrateStep, migrateCaseFlow, ensureCaseFields } from './flow.js';
 import {
-  complete, buildSystem, buildCoachTask, coachItems, parseJsonReply,
+  complete, buildSystem, buildCoachTask, coachItems, parseJsonReply, migrateThinkSetting, THINK_DEFAULT,
   COACH_JSON_RULE, COACH_TEACH_TASK, COACH_FAST_SUFFIX, COACH_DEPTH_SUFFIX, ACTION_COACH_TASK,
   DECISION_COACH_TASK, AUDIT_TASK, BIAS_SCAN_TASK, PREMORTEM_TASK, RED_TEAM_TASK, REPORT_SUMMARY_TASK, REF_SUMMARY_SYSTEM,
   SPEC_COACH_TASK, CONTAINMENT_COACH_TASK, SIMILAR_CASES_TASK, FMEA_TASK, FORCE_FIELD_TASK, MATRIX_COACH_TASK, TRACKING_COACH_TASK, TRACKING_PLAN_TASK, RETRO_COACH_TASK, EN_REPLY_RULE, buildHelpSystem, extractObjects, stripThinking
@@ -118,11 +118,11 @@ function normalize(state) {
     provider: 'auto', apiKey: '', model: '', baseUrl: '',
     level: 'dengeli', auto: true, context: '',
     length: 'kisa', tone: 'resmi', critic: 'nazik',
-    temperature: 0.6, topP: '', depth: 'standart', thinking: 'adaptive',
+    temperature: 0.6, topP: '', depth: 'standart', thinking: THINK_DEFAULT,
     headerName: '', headerPrefix: 'Bearer ', extraHeaders: ''
   }, s.aiSettings || {});
-  // 'enabled' kısa süre seçenek olarak sunuldu; sağlayıcı kabul etmiyor — adaptive'e taşınır.
-  if (s.aiSettings.thinking === 'enabled' || !['disabled', 'adaptive'].includes(s.aiSettings.thinking)) s.aiSettings.thinking = 'adaptive';
+  // Varsayılan düşünme eforu düşük oldu; eski kayıtlar bir kez taşınır, geçersiz değer ('enabled') varsayılana düşer.
+  migrateThinkSetting(s.aiSettings);
   if (s.theme !== 'light' && s.theme !== 'dark') {
     const prefersDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
     s.theme = prefersDark ? 'dark' : 'light';
@@ -273,7 +273,7 @@ export function StoreProvider({ children }) {
     upd(n => {
       const cc = n.cases[eff];
       cc.coach = cc.coach || {};
-      cc.coach[step] = { status: 'busy', intro: '', items: [], questions: [] };
+      cc.coach[step] = { status: 'busy', intro: '', items: [], questions: [], startedAt: Date.now() };
     });
     (async () => {
       try {
@@ -290,13 +290,14 @@ export function StoreProvider({ children }) {
           max_tokens: 4600,
           system: systemFor(step, c) + COACH_JSON_RULE + task,
           messages: [{ role: 'user', content: 'Problem tanımıma ve önceki adımlardaki çalışmama göre bu adım için önerilerini JSON olarak üret.' }],
-          onDelta: text => {
+          onDelta: (text, meta) => {
             const now = Date.now();
-            if (now - lastTick < 400) return;
+            // Düşünme aşamasında yalnız geçen süre gösterilir; saniyede bir yenilemek yeter.
+            if (now - lastTick < (text ? 400 : 1000)) return;
             lastTick = now;
             upd(n => {
               const ck = n.cases[eff].coach && n.cases[eff].coach[step];
-              if (ck && ck.status === 'busy') ck.chars = text.length;
+              if (ck && ck.status === 'busy') { ck.chars = text.length; ck.thinking = !text && !!(meta && meta.thinking); }
             });
           }
         });

@@ -83,9 +83,9 @@ export default function StepToolbar() {
           {active === 'mind' ? <MindCheck /> : null}
           {active === 'questions' ? (
             <>
-              <div style={{ font: '13px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 8px' }}>{t('Kendinize ve paydaşlarınıza sorun:', 'Ask yourself and your stakeholders:')}</div>
+              <div style={{ font: '13px/1.5 var(--sans)', color: 'var(--muted)', margin: '0 0 8px' }}>{t('Kendinize ve paydaşlarınıza sorun:', 'Ask yourself and your stakeholders:')}</div>
               <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {questions.map((q, i) => <li key={i} style={{ font: '13.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--ink-2)' }}>{q}</li>)}
+                {questions.map((q, i) => <li key={i} style={{ font: '14px/1.55 var(--sans)', color: 'var(--ink-2)' }}>{q}</li>)}
               </ul>
             </>
           ) : null}

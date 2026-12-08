@@ -2,7 +2,7 @@
 // Düşünce bloğu yanıt metnine sızarsa rehber kartları ve rapor üretimi bozulur.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stripThinking, parseJsonReply, extractObjects, repairJson, THINK_MODES, minimaxThinkParams } from '../src/lib/ai.js';
+import { stripThinking, parseJsonReply, extractObjects, repairJson, THINK_MODES, minimaxThinkParams, complete, friendlyProviderError, migrateThinkSetting, THINK_DEFAULT, MINIMAX_MODELS, modelChoice } from '../src/lib/ai.js';
 
 test('stripThinking: kapalı <think> bloğu temizlenir', () => {
   const s = '<think>Önce bulguları sayayım... 3 tane var.</think>{"giris":"x"}';
@@ -182,9 +182,9 @@ test('minimaxThinkParams: M4 "Açık" seçiliyken orta efor ve ayrık düşünce
   assert.ok(p.max_tokens > 2000);
 });
 
-test('minimaxThinkParams: M4 mod bilinmiyorsa da efor belirtilir (varsayılan max olmasın)', () => {
+test('minimaxThinkParams: M4 mod bilinmiyorsa düşük efor (varsayılan max ya da orta olmasın — yanıt dakikalarca gecikir)', () => {
   const p = minimaxThinkParams('MiniMax-M4', undefined, 2000);
-  assert.equal(p.reasoning_effort, 'medium');
+  assert.equal(p.reasoning_effort, 'low');
   assert.deepEqual(p.thinking, { type: 'adaptive' });
 });
 
@@ -264,6 +264,11 @@ for (const [name, call] of [['akışlı köprü (edge)', callEdge], ['akışsız
     assert.ok(sent.body.max_tokens > 1000);
   });
 
+  test(name + ': M4\'te mod verilmezse düşük efor', async () => {
+    const sent = await call({ system: 's', messages: [], max_tokens: 1000 });
+    assert.equal(sent.body.reasoning_effort, 'low');
+  });
+
   test(name + ': M4 "Açık" → orta efor', async () => {
     const sent = await call({ system: 's', messages: [], max_tokens: 1000, thinking: 'adaptive' });
     assert.equal(sent.body.reasoning_effort, 'medium');
@@ -286,3 +291,72 @@ for (const [name, call] of [['akışlı köprü (edge)', callEdge], ['akışsız
     assert.equal(sent.body.max_tokens, 1000);
   });
 }
+
+// ---- Akışlı köprü: düşünme sırasında ilerleme ve sağlayıcı hata mesajları ----
+
+const sse = events => new Response(events.map(e => 'data: ' + (typeof e === 'string' ? e : JSON.stringify(e)) + '\n\n').join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+const withFetch = async (res, fn) => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => res;
+  try { return await fn(); } finally { globalThis.fetch = orig; }
+};
+const think = t => ({ choices: [{ delta: { reasoning_content: t } }] });
+const say = t => ({ choices: [{ delta: { content: t } }] });
+
+test('complete (auto): model düşünürken de onDelta çağrılır — arayüz donmuş görünmesin', async () => {
+  const calls = [];
+  const text = await withFetch(sse([think('önce '), think('düşünüyorum'), say('{"giris":'), say('"x"}'), '[DONE]']), () =>
+    complete({ provider: 'auto' }, { system: 's', messages: [], onDelta: (t, meta) => calls.push([t, meta && meta.thinking, meta && meta.thinkChars]) }));
+  assert.equal(text, '{"giris":"x"}');
+  // İlk bildirimler içerik gelmeden, düşünme bilgisiyle yapılır.
+  assert.deepEqual(calls[0], ['', true, 5]);
+  assert.deepEqual(calls[1], ['', true, 16]);
+  assert.equal(calls[calls.length - 1][0], '{"giris":"x"}');
+});
+
+test('complete (auto): düşünme bütçeyi tüketip yanıt yazılmazsa anlaşılır hata', async () => {
+  await assert.rejects(
+    withFetch(sse([think('uzun düşünce'), { choices: [{ delta: {}, finish_reason: 'length' }] }, '[DONE]']), () => complete({ provider: 'auto' }, { system: 's', messages: [] })),
+    /yanıt üretmeden bütçe doldu/
+  );
+});
+
+test('complete (auto): kullanım limiti hatası Türkçe ve yönlendirici gösterilir', async () => {
+  const res = new Response(JSON.stringify({ error: 'Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)' }), { status: 502, headers: { 'content-type': 'application/json' } });
+  await assert.rejects(withFetch(res, () => complete({ provider: 'auto' }, { system: 's', messages: [] })), /kullanım limiti doldu/);
+});
+
+test('friendlyProviderError: bilinen kodlar çevrilir, bilinmeyen mesaj aynen kalır', () => {
+  assert.match(friendlyProviderError('Token Plan usage limit reached: … (2056)'), /kullanım limiti doldu/);
+  assert.match(friendlyProviderError('rate limit exceeded (1002)'), /Çok sık istek/);
+  assert.match(friendlyProviderError('insufficient balance (1008)'), /bakiyesi yetersiz/);
+  assert.equal(friendlyProviderError('başka bir hata'), 'başka bir hata');
+  assert.equal(friendlyProviderError(''), '');
+});
+
+test('migrateThinkSetting: varsayılan düşük efor; eski kayıtlı "Açık" bir kez düşük efora çekilir', () => {
+  assert.equal(THINK_DEFAULT, 'disabled');
+  // Eski kayıt: 'adaptive' varsayılandı, kullanıcının seçimi sayılamaz.
+  const old = migrateThinkSetting({ thinking: 'adaptive' });
+  assert.equal(old.thinking, 'disabled');
+  // Taşımadan sonra kullanıcı bilerek "Açık" seçerse korunur.
+  old.thinking = 'adaptive';
+  assert.equal(migrateThinkSetting(old).thinking, 'adaptive');
+  // Yeni/boş ayar ve geçersiz değer varsayılana düşer.
+  assert.equal(migrateThinkSetting({}).thinking, 'disabled');
+  const bad = migrateThinkSetting({}); bad.thinking = 'enabled';
+  assert.equal(migrateThinkSetting(bad).thinking, 'disabled');
+});
+
+test('MINIMAX_MODELS / modelChoice: Ayarlar\'daki model kartları kayıtlı metinle eşleşir', () => {
+  assert.deepEqual(MINIMAX_MODELS, ['MiniMax-M4', 'MiniMax-M3.1-Flash', 'MiniMax-M3']);
+  assert.equal(modelChoice(''), 'default');
+  assert.equal(modelChoice(undefined), 'default');
+  assert.equal(modelChoice('MiniMax-M3'), 'MiniMax-M3');
+  // Elle yazılmış eski kayıtlar: boşluk ve harf büyüklüğü farkı kartı bozmaz.
+  assert.equal(modelChoice('  minimax-m4 '), 'MiniMax-M4');
+  assert.equal(modelChoice('minimax-m3.1-flash'), 'MiniMax-M3.1-Flash');
+  // M3 ile M3.1-Flash karışmaz; listede olmayan ad "Diğer"dir.
+  assert.equal(modelChoice('MiniMax-M3.1'), 'other');
+  assert.equal(modelChoice('gpt-4o-mini'), 'other');
+});

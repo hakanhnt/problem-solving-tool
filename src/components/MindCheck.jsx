@@ -22,22 +22,22 @@ export default function MindCheck() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {m.yanilgilar.map((y, i) => (
           <div key={i} style={{ border: '1px solid var(--line-2)', borderRadius: 8, padding: '11px 13px', background: 'var(--surface)' }}>
-            <div style={{ font: '700 13px Helvetica,Arial,sans-serif', color: 'var(--alert)', margin: '0 0 4px' }}>{y.ad}</div>
-            <div style={{ font: '12.5px/1.55 Helvetica,Arial,sans-serif', color: 'var(--ink-4)' }}>{y.aciklama}</div>
-            <div style={{ font: '600 12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ok-ink)', background: 'var(--ok-soft)', borderRadius: 6, padding: '7px 9px', marginTop: 8 }}>
+            <div style={{ font: '700 13px var(--sans)', color: 'var(--alert)', margin: '0 0 4px' }}>{y.ad}</div>
+            <div style={{ font: '13px/1.55 var(--sans)', color: 'var(--ink-4)' }}>{y.aciklama}</div>
+            <div style={{ font: '600 13px/1.5 var(--sans)', color: 'var(--ok-ink)', background: 'var(--ok-soft)', borderRadius: 6, padding: '7px 9px', marginTop: 8 }}>
               {t('Panzehir: ', 'Antidote: ')}{y.panzehir}
             </div>
           </div>
         ))}
       </div>
       <div style={{ alignSelf: 'start' }}>
-        <div style={{ font: '700 13px Helvetica,Arial,sans-serif', color: 'var(--ink-2)', margin: '0 0 8px' }}>
+        <div style={{ font: '700 13px var(--sans)', color: 'var(--ink-2)', margin: '0 0 8px' }}>
           {t('Ekibe sorulacak sorular', 'Questions to ask the team')}
           <span style={{ fontWeight: 400, color: 'var(--muted)' }}> ({m.yontem})</span>
         </div>
         <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {m.sorular.map((q, i) => (
-            <li key={i} style={{ font: '13px/1.55 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{q}</li>
+            <li key={i} style={{ font: '13px/1.55 var(--sans)', color: 'var(--ink-3)' }}>{q}</li>
           ))}
         </ul>
       </div>

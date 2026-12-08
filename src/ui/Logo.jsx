@@ -55,7 +55,7 @@ export function LogoMark({ size = 38 }) {
 /** Kelime işareti: "Problem" nötr, "Lab" vurgu renginde. */
 export function Wordmark({ size = 16 }) {
   return (
-    <span style={{ font: '700 ' + size + 'px/1.25 Helvetica,Arial,sans-serif', letterSpacing: '-.3px', whiteSpace: 'nowrap' }}>
+    <span style={{ font: '700 ' + size + 'px/1.25 var(--sans)', letterSpacing: '-.3px', whiteSpace: 'nowrap' }}>
       <span style={{ color: 'var(--ink)' }}>Problem</span>
       <span style={{ color: 'var(--pri)' }}>Lab</span>
     </span>
@@ -70,7 +70,7 @@ export default function Logo({ size = 38, wordSize = 16, sub }) {
       <div style={{ minWidth: 0 }}>
         <Wordmark size={wordSize} />
         {sub ? (
-          <div style={{ font: '11.5px/1.4 Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', marginTop: 2 }}>{sub}</div>
+          <div style={{ font: '12px/1.4 var(--sans)', color: 'var(--pri-soft-ink)', marginTop: 2 }}>{sub}</div>
         ) : null}
       </div>
     </div>

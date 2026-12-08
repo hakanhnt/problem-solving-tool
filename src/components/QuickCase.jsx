@@ -9,10 +9,10 @@ import { Card, CardHead, MethodBox, HButton, S } from '../ui/primitives.jsx';
 const field = {
   width: '100%', boxSizing: 'border-box', padding: '9px 11px',
   border: '1px solid var(--field-border)', borderRadius: 6,
-  font: '13px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink)',
+  font: '13px/1.5 var(--sans)', color: 'var(--ink)',
   background: 'var(--surface)', outline: 'none'
 };
-const lbl = { display: 'block', font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' };
+const lbl = { display: 'block', font: '600 12px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' };
 
 export default function QuickCase() {
   const { c, updC, upd, t, lang } = useStore();
@@ -38,15 +38,15 @@ export default function QuickCase() {
   return (
     <div style={{ maxWidth: 760, margin: '0 auto', padding: '30px 32px 70px' }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 4px' }}>
-        <h1 style={{ flex: 1, minWidth: 220, margin: 0, font: '700 22px/1.25 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>⚡ {c.name || t('Hızlı Çözüm', 'Quick Solve')}</h1>
-        <span style={{ flex: 'none', font: '600 10.5px Helvetica,Arial,sans-serif', color: 'var(--pri-ink)', background: 'var(--pri-soft)', border: '1px solid var(--pri-border-5)', borderRadius: 20, padding: '3px 9px' }}>{t('Hızlı çözüm modu', 'Quick solve mode')}</span>
+        <h1 style={{ flex: 1, minWidth: 220, margin: 0, font: '700 22px/1.25 var(--sans)', color: 'var(--ink)' }}>⚡ {c.name || t('Hızlı Çözüm', 'Quick Solve')}</h1>
+        <span style={{ flex: 'none', font: '600 11px var(--sans)', color: 'var(--pri-ink)', background: 'var(--pri-soft)', border: '1px solid var(--pri-border-5)', borderRadius: 20, padding: '3px 9px' }}>{t('Hızlı çözüm modu', 'Quick solve mode')}</span>
       </div>
-      <div style={{ font: '13px/1.6 Helvetica,Arial,sans-serif', color: 'var(--muted)', margin: '0 0 16px' }}>
+      <div style={{ font: '13px/1.6 var(--sans)', color: 'var(--muted)', margin: '0 0 16px' }}>
         {t('Kısa sürede kök nedeni bulunabilecek sorunlar için tek ekran: tanımlayın, birkaç "neden" sorun, önlemi ve sorumluyu yazın. Sorun beklediğinizden derinse tam akışa terfi ettirin.', 'One screen for problems whose root cause can be found quickly: define it, ask a few whys, write the countermeasure and its owner. If the problem runs deeper than expected, promote it to the full flow.')}
       </div>
 
       {adv ? (
-        <div style={{ background: 'var(--surface-4)', border: '1px solid var(--line-strong)', borderRadius: 8, padding: '9px 12px', margin: '0 0 14px', font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>
+        <div style={{ background: 'var(--surface-4)', border: '1px solid var(--line-strong)', borderRadius: 8, padding: '9px 12px', margin: '0 0 14px', font: '12px/1.5 var(--sans)', color: 'var(--ink-3)' }}>
           <strong>{t('Triyaj: ', 'Triage: ')}</strong>{adv.label}
         </div>
       ) : null}
@@ -109,7 +109,7 @@ export default function QuickCase() {
             </label>
             <label style={{ flex: '1 1 140px' }}>
               <span style={lbl}>{t('Durum', 'Status')}</span>
-              <select className="pcx-field" value={act.status || 'bekliyor'} onChange={e => setAct('status', e.target.value)} style={{ ...S.select, width: '100%', font: '13px Helvetica,Arial,sans-serif' }}>
+              <select className="pcx-field" value={act.status || 'bekliyor'} onChange={e => setAct('status', e.target.value)} style={{ ...S.select, width: '100%', font: '13px var(--sans)' }}>
                 <option value="bekliyor">{t('Bekliyor', 'Waiting')}</option>
                 <option value="devam">{t('Devam ediyor', 'In progress')}</option>
                 <option value="tamam">{t('Tamamlandı', 'Completed')}</option>
@@ -122,10 +122,10 @@ export default function QuickCase() {
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }}>
         <HButton
           onClick={promote}
-          style={{ flex: 'none', padding: '10px 16px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 13px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+          style={{ flex: 'none', padding: '10px 16px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 13px var(--sans)', cursor: 'pointer' }}
           hover={{ background: 'var(--pri-hover)' }}
         >{t('⤴ Tam akışa terfi ettir (8 adım)', '⤴ Promote to the full flow (8 steps)')}</HButton>
-        <span style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('Girilenler kayıpsız taşınır: tanım → Adım 1, sürücü → Adım 2, nedenler → Adım 4, önlem → Adım 8.', 'Your entries carry over losslessly: definition → Step 1, driver → Step 2, whys → Step 4, countermeasure → Step 8.')}</span>
+        <span style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)' }}>{t('Girilenler kayıpsız taşınır: tanım → Adım 1, sürücü → Adım 2, nedenler → Adım 4, önlem → Adım 8.', 'Your entries carry over losslessly: definition → Step 1, driver → Step 2, whys → Step 4, countermeasure → Step 8.')}</span>
       </div>
     </div>
   );

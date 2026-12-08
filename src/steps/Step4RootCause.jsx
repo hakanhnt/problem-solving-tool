@@ -45,7 +45,7 @@ export default function Step4RootCause() {
           {c.whys.map((w, i) => (
             <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
               <div style={{ flex: 'none', width: 64, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start', paddingTop: 10 }}>
-                <div style={{ font: '700 12px/1.3 Helvetica,Arial,sans-serif', color: 'var(--pri)' }}>{t((i + 1) + '. Neden?', 'Why ' + (i + 1) + '?')}</div>
+                <div style={{ font: '700 12px/1.3 var(--sans)', color: 'var(--pri)' }}>{t((i + 1) + '. Neden?', 'Why ' + (i + 1) + '?')}</div>
                 {aiReady ? <YZButton onClick={() => fieldHelp(t((i + 1) + '. Neden sorusu (5 Neden zinciri)', 'Why question ' + (i + 1) + ' (5 Whys chain)'), w)} title={t("YZ'den bu soru için yardım al", 'Get AI help for this question')} /> : null}
               </div>
               <textarea
@@ -64,19 +64,19 @@ export default function Step4RootCause() {
                 onChange={inp('whyChains', ci, 'label')}
                 placeholder={t('Dal ' + (ci + 1) + ' — hangi hipotezi izliyor? Örn. forwarder performansı', 'Branch ' + (ci + 1) + ' — which hypothesis does it follow? E.g. forwarder performance')}
                 aria-label={t('Alternatif neden zinciri ' + (ci + 1) + ' başlığı', 'Alternative cause chain ' + (ci + 1) + ' label')}
-                style={{ flex: 1, boxSizing: 'border-box', padding: '7px 10px', border: '1px solid var(--field-border)', borderRadius: 6, font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
+                style={{ flex: 1, boxSizing: 'border-box', padding: '7px 10px', border: '1px solid var(--field-border)', borderRadius: 6, font: '600 13px var(--sans)', color: 'var(--ink)', background: 'var(--surface)', outline: 'none' }}
               />
               <RemoveButton onClick={() => removeC(t('neden dalı', 'cause branch'), cc => cc.whyChains.splice(ci, 1))} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {(ch.whys || []).map((w, i) => (
                 <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                  <div style={{ flex: 'none', width: 64, paddingTop: 9, font: '700 11.5px/1.3 Helvetica,Arial,sans-serif', color: 'var(--pri)' }}>{t((i + 1) + '. Neden?', 'Why ' + (i + 1) + '?')}</div>
+                  <div style={{ flex: 'none', width: 64, paddingTop: 9, font: '700 12px/1.3 var(--sans)', color: 'var(--pri)' }}>{t((i + 1) + '. Neden?', 'Why ' + (i + 1) + '?')}</div>
                   <textarea
                     className="pcx-field" value={w}
                     onChange={e => updC(cc => { cc.whyChains[ci].whys[i] = e.target.value; })}
                     placeholder={whyPlaceholders[i]}
-                    style={{ ...S.textarea, flex: 1, width: 'auto', minHeight: 40, font: '12.5px/1.45 Helvetica,Arial,sans-serif' }}
+                    style={{ ...S.textarea, flex: 1, width: 'auto', minHeight: 40, font: '13px/1.45 var(--sans)' }}
                   />
                 </div>
               ))}
@@ -85,7 +85,7 @@ export default function Step4RootCause() {
         ))}
         <div style={{ marginTop: 12 }}>
           <AddButton onClick={() => updC(cc => { cc.whyChains.push({ label: '', whys: ['', '', '', '', ''] }); })}>{t('+ Alternatif neden dalı ekle', '+ Add alternative cause branch')}</AddButton>
-          <div style={{ marginTop: 6, font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
+          <div style={{ marginTop: 6, font: '12px/1.5 var(--sans)', color: 'var(--muted)' }}>
             {t('Neden zinciri her zaman tek çizgide ilerlemez — bir cevabın birden fazla olası nedeni varsa her hipotez için ayrı dal açın; veriyle desteklenmeyen dalı "elendi" diye kapatın.', 'A why chain does not always run in a single line — if an answer has more than one possible cause, open a separate branch for each hypothesis; close any branch not supported by data as "eliminated".')}
           </div>
         </div>
@@ -104,12 +104,12 @@ export default function Step4RootCause() {
           {fishboneCats.map(f => (
             <div key={f.key}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 6px' }}>
-                <label style={{ font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{f.title}</label>
+                <label style={{ font: '600 12px var(--sans)', color: 'var(--ink-3)' }}>{f.title}</label>
                 {aiReady ? <YZButton small onClick={() => fieldHelp(t('Balık kılçığı — ', 'Fishbone — ') + f.title, c.fishbone[f.key])} title={t("YZ'den bu kategori için yardım al", 'Get AI help for this category')} /> : null}
               </div>
               <textarea
                 className="pcx-field" value={c.fishbone[f.key]} onChange={inp('fishbone', f.key)} placeholder={f.ph}
-                style={{ ...S.textarea, font: '12.5px/1.45 Helvetica,Arial,sans-serif', minHeight: 64, height: 124 }}
+                style={{ ...S.textarea, font: '13px/1.45 var(--sans)', minHeight: 64, height: 124 }}
               />
             </div>
           ))}
@@ -118,27 +118,27 @@ export default function Step4RootCause() {
 
       {hasFbDiagram ? (
         <Card>
-          <div style={{ ...S.cardTitle, margin: '0 0 14px' }}>{t('Balık Kılçığı', 'Fishbone')} <span style={{ font: '400 12px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t('— diyagram', '— diagram')}</span></div>
+          <div style={{ ...S.cardTitle, margin: '0 0 14px' }}>{t('Balık Kılçığı', 'Fishbone')} <span style={{ font: '400 12px var(--sans)', color: 'var(--muted)' }}>{t('— diyagram', '— diagram')}</span></div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 150px', gap: 10, alignItems: 'center' }}>
             {fbTop.map(f => (
               <div key={f.key} style={{ alignSelf: 'end', border: '1px solid var(--pri-border-2)', borderRadius: 8, background: 'var(--pri-soft-2)', padding: '9px 11px', minHeight: 64 }}>
-                <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--pri)', letterSpacing: '.4px', margin: '0 0 4px' }}>{f.title}</div>
-                <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{(c.fishbone[f.key] || '').trim() || '—'}</div>
+                <div style={{ font: '700 11px var(--sans)', color: 'var(--pri)', margin: '0 0 4px' }}>{f.title}</div>
+                <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--ink-3)' }}>{(c.fishbone[f.key] || '').trim() || '—'}</div>
                 <div style={{ width: 2, height: 14, background: 'var(--pri-border)', margin: '8px auto -23px' }} />
               </div>
             ))}
             <div />
             <div style={{ gridColumn: '1 / 4', height: 0, borderTop: '3px solid var(--pri)', position: 'relative' }}>
-              <div style={{ position: 'absolute', right: -12, top: -8, font: '700 14px Helvetica,Arial,sans-serif', color: 'var(--pri)' }}>▶</div>
+              <div style={{ position: 'absolute', right: -12, top: -8, font: '700 14px var(--sans)', color: 'var(--pri)' }}>▶</div>
             </div>
-            <div style={{ background: 'var(--alert)', color: 'var(--on-pri)', borderRadius: 9, padding: '12px 13px', font: '700 12px/1.4 Helvetica,Arial,sans-serif', textAlign: 'center' }}>
+            <div style={{ background: 'var(--alert)', color: 'var(--on-pri)', borderRadius: 9, padding: '12px 13px', font: '700 12px/1.4 var(--sans)', textAlign: 'center' }}>
               {(c.problem.kpiName || '').trim() || t('Problem', 'Problem')}
             </div>
             {fbBottom.map(f => (
               <div key={f.key} style={{ alignSelf: 'start', border: '1px solid var(--pri-border-2)', borderRadius: 8, background: 'var(--pri-soft-2)', padding: '9px 11px', minHeight: 64 }}>
                 <div style={{ width: 2, height: 14, background: 'var(--pri-border)', margin: '-23px auto 8px' }} />
-                <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--pri)', letterSpacing: '.4px', margin: '0 0 4px' }}>{f.title}</div>
-                <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{(c.fishbone[f.key] || '').trim() || '—'}</div>
+                <div style={{ font: '700 11px var(--sans)', color: 'var(--pri)', margin: '0 0 4px' }}>{f.title}</div>
+                <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--ink-3)' }}>{(c.fishbone[f.key] || '').trim() || '—'}</div>
               </div>
             ))}
             <div />
@@ -168,7 +168,7 @@ export default function Step4RootCause() {
                 </div>
 
                 <div>
-                  <div style={{ font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 8px' }}>{t('İlgili kurum prensipleri', 'Related company principles')}</div>
+                  <div style={{ font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 8px' }}>{t('İlgili kurum prensipleri', 'Related company principles')}</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {principles.map((p, pi) => {
                       const sel = (rc.principles || []).includes(pi);
@@ -187,7 +187,7 @@ export default function Step4RootCause() {
                             border: '1px solid ' + (sel ? 'var(--pri)' : 'var(--field-border)'),
                             background: sel ? 'var(--pri)' : 'var(--surface)',
                             color: sel ? 'var(--on-pri)' : 'var(--ink-3)',
-                            font: '12px/1.3 Helvetica,Arial,sans-serif', cursor: 'pointer', textAlign: 'left'
+                            font: '12px/1.3 var(--sans)', cursor: 'pointer', textAlign: 'left'
                           }}
                         >{label}</button>
                       );
@@ -196,7 +196,7 @@ export default function Step4RootCause() {
                 </div>
 
                 <div>
-                  <div style={{ font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 8px' }}>{t('Doğrulama durumu', 'Verification status')}</div>
+                  <div style={{ font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 8px' }}>{t('Doğrulama durumu', 'Verification status')}</div>
                   <div role="radiogroup" aria-label={t('KN', 'RC') + (i + 1) + t(' doğrulama durumu', ' verification status')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {rcStatuses.map(st => {
                       const sel = (rc.status || 'hipotez') === st.key;
@@ -210,21 +210,21 @@ export default function Step4RootCause() {
                             border: '1px solid ' + (sel ? col.ink : 'var(--field-border)'),
                             background: sel ? col.bg : 'var(--surface)',
                             color: sel ? col.ink : 'var(--muted)',
-                            font: (sel ? '700' : '400') + ' 11.5px/1.3 Helvetica,Arial,sans-serif'
+                            font: (sel ? '700' : '400') + ' 12px/1.3 var(--sans)'
                           }}
                         >{st.label}</button>
                       );
                     })}
                   </div>
                   {(rc.status || 'hipotez') === 'hipotez' ? (
-                    <div style={{ marginTop: 6, font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>
+                    <div style={{ marginTop: 6, font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>
                       {t('Bu kök neden henüz bir ', 'This root cause is still a ')}<strong>{t('hipotez', 'hypothesis')}</strong>{t(' — raporda da böyle etiketlenir. Veriyle destekleyin ya da test edin.', ' — it is labeled as such in the report, too. Support it with data or test it.')}
                     </div>
                   ) : null}
                 </div>
 
                 <div>
-                  <div style={{ font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', letterSpacing: '.4px', margin: '0 0 8px' }}>{t('HANGİ BULGULARI AÇIKLIYOR?', 'WHICH FINDINGS DOES IT EXPLAIN?')}</div>
+                  <div style={{ font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 8px' }}>{t('Hangi bulguları açıklıyor?', 'Which findings does it explain?')}</div>
                   {(c.findings || []).filter(f => (f.text || '').trim()).length ? (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {c.findings.map((f, fi) => {
@@ -244,56 +244,56 @@ export default function Step4RootCause() {
                               border: '1px solid ' + (sel ? 'var(--pri)' : 'var(--field-border)'),
                               background: sel ? 'var(--pri)' : 'var(--surface)',
                               color: sel ? 'var(--on-pri)' : 'var(--ink-3)',
-                              font: '600 11.5px/1.3 Helvetica,Arial,sans-serif', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+                              font: '600 12px/1.3 var(--sans)', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                             }}
                           >{t('B', 'F')}{fi + 1} — {f.text.slice(0, 34)}{f.text.length > 34 ? '…' : ''}</button>
                         );
                       })}
                     </div>
                   ) : (
-                    <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{t("Adım 3'te henüz bulgu yok — kök nedenler bulgulara bağlanmalıdır.", 'No findings in Step 3 yet — root causes must be linked to findings.')}</div>
+                    <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)' }}>{t("Adım 3'te henüz bulgu yok — kök nedenler bulgulara bağlanmalıdır.", 'No findings in Step 3 yet — root causes must be linked to findings.')}</div>
                   )}
                   {!(rc.findings || []).length && (rc.text || '').trim() ? (
-                    <div style={{ marginTop: 6, font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>{t('Hiçbir bulguya bağlı değil — izlenebilirlik denetiminde "desteklenmeyen kök neden" olarak görünür.', 'Not linked to any finding — it appears as an "unsupported root cause" in the traceability audit.')}</div>
+                    <div style={{ marginTop: 6, font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>{t('Hiçbir bulguya bağlı değil — izlenebilirlik denetiminde "desteklenmeyen kök neden" olarak görünür.', 'Not linked to any finding — it appears as an "unsupported root cause" in the traceability audit.')}</div>
                   ) : null}
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 1fr', gap: 10 }}>
                   <div>
-                    <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Kanıt / veri kaynağı', 'Evidence / data source')}</label>
+                    <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Kanıt / veri kaynağı', 'Evidence / data source')}</label>
                     <textarea
                       className="pcx-field" value={rc.evidence || ''} onChange={inp('rootCauses', i, 'evidence')}
                       placeholder={t('Bu nedeni destekleyen veri — rapor, kayıt, gözlem…', 'Data supporting this cause — report, record, observation…')}
-                      style={{ ...S.textarea, font: '12.5px/1.45 Helvetica,Arial,sans-serif', minHeight: 44 }}
+                      style={{ ...S.textarea, font: '13px/1.45 var(--sans)', minHeight: 44 }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', letterSpacing: '.4px', margin: '0 0 6px' }}>{t('VAR/YOK DESENİNİ AÇIKLIYOR MU?', 'DOES IT EXPLAIN THE IS / IS-NOT PATTERN?')}</label>
+                    <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Var/Yok desenini açıklıyor mu?', 'Does it explain the IS / IS-NOT pattern?')}</label>
                     <textarea
                       className="pcx-field" value={rc.explainsSpec || ''} onChange={inp('rootCauses', i, 'explainsSpec')}
                       placeholder={t("Gerçek kök neden hem VAR'ı hem YOK'u açıklamalı (Adım 1 belirtimi)", 'A true root cause must explain both the IS and the IS-NOT (Step 1 specification)')}
-                      style={{ ...S.textarea, font: '12.5px/1.45 Helvetica,Arial,sans-serif', minHeight: 44 }}
+                      style={{ ...S.textarea, font: '13px/1.45 var(--sans)', minHeight: 44 }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', letterSpacing: '.4px', margin: '0 0 6px' }}>{t('NASIL TEST EDİLDİ / EDİLECEK?', 'HOW WAS / WILL IT BE TESTED?')}</label>
+                    <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Nasıl test edildi / edilecek?', 'How was / will it be tested?')}</label>
                     <textarea
                       className="pcx-field" value={rc.testPlan || ''} onChange={inp('rootCauses', i, 'testPlan')}
                       placeholder={t('Örn. pilot uygulama, kırılım analizi, yerinde gözlem…', 'E.g. pilot run, breakdown analysis, on-site observation…')}
-                      style={{ ...S.textarea, font: '12.5px/1.45 Helvetica,Arial,sans-serif', minHeight: 44 }}
+                      style={{ ...S.textarea, font: '13px/1.45 var(--sans)', minHeight: 44 }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Test sonucu', 'Test result')}</label>
+                    <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Test sonucu', 'Test result')}</label>
                     <textarea
                       className="pcx-field" value={rc.testResult || ''} onChange={inp('rootCauses', i, 'testResult')}
                       placeholder={t('Test yapıldıysa sonucu — hipotezi destekledi mi, çürüttü mü?', 'If tested, the outcome — did it support or refute the hypothesis?')}
-                      style={{ ...S.textarea, font: '12.5px/1.45 Helvetica,Arial,sans-serif', minHeight: 44 }}
+                      style={{ ...S.textarea, font: '13px/1.45 var(--sans)', minHeight: 44 }}
                     />
                   </div>
                 </div>
                 <div>
-                  <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', letterSpacing: '.4px', margin: '0 0 6px' }}>{t('GİDERİLİRSE HANGİ KPI / ARA METRİK DÜZELMELİ?', 'IF RESOLVED, WHICH KPI / INTERMEDIATE METRIC SHOULD IMPROVE?')}</label>
+                  <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Giderilirse hangi KPI / ara metrik düzelmeli?', 'If resolved, which KPI / intermediate metric should improve?')}</label>
                   <input
                     className="pcx-field" value={rc.kpiExpected || ''} onChange={inp('rootCauses', i, 'kpiExpected')}
                     placeholder={t('Örn. booking→yükleme 12→5 gün; ilk seferde eksiksiz evrak %38→%80', 'E.g. booking→loading 12→5 days; right-first-time documents 38%→80%')}
@@ -304,7 +304,7 @@ export default function Step4RootCause() {
                 <VerifyBadge meta={vm} onClick={() => updC(cc => { cc.rootCauses[i].verified = !cc.rootCauses[i].verified; })} />
 
                 <div>
-                  <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Yetkinlik gelişim alanı', 'Competency development area')}</label>
+                  <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 6px' }}>{t('Yetkinlik gelişim alanı', 'Competency development area')}</label>
                   <textarea
                     className="pcx-field" value={rc.competency} onChange={inp('rootCauses', i, 'competency')}
                     placeholder={t("Örn. süreç yönetimi ve 'önemli olanı ölç' yetkinliği", "E.g. process management and the 'measure what matters' competency")}

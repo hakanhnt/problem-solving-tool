@@ -25,22 +25,22 @@ export default function Step8ActionPlan() {
         <div style={{ background: 'var(--pri-soft-2)', border: '1px solid var(--pri-border)', borderRadius: 8, padding: '12px 14px', margin: '0 0 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {acIdle ? (
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
+              <div style={{ font: '13px/1.5 var(--sans)', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
                 {t('Rehber; kararınıza, kök nedenlerinize ve bulgularınıza bakarak önceliklendirilmiş aksiyonlar önerebilir.', 'The coach can suggest prioritized actions from your decision, root causes and findings.')}
                 {ac && ac.status === 'error' ? <span style={{ color: 'var(--alert)' }}> {t('Öneri hazırlanamadı', 'Could not prepare the suggestion')}{ac.errMsg ? ' (' + ac.errMsg + ')' : ''}{t(' — tekrar deneyin.', ' — try again.')}</span> : null}
               </div>
-              <HButton onClick={runActionCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={S.primaryHover}>{t('Rehberden aksiyon önerisi al', 'Get action suggestions from the coach')}</HButton>
+              <HButton onClick={runActionCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={S.primaryHover}>{t('Rehberden aksiyon önerisi al', 'Get action suggestions from the coach')}</HButton>
             </div>
           ) : null}
           {ac && ac.status === 'busy' ? (
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
               <Spinner />
-              <div style={{ font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--pri-ink)' }}>{t('Rehber çalışıyor — karar ve kök nedenlerinize göre aksiyonlar hazırlanıyor…', 'The coach is working — preparing actions from your decision and root causes…')}</div>
+              <div style={{ font: '600 13px var(--sans)', color: 'var(--pri-ink)' }}>{t('Rehber çalışıyor — karar ve kök nedenlerinize göre aksiyonlar hazırlanıyor…', 'The coach is working — preparing actions from your decision and root causes…')}</div>
             </div>
           ) : null}
           {ac && ac.status === 'done' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', letterSpacing: '.8px' }}>{t('REHBERİN AKSİYON ÖNERİLERİ', "COACH'S ACTION SUGGESTIONS")}</div>
+              <div style={{ font: '700 11px var(--sans)', color: 'var(--pri-soft-ink)' }}>{t('REHBERİN AKSİYON ÖNERİLERİ', "COACH'S ACTION SUGGESTIONS")}</div>
               {(ac.items || []).map((it, i) => {
                 const p = prioMeta(it, lang);
                 const sub = [it.sorumluRol, it.sure, (it.etki && it.efor) ? t('Etki ', 'Impact ') + it.etki + t(' · Efor ', ' · Effort ') + it.efor : '', it.gerekce].filter(Boolean).join(' · ');
@@ -48,10 +48,10 @@ export default function Step8ActionPlan() {
                   <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'var(--surface)', border: '1px solid var(--pri-border-4)', borderRadius: 8, padding: '11px 13px' }}>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <span style={{ flex: 'none', padding: '4px 9px', borderRadius: 20, border: '1px solid ' + p.border, background: p.bg, color: p.color, font: '700 10px Helvetica,Arial,sans-serif' }}>{p.label}</span>
-                        <span style={{ font: '600 13px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>{it.aksiyon}</span>
+                        <span style={{ flex: 'none', padding: '4px 9px', borderRadius: 20, border: '1px solid ' + p.border, background: p.bg, color: p.color, font: '700 10px var(--sans)' }}>{p.label}</span>
+                        <span style={{ font: '600 13px/1.4 var(--sans)', color: 'var(--ink)' }}>{it.aksiyon}</span>
                       </div>
-                      <div style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-4)', marginTop: 4 }}>{sub}</div>
+                      <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--ink-4)', marginTop: 4 }}>{sub}</div>
                     </div>
                     <button
                       onClick={() => updC(cc => {
@@ -66,15 +66,15 @@ export default function Step8ActionPlan() {
                         border: '1px solid ' + (it.added ? 'var(--ok-border)' : 'var(--pri)'),
                         background: it.added ? 'var(--ok-soft)' : 'var(--pri)',
                         color: it.added ? 'var(--ok)' : 'var(--on-pri)',
-                        borderRadius: 6, padding: '7px 12px', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer'
+                        borderRadius: 6, padding: '7px 12px', font: '600 12px var(--sans)', cursor: 'pointer'
                       }}
                     >{it.added ? t('Eklendi ✓', 'Added ✓') : t('Plana ekle', 'Add to plan')}</button>
                   </div>
                 );
               })}
               <div style={{ display: 'flex', gap: 8 }}>
-                <HButton onClick={runActionCoach} style={{ padding: '7px 12px', border: '1px solid var(--pri-border)', borderRadius: 7, background: 'var(--surface)', color: 'var(--pri)', font: '600 11.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={S.ghostHover}>Yeniden öner</HButton>
-                <HButton onClick={() => updC(cc => { delete cc.actionCoach; })} style={{ padding: '7px 12px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 11.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>Kapat</HButton>
+                <HButton onClick={runActionCoach} style={{ padding: '7px 12px', border: '1px solid var(--pri-border)', borderRadius: 7, background: 'var(--surface)', color: 'var(--pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={S.ghostHover}>Yeniden öner</HButton>
+                <HButton onClick={() => updC(cc => { delete cc.actionCoach; })} style={{ padding: '7px 12px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>Kapat</HButton>
               </div>
             </div>
           ) : null}
@@ -95,44 +95,44 @@ export default function Step8ActionPlan() {
                       aria-label={t((i + 1) + '. aksiyon tanımı', 'Action ' + (i + 1) + ' definition')}
                       style={{ ...S.textarea, flex: 1, width: 'auto', minHeight: 46 }}
                     />
-                    {late ? <div style={{ flex: 'none', padding: '5px 10px', borderRadius: 20, border: '1px solid var(--alert-border)', background: 'var(--alert-soft)', color: 'var(--alert)', font: '700 10.5px Helvetica,Arial,sans-serif', marginTop: 4 }}>{t('⏰ GECİKTİ', '⏰ OVERDUE')}</div> : null}
-                    <div style={{ flex: 'none', padding: '5px 10px', borderRadius: 20, border: '1px solid ' + p.border, background: p.bg, color: p.color, font: '700 10.5px Helvetica,Arial,sans-serif', marginTop: 4 }}>{p.label}</div>
+                    {late ? <div style={{ flex: 'none', padding: '5px 10px', borderRadius: 20, border: '1px solid var(--alert-border)', background: 'var(--alert-soft)', color: 'var(--alert)', font: '700 11px var(--sans)', marginTop: 4 }}>{t('⏰ GECİKTİ', '⏰ OVERDUE')}</div> : null}
+                    <div style={{ flex: 'none', padding: '5px 10px', borderRadius: 20, border: '1px solid ' + p.border, background: p.bg, color: p.color, font: '700 11px var(--sans)', marginTop: 4 }}>{p.label}</div>
                     <RemoveButton onClick={() => removeC(t('aksiyon', 'action'), cc => cc.actions.splice(i, 1))} />
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr 1fr' : '1.4fr 1fr 1fr .7fr .7fr', gap: 10 }}>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Sorumlu', 'Owner')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Sorumlu', 'Owner')}</label>
                       <input className="pcx-field-sm" value={a.owner} onChange={inp('actions', i, 'owner')} placeholder={t('Rol / kişi', 'Role / person')} aria-label={t((i + 1) + '. aksiyonun sorumlusu', 'Action ' + (i + 1) + ' owner')} style={S.inputSm} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Başlangıç', 'Start')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Başlangıç', 'Start')}</label>
                       <input className="pcx-field-sm" type="date" value={a.startDate || ''} onChange={inp('actions', i, 'startDate')} aria-label={t((i + 1) + '. aksiyonun başlangıç tarihi', 'Action ' + (i + 1) + ' start date')} style={S.inputSm} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Termin', 'Due date')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Termin', 'Due date')}</label>
                       <input className="pcx-field-sm" type="date" value={a.dueDate || ''} onChange={inp('actions', i, 'dueDate')} aria-label={t((i + 1) + '. aksiyonun termin tarihi', 'Action ' + (i + 1) + ' due date')} style={{ ...S.inputSm, borderColor: late ? 'var(--alert)' : undefined }} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Etki (1-5)', 'Impact (1-5)')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Etki (1-5)', 'Impact (1-5)')}</label>
                       <select value={a.etki || ''} onChange={inp('actions', i, 'etki')} aria-label={t((i + 1) + '. aksiyonun etkisi', 'Action ' + (i + 1) + ' impact')} style={S.select}>
                         <option value="">—</option>{[1, 2, 3, 4, 5].map(v => <option key={v} value={String(v)}>{v}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Efor (1-5)', 'Effort (1-5)')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Efor (1-5)', 'Effort (1-5)')}</label>
                       <select value={a.efor || ''} onChange={inp('actions', i, 'efor')} aria-label={t((i + 1) + '. aksiyonun eforu', 'Action ' + (i + 1) + ' effort')} style={S.select}>
                         <option value="">—</option>{[1, 2, 3, 4, 5].map(v => <option key={v} value={String(v)}>{v}</option>)}
                       </select>
                     </div>
                   </div>
                   {(a.due || '').trim() && !(a.dueDate || '').trim() ? (
-                    <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>
+                    <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>
                       {t('Eski termin kaydı: "', 'Legacy due record: "')}<strong>{a.due}</strong>{t('" — takip ve gecikme uyarısı için lütfen gerçek bir termin tarihi seçin.', '" — pick a real due date to enable tracking and overdue alerts.')}
                     </div>
                   ) : null}
                   <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 1fr 1fr', gap: 10 }}>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('HANGİ KÖK NEDENİ GİDERİYOR?', 'WHICH ROOT CAUSE DOES IT FIX?')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Hangi kök nedeni gideriyor?', 'Which root cause does it fix?')}</label>
                       <select value={String(a.rcIdx ?? '')} onChange={inp('actions', i, 'rcIdx')} aria-label={t((i + 1) + '. aksiyonun bağlı olduğu kök neden', 'Root cause linked to action ' + (i + 1))} style={S.select}>
                         <option value="">{t('— seçilmedi —', '— not selected —')}</option>
                         {(c.rootCauses || []).map((rc, ri) => (rc.text || '').trim()
@@ -140,7 +140,7 @@ export default function Step8ActionPlan() {
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('HANGİ BULGUYU KAPATIYOR?', 'WHICH FINDING DOES IT CLOSE?')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Hangi bulguyu kapatıyor?', 'Which finding does it close?')}</label>
                       <select value={String(a.findingIdx ?? '')} onChange={inp('actions', i, 'findingIdx')} aria-label={t((i + 1) + '. aksiyonun bağlı olduğu bulgu', 'Finding linked to action ' + (i + 1))} style={S.select}>
                         <option value="">{t('— seçilmedi —', '— not selected —')}</option>
                         {(c.findings || []).map((f, fi) => (f.text || '').trim()
@@ -148,7 +148,7 @@ export default function Step8ActionPlan() {
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Öncelik', 'Priority')}</label>
+                      <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Öncelik', 'Priority')}</label>
                       <select value={a.priority || ''} onChange={inp('actions', i, 'priority')} aria-label={t((i + 1) + '. aksiyonun önceliği', 'Action ' + (i + 1) + ' priority')} style={S.select}>
                         <option value="">{t('Etki/efora göre otomatik', 'Automatic from impact/effort')}</option>
                         <option value="yuksek">{t('Yüksek — hemen', 'High — do now')}</option>
@@ -158,7 +158,7 @@ export default function Step8ActionPlan() {
                     </div>
                   </div>
                   <div>
-                    <label style={{ display: 'block', font: '600 11px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Başarı ölçütü', 'Success criterion')}</label>
+                    <label style={{ display: 'block', font: '600 11px var(--sans)', color: 'var(--ink-3)', margin: '0 0 4px' }}>{t('Başarı ölçütü', 'Success criterion')}</label>
                     <input
                       className="pcx-field-sm" value={a.successCriteria || ''} onChange={inp('actions', i, 'successCriteria')}
                       placeholder={t('Ne olursa bu aksiyon başarılı sayılır? (ölçülebilir)', 'What makes this action a success? (measurable)')}
@@ -166,7 +166,7 @@ export default function Step8ActionPlan() {
                     />
                   </div>
                   {String(a.rcIdx ?? '') === '' ? (
-                    <div style={{ font: '11.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
+                    <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--muted)' }}>
                       {t('Kök nedene bağlanmamış aksiyonlar izlenebilirlik denetiminde işaretlenir — bu aksiyon hangi kök nedeni gideriyor?', 'Actions not linked to a root cause are flagged in the traceability audit — which root cause does this action fix?')}
                     </div>
                   ) : null}
@@ -185,7 +185,7 @@ export default function Step8ActionPlan() {
             <HButton
               onClick={() => updC(cc => cc.actions.sort((x, y) => prioMeta(y).score - prioMeta(x).score))}
 
-              style={{ flex: 'none', padding: '10px 14px', border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 13px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+              style={{ flex: 'none', padding: '10px 14px', border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 13px var(--sans)', cursor: 'pointer' }}
               hover={{ background: 'var(--surface-4)' }}
             >{t('Önceliğe göre sırala', 'Sort by priority')}</HButton>
           ) : null}
@@ -203,35 +203,35 @@ export default function Step8ActionPlan() {
         <div style={{ background: 'var(--pri-soft-2)', border: '1px solid var(--pri-border)', borderRadius: 8, padding: '11px 13px', margin: '0 0 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {!fmc || fmc.status === 'error' ? (
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
+              <div style={{ font: '13px/1.5 var(--sans)', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
                 {t('Rehber; kararınız, aksiyonlarınız ve pre-mortem senaryolarınızdan 4-6 hata türü ve taslak puanlar önerebilir.', 'The coach can suggest 4-6 failure modes with draft scores from your decision, actions and pre-mortem scenarios.')}
                 {fmc && fmc.status === 'error' ? <span style={{ color: 'var(--alert)' }}> {t('Taslak hazırlanamadı', 'Could not prepare the draft')}{fmc.errMsg ? ' (' + fmc.errMsg + ')' : ''}{t(' — tekrar deneyin.', ' — try again.')}</span> : null}
               </div>
-              <HButton onClick={runFmeaCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={S.primaryHover}>{t('Rehberden FMEA taslağı al', 'Get an FMEA draft from the coach')}</HButton>
+              <HButton onClick={runFmeaCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={S.primaryHover}>{t('Rehberden FMEA taslağı al', 'Get an FMEA draft from the coach')}</HButton>
             </div>
           ) : null}
           {fmc && fmc.status === 'busy' ? (
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Spinner /><div style={{ font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--pri-ink)' }}>{t('Hata türleri ve taslak puanlar hazırlanıyor…', 'Preparing failure modes and draft scores…')}</div></div>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Spinner /><div style={{ font: '600 13px var(--sans)', color: 'var(--pri-ink)' }}>{t('Hata türleri ve taslak puanlar hazırlanıyor…', 'Preparing failure modes and draft scores…')}</div></div>
           ) : null}
           {fmc && fmc.status === 'done' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', letterSpacing: '.8px' }}>{t('REHBERİN FMEA TASLAĞI — puanlar öznel taslaktır, ekiple kalibre edin', "COACH'S FMEA DRAFT — scores are a subjective draft; calibrate with the team")}</div>
-              {fmc.truncated ? <div style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>{t('Yanıt kesildi; tamamlanabilen satırlar gösteriliyor.', 'The reply was cut; showing the rows that completed.')}</div> : null}
-              {fmc.giris ? <div style={{ font: '12.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)' }}>{fmc.giris}</div> : null}
+              <div style={{ font: '700 11px var(--sans)', color: 'var(--pri-soft-ink)' }}>{t('REHBERİN FMEA TASLAĞI — puanlar öznel taslaktır, ekiple kalibre edin', "COACH'S FMEA DRAFT — scores are a subjective draft; calibrate with the team")}</div>
+              {fmc.truncated ? <div style={{ font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>{t('Yanıt kesildi; tamamlanabilen satırlar gösteriliyor.', 'The reply was cut; showing the rows that completed.')}</div> : null}
+              {fmc.giris ? <div style={{ font: '13px/1.6 var(--sans)', color: 'var(--pri-ink-2)' }}>{fmc.giris}</div> : null}
               <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: 3 }}>
                 {(fmc.rows || []).map((r, i) => (
-                  <li key={i} style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>
+                  <li key={i} style={{ font: '12px/1.5 var(--sans)', color: 'var(--ink-3)' }}>
                     <strong>{r.mode}</strong> — {r.effect} · Ş{r.s}/O{r.o}/T{r.d}{rpnOf(r) ? ' · RPN ' + rpnOf(r) : ''}{r.onlem ? ' · ' + t('Önlem: ', 'Measure: ') + r.onlem : ''}
                   </li>
                 ))}
               </ul>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <HButton onClick={applyFmeaCoach} style={{ padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={S.primaryHover}>{t('Satırları tabloya ekle', 'Add rows to the table')}</HButton>
+                <HButton onClick={applyFmeaCoach} style={{ padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={S.primaryHover}>{t('Satırları tabloya ekle', 'Add rows to the table')}</HButton>
                 <HButton onClick={runFmeaCoach} style={S.ghostBtn} hover={S.ghostHover}>{t('Yeniden öner', 'Suggest again')}</HButton>
-                <HButton onClick={() => updC(cc => { delete cc.fmeaCoach; })} style={{ padding: '8px 14px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>{t('Kapat', 'Close')}</HButton>
+                <HButton onClick={() => updC(cc => { delete cc.fmeaCoach; })} style={{ padding: '8px 14px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>{t('Kapat', 'Close')}</HButton>
               </div>
-              {fmc.applied ? <div style={{ font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ok-ink)' }}>{t('✓ Eklendi — aşağıdaki tablodan düzenleyebilirsiniz (aynı adlı satırlar atlandı).', '✓ Added — edit in the table below (rows with duplicate names were skipped).')}</div> : null}
-              {(fmc.sorular || []).length ? <ul style={{ margin: 0, padding: '0 0 0 18px' }}>{fmc.sorular.map((q, i) => <li key={i} style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)' }}>{q}</li>)}</ul> : null}
+              {fmc.applied ? <div style={{ font: '600 12px var(--sans)', color: 'var(--ok-ink)' }}>{t('✓ Eklendi — aşağıdaki tablodan düzenleyebilirsiniz (aynı adlı satırlar atlandı).', '✓ Added — edit in the table below (rows with duplicate names were skipped).')}</div> : null}
+              {(fmc.sorular || []).length ? <ul style={{ margin: 0, padding: '0 0 0 18px' }}>{fmc.sorular.map((q, i) => <li key={i} style={{ font: '12px/1.5 var(--sans)', color: 'var(--pri-ink-2)' }}>{q}</li>)}</ul> : null}
             </div>
           ) : null}
         </div>
@@ -242,7 +242,7 @@ export default function Step8ActionPlan() {
               <thead>
                 <tr>
                   {[t('Hata türü', 'Failure mode'), t('Etkisi', 'Effect'), t('Nedeni', 'Cause'), t('Ş', 'S'), 'O', t('T', 'D'), 'RPN', t('Önlem', 'Measure'), ''].map((h, i) => (
-                    <th key={i} style={{ padding: '5px 7px', border: '1px solid var(--line)', font: '700 10px Helvetica,Arial,sans-serif', color: 'var(--ink-3)', background: 'var(--surface-2)', textAlign: 'left', letterSpacing: '.4px' }}>{h}</th>
+                    <th key={i} style={{ padding: '5px 7px', border: '1px solid var(--line)', font: '700 10px var(--sans)', color: 'var(--ink-3)', background: 'var(--surface-2)', textAlign: 'left' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -256,7 +256,7 @@ export default function Step8ActionPlan() {
                     </select>
                   );
                   const inpCell = (k, ph) => (
-                    <textarea className="pcx-field-sm" value={r[k] || ''} onChange={inp('fmea', i, k)} placeholder={ph} style={{ ...S.textarea, font: '12px/1.4 Helvetica,Arial,sans-serif', minHeight: 36, width: '100%', boxSizing: 'border-box' }} />
+                    <textarea className="pcx-field-sm" value={r[k] || ''} onChange={inp('fmea', i, k)} placeholder={ph} style={{ ...S.textarea, font: '12px/1.4 var(--sans)', minHeight: 36, width: '100%', boxSizing: 'border-box' }} />
                   );
                   return (
                     <tr key={i}>
@@ -266,13 +266,13 @@ export default function Step8ActionPlan() {
                       <td style={{ padding: 4, border: '1px solid var(--line)' }}>{sel('s')}</td>
                       <td style={{ padding: 4, border: '1px solid var(--line)' }}>{sel('o')}</td>
                       <td style={{ padding: 4, border: '1px solid var(--line)' }}>{sel('d')}</td>
-                      <td style={{ padding: '4px 8px', border: '1px solid var(--line)', font: '13px Helvetica,Arial,sans-serif', textAlign: 'center', ...rpnStyle }}>{rpn ?? '—'}</td>
+                      <td style={{ padding: '4px 8px', border: '1px solid var(--line)', font: '13px var(--sans)', textAlign: 'center', ...rpnStyle }}>{rpn ?? '—'}</td>
                       <td style={{ padding: 4, border: '1px solid var(--line)', minWidth: 160 }}>
                         {inpCell('onlem', t('Önleyici / tespit edici önlem', 'Preventive / detective measure'))}
                         {(r.onlem || '').trim() ? (
                           <button type="button"
                             onClick={() => updC(cc => { cc.actions = cc.actions || []; cc.actions.push({ text: r.onlem, owner: '', due: '', startDate: '', dueDate: '', rcIdx: '', findingIdx: '', successCriteria: '', evidence: '', delayReason: '', etki: '', efor: '', priority: rpn && rpn >= 200 ? 'yuksek' : '', note: 'FMEA: ' + (r.mode || '') }); })}
-                            style={{ marginTop: 4, padding: '4px 8px', border: '1px solid var(--pri-border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--pri)', font: '600 10.5px Helvetica,Arial,sans-serif', cursor: 'pointer' }}
+                            style={{ marginTop: 4, padding: '4px 8px', border: '1px solid var(--pri-border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--pri)', font: '600 11px var(--sans)', cursor: 'pointer' }}
                           >{t('Önlemi plana ekle', 'Add measure to plan')}</button>
                         ) : null}
                       </td>
@@ -287,7 +287,7 @@ export default function Step8ActionPlan() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <AddButton onClick={() => updC(cc => { cc.fmea = cc.fmea || []; cc.fmea.push({ mode: '', effect: '', cause: '', s: '', o: '', d: '', onlem: '' }); })} style={{ flex: 1, minWidth: 160, width: 'auto' }}>{t('+ Satır ekle', '+ Add row')}</AddButton>
           {(c.fmea || []).length > 1 ? (
-            <HButton onClick={() => updC(cc => cc.fmea.sort((x, y) => (rpnOf(y) || 0) - (rpnOf(x) || 0)))} style={{ flex: 'none', padding: '10px 14px', border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 13px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ background: 'var(--surface-4)' }}>{t("RPN'e göre sırala", 'Sort by RPN')}</HButton>
+            <HButton onClick={() => updC(cc => cc.fmea.sort((x, y) => (rpnOf(y) || 0) - (rpnOf(x) || 0)))} style={{ flex: 'none', padding: '10px 14px', border: '1px solid var(--field-border)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-3)', font: '600 13px var(--sans)', cursor: 'pointer' }} hover={{ background: 'var(--surface-4)' }}>{t("RPN'e göre sırala", 'Sort by RPN')}</HButton>
           ) : null}
         </div>
       </AdvancedSection>
@@ -303,30 +303,30 @@ export default function Step8ActionPlan() {
         <div style={{ background: 'var(--pri-soft-2)', border: '1px solid var(--pri-border)', borderRadius: 8, padding: '11px 13px', margin: '0 0 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {!foc || foc.status === 'error' ? (
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
+              <div style={{ font: '13px/1.5 var(--sans)', color: 'var(--pri-ink-2)', flex: 1, minWidth: 220 }}>
                 {t('Rehber; kararınıza göre itici ve kısıtlayıcı kuvvet adayları ve zayıflatma önerileri hazırlayabilir.', 'The coach can draft driving and restraining force candidates with mitigation suggestions for your decision.')}
                 {foc && foc.status === 'error' ? <span style={{ color: 'var(--alert)' }}> {t('Taslak hazırlanamadı', 'Could not prepare the draft')}{foc.errMsg ? ' (' + foc.errMsg + ')' : ''}{t(' — tekrar deneyin.', ' — try again.')}</span> : null}
               </div>
-              <HButton onClick={runForceCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={S.primaryHover}>{t('Rehberden kuvvet taslağı al', 'Get a force draft from the coach')}</HButton>
+              <HButton onClick={runForceCoach} style={{ flex: 'none', padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={S.primaryHover}>{t('Rehberden kuvvet taslağı al', 'Get a force draft from the coach')}</HButton>
             </div>
           ) : null}
           {foc && foc.status === 'busy' ? (
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Spinner /><div style={{ font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--pri-ink)' }}>{t('İtici ve kısıtlayıcı kuvvetler çıkarılıyor…', 'Extracting driving and restraining forces…')}</div></div>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Spinner /><div style={{ font: '600 13px var(--sans)', color: 'var(--pri-ink)' }}>{t('İtici ve kısıtlayıcı kuvvetler çıkarılıyor…', 'Extracting driving and restraining forces…')}</div></div>
           ) : null}
           {foc && foc.status === 'done' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ font: '700 10.5px Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', letterSpacing: '.8px' }}>{t('REHBERİN KUVVET TASLAĞI — hipotezdir, ekiple doğrulayın', "COACH'S FORCE DRAFT — a hypothesis; validate with the team")}</div>
-              {foc.giris ? <div style={{ font: '12.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--pri-ink-2)' }}>{foc.giris}</div> : null}
+              <div style={{ font: '700 11px var(--sans)', color: 'var(--pri-soft-ink)' }}>{t('REHBERİN KUVVET TASLAĞI — hipotezdir, ekiple doğrulayın', "COACH'S FORCE DRAFT — a hypothesis; validate with the team")}</div>
+              {foc.giris ? <div style={{ font: '13px/1.6 var(--sans)', color: 'var(--pri-ink-2)' }}>{foc.giris}</div> : null}
               <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: 3 }}>
-                {(foc.itici || []).map((x, i) => <li key={'i' + i} style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ok-ink)' }}>{t('İtici: ', 'Driving: ')}{x.text} ({x.strength}/5)</li>)}
-                {(foc.kisitlayici || []).map((x, i) => <li key={'k' + i} style={{ font: '12px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>{t('Kısıtlayıcı: ', 'Restraining: ')}{x.text} ({x.strength}/5){x.azaltma ? ' · ' + t('Zayıflatma: ', 'Mitigation: ') + x.azaltma : ''}</li>)}
+                {(foc.itici || []).map((x, i) => <li key={'i' + i} style={{ font: '12px/1.5 var(--sans)', color: 'var(--ok-ink)' }}>{t('İtici: ', 'Driving: ')}{x.text} ({x.strength}/5)</li>)}
+                {(foc.kisitlayici || []).map((x, i) => <li key={'k' + i} style={{ font: '12px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>{t('Kısıtlayıcı: ', 'Restraining: ')}{x.text} ({x.strength}/5){x.azaltma ? ' · ' + t('Zayıflatma: ', 'Mitigation: ') + x.azaltma : ''}</li>)}
               </ul>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <HButton onClick={applyForceCoach} style={{ padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={S.primaryHover}>{t('Kuvvetleri listeye ekle', 'Add forces to the lists')}</HButton>
+                <HButton onClick={applyForceCoach} style={{ padding: '8px 14px', border: '1px solid var(--pri)', borderRadius: 8, background: 'var(--pri)', color: 'var(--on-pri)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={S.primaryHover}>{t('Kuvvetleri listeye ekle', 'Add forces to the lists')}</HButton>
                 <HButton onClick={runForceCoach} style={S.ghostBtn} hover={S.ghostHover}>{t('Yeniden öner', 'Suggest again')}</HButton>
-                <HButton onClick={() => updC(cc => { delete cc.forceCoach; })} style={{ padding: '8px 14px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 12px Helvetica,Arial,sans-serif', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>{t('Kapat', 'Close')}</HButton>
+                <HButton onClick={() => updC(cc => { delete cc.forceCoach; })} style={{ padding: '8px 14px', border: 'none', background: 'transparent', color: 'var(--muted)', font: '600 12px var(--sans)', cursor: 'pointer' }} hover={{ color: 'var(--ink-3)' }}>{t('Kapat', 'Close')}</HButton>
               </div>
-              {foc.applied ? <div style={{ font: '600 12px Helvetica,Arial,sans-serif', color: 'var(--ok-ink)' }}>{t('✓ Eklendi — aşağıdaki listelerden düzenleyebilirsiniz.', '✓ Added — edit in the lists below.')}</div> : null}
+              {foc.applied ? <div style={{ font: '600 12px var(--sans)', color: 'var(--ok-ink)' }}>{t('✓ Eklendi — aşağıdaki listelerden düzenleyebilirsiniz.', '✓ Added — edit in the lists below.')}</div> : null}
             </div>
           ) : null}
         </div>
@@ -341,8 +341,8 @@ export default function Step8ActionPlan() {
             return (
               <div key={colDef.key} style={{ border: '1px solid ' + colDef.border, borderRadius: 8, padding: '10px 12px' }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', margin: '0 0 8px' }}>
-                  <div style={{ flex: 1, font: '700 10.5px Helvetica,Arial,sans-serif', color: colDef.ink, letterSpacing: '.5px' }}>{colDef.title}</div>
-                  <div style={{ font: '700 12px Helvetica,Arial,sans-serif', color: colDef.ink }}>{t('Toplam: ', 'Total: ')}{total}</div>
+                  <div style={{ flex: 1, font: '700 11px var(--sans)', color: colDef.ink }}>{colDef.title}</div>
+                  <div style={{ font: '700 12px var(--sans)', color: colDef.ink }}>{t('Toplam: ', 'Total: ')}{total}</div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {list.map((x, i) => (
@@ -358,7 +358,7 @@ export default function Step8ActionPlan() {
                         <div style={{ width: ((parseInt(x.strength, 10) || 0) * 20) + '%', height: '100%', background: colDef.bar, marginLeft: colDef.key === 'restraining' ? 'auto' : 0 }} />
                       </div>
                       {colDef.key === 'restraining' ? (
-                        <input className="pcx-field-sm" value={x.azaltma || ''} onChange={inp('forcefield', colDef.key, i, 'azaltma')} placeholder={t('Bu direnci nasıl zayıflatırsınız?', 'How would you weaken this resistance?')} style={{ ...S.inputSm, font: '11.5px/1.4 Helvetica,Arial,sans-serif' }} />
+                        <input className="pcx-field-sm" value={x.azaltma || ''} onChange={inp('forcefield', colDef.key, i, 'azaltma')} placeholder={t('Bu direnci nasıl zayıflatırsınız?', 'How would you weaken this resistance?')} style={{ ...S.inputSm, font: '12px/1.4 var(--sans)' }} />
                       ) : null}
                     </div>
                   ))}
@@ -373,7 +373,7 @@ export default function Step8ActionPlan() {
           const r = ((c.forcefield || {}).restraining || []).reduce((a, x) => a + (parseInt(x.strength, 10) || 0), 0);
           if (!d && !r) return null;
           return (
-            <div style={{ marginTop: 10, font: '12.5px/1.6 Helvetica,Arial,sans-serif', color: d > r ? 'var(--ok-ink)' : d < r ? 'var(--warn-ink)' : 'var(--ink-3)' }}>
+            <div style={{ marginTop: 10, font: '13px/1.6 var(--sans)', color: d > r ? 'var(--ok-ink)' : d < r ? 'var(--warn-ink)' : 'var(--ink-3)' }}>
               {d > r
                 ? t('İtici kuvvetler önde (' + d + ' / ' + r + ') — yine de en güçlü direnci zayıflatmadan başlamayın.', 'Driving forces lead (' + d + ' vs ' + r + ') — still, do not start before weakening the strongest resistance.')
                 : d < r

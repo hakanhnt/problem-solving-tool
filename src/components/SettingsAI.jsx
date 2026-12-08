@@ -1,9 +1,10 @@
 // Ayarlar penceresinin YZ sekmeleri: "Rehber" (rehberin davranışı) ve
-// "Yapay zekâ bağlantısı" (sağlayıcı, anahtar, model; teknik üretim ayarları
+// "Yapay zekâ bağlantısı" (sağlayıcı, model seçimi, anahtar; teknik üretim ayarları
 // katlanır "Gelişmiş" bölümünde).
 
 import React from 'react';
 import { useStore } from '../lib/store.jsx';
+import { MINIMAX_MODELS, modelChoice } from '../lib/ai.js';
 
 const PROVIDERS = t => [
   { key: 'auto', label: t('Otomatik', 'Automatic'), hint: t('Site sahibinin sunucudaki anahtarını kullanır (anahtar tarayıcıya inmez)', "Uses the site owner's server-side key (the key never reaches your browser)") },
@@ -39,11 +40,18 @@ const LEVELS = t => [
   { key: 'hizli', label: t('Hızlandıran', 'Accelerating'), hint: t('Eksiksiz taslaklar üretir', 'Produces complete drafts') }
 ];
 
+// Model kartlarının açıklamaları (sıra: ai.js MINIMAX_MODELS).
+const MODEL_HINTS = t => ({
+  'MiniMax-M4': t('En yeni model; her istekte önce düşünür, yanıt daha geç başlar', 'Newest model; always reasons first, so replies start later'),
+  'MiniMax-M3.1-Flash': t('Ara model; o da her istekte düşünür', 'Mid-tier model; also reasons on every request'),
+  'MiniMax-M3': t('Önceki model; düşünme tamamen kapatılabilir', 'Previous model; reasoning can be turned off completely')
+});
+
 // Düşünme (reasoning) modu — MiniMax "thinking" / "reasoning_effort" alanlarına çevrilir.
 // M4 düşünmeyi kapatamaz: "Kapalı" düşük, "Açık" orta efor olarak gider (bkz. ai.js minimaxThinkParams).
 const THINKS = t => [
-  { key: 'disabled', label: t('Kapalı', 'Off'), hint: t('En hızlı ve en ucuz; M4 düşük eforla düşünür', 'Fastest and cheapest; M4 reasons at low effort') },
-  { key: 'adaptive', label: t('Açık (uyarlanabilir)', 'On (adaptive)'), hint: t('Model gerektiğinde akıl yürütür; M4 orta eforla', 'The model reasons when needed; M4 at medium effort') }
+  { key: 'disabled', label: t('Kapalı', 'Off'), hint: t('Önerilen: en hızlı ve en ucuz; M4 düşük eforla düşünür', 'Recommended: fastest and cheapest; M4 reasons at low effort') },
+  { key: 'adaptive', label: t('Açık (uyarlanabilir)', 'On (adaptive)'), hint: t('Daha derin akıl yürütme; M4 orta eforla düşünür, ilk yanıt 1–2 dakika gecikebilir', 'Deeper reasoning; M4 at medium effort, the first reply can take 1–2 minutes') }
 ];
 
 // Bütçe göstergesinde kullanılan çarpanlar (store.jsx ile aynı).
@@ -145,13 +153,47 @@ export function CoachSettings() {
   );
 }
 
+/**
+ * MiniMax model seçimi ("Otomatik" ve "MiniMax" sağlayıcıları). Seçim aiSettings.model'e yazılır;
+ * köprüler bu adı sunucudaki varsayılanın önünde kullanır. "Diğer" serbest metin alanını açar.
+ */
+function ModelPicker({ model, isAuto, onChange, t }) {
+  const choice = modelChoice(model);
+  const [other, setOther] = React.useState(choice === 'other');
+  const hints = MODEL_HINTS(t);
+  const items = [
+    ...(isAuto ? [{ key: 'default', label: t('Varsayılan', 'Default'), hint: t('Sunucuda tanımlı model (ayar yoksa MiniMax-M4)', 'The model set on the server (MiniMax-M4 if none)') }] : []),
+    ...MINIMAX_MODELS.map(k => ({ key: k, label: k, hint: hints[k] })),
+    { key: 'other', label: t('Diğer', 'Other'), hint: t('Model adını kendiniz yazın', 'Type a model name yourself') }
+  ];
+  // Kendi anahtarıyla MiniMax'te boş model M4 demektir (ai.js varsayılanı).
+  const value = other || choice === 'other' ? 'other' : choice === 'default' && !isAuto ? 'MiniMax-M4' : choice;
+  const pick = k => {
+    setOther(k === 'other');
+    if (k === 'other') { if (choice !== 'other') onChange(''); }
+    else onChange(k === 'default' ? '' : k);
+  };
+  return (
+    <section className="pcx-set-sec">
+      <h3>Model</h3>
+      <p className="pcx-set-help">{t('Öneri ve sohbetlerde kullanılacak MiniMax modeli. Değişiklik bir sonraki istekte geçerli olur.', 'The MiniMax model used for suggestions and chat. The change applies from the next request.')}</p>
+      <Cards label="Model" items={items} value={value} onPick={pick} />
+      {value === 'other' ? (
+        <Field label={t('Model adı', 'Model name')} note={isAuto ? t('boşsa sunucu varsayılanı', 'server default if empty') : t('boşsa MiniMax-M4', 'MiniMax-M4 if empty')}>
+          <input className="pcx-field-sm pcx-set-input" value={model || ''} onChange={e => onChange(e.target.value)} placeholder={t('Örn. MiniMax-M4', 'e.g. MiniMax-M4')} />
+        </Field>
+      ) : null}
+    </section>
+  );
+}
+
 export function ConnectionSettings() {
   const { state, upd, t, lang } = useStore();
   const A = state.aiSettings;
   const set = (k, v) => upd(n => { n.aiSettings[k] = v; });
   const prov = A.provider || 'auto';
   const locale = lang === 'en' ? 'en-US' : 'tr-TR';
-  const tokenBudget = Math.min(Math.round(2600 * (DEPTH_LABEL[A.depth || 'standart'] || 1) * (THINK_LABEL[A.thinking || 'adaptive'] || 1)), 60000).toLocaleString(locale);
+  const tokenBudget = Math.min(Math.round(2600 * (DEPTH_LABEL[A.depth || 'standart'] || 1) * (THINK_LABEL[A.thinking || 'disabled'] || 1)), 60000).toLocaleString(locale);
 
   let warn = '';
   if (prov !== 'auto' && prov !== 'ozel' && !(A.apiKey || '').trim()) warn = t('Bu sağlayıcı kendi API anahtarınızla çalışır; anahtar girilmeden rehber ve asistan hata verir.', 'This provider works with your own API key; without a key the coach and assistant will fail.');
@@ -171,15 +213,21 @@ export function ConnectionSettings() {
         ) : null}
       </section>
 
+      {prov === 'auto' || prov === 'minimax' ? (
+        <ModelPicker key={prov} model={A.model} isAuto={prov === 'auto'} onChange={v => set('model', v)} t={t} />
+      ) : null}
+
       {prov !== 'auto' ? (
         <section className="pcx-set-sec">
           <div className="pcx-set-grid2">
             <Field label={t('API anahtarı', 'API key')}>
               <input className="pcx-field-sm pcx-set-input" type="password" value={A.apiKey || ''} onChange={e => set('apiKey', e.target.value)} placeholder="sk-…" />
             </Field>
-            <Field label="Model" note={t('boşsa varsayılan', 'default if empty')}>
-              <input className="pcx-field-sm pcx-set-input" value={A.model || ''} onChange={e => set('model', e.target.value)} placeholder={t('Örn. MiniMax-M4', 'e.g. MiniMax-M4')} />
-            </Field>
+            {prov !== 'minimax' ? (
+              <Field label="Model" note={t('boşsa varsayılan', 'default if empty')}>
+                <input className="pcx-field-sm pcx-set-input" value={A.model || ''} onChange={e => set('model', e.target.value)} placeholder={prov === 'anthropic' ? 'claude-sonnet-4-5' : prov === 'openai' ? 'gpt-4o-mini' : t('Örn. model adı', 'e.g. model name')} />
+              </Field>
+            ) : null}
           </div>
           <Field label={t('API adresi', 'API URL')} note={prov === 'ozel' ? t('zorunlu, OpenAI uyumlu sohbet uç noktası', 'required, OpenAI-compatible chat endpoint') : t('isteğe bağlı', 'optional')}>
             <input className="pcx-field-sm pcx-set-input" value={A.baseUrl || ''} onChange={e => set('baseUrl', e.target.value)} placeholder="https://…/v1/chat/completions" />
@@ -215,14 +263,9 @@ export function ConnectionSettings() {
       <details className="pcx-set-adv">
         <summary>{t('Gelişmiş üretim ayarları', 'Advanced generation settings')}<span>{t('Düşünme, derinlik, yaratıcılık', 'Reasoning, depth, creativity')}</span></summary>
         <div className="pcx-set-adv-body">
-          {prov === 'auto' ? (
-            <Field label="Model" note={t('boşsa sunucu varsayılanı', 'server default if empty')}>
-              <input className="pcx-field-sm pcx-set-input" value={A.model || ''} onChange={e => set('model', e.target.value)} placeholder={t('Örn. MiniMax-M4', 'e.g. MiniMax-M4')} />
-            </Field>
-          ) : null}
           <div>
             <span className="pcx-set-label">{t('Düşünme eforu', 'Reasoning effort')}</span>
-            <Cards label={t('Düşünme eforu', 'Reasoning effort')} items={THINKS(t)} value={A.thinking || 'adaptive'} onPick={k => set('thinking', k)} />
+            <Cards label={t('Düşünme eforu', 'Reasoning effort')} items={THINKS(t)} value={A.thinking || 'disabled'} onPick={k => set('thinking', k)} />
             <p className="pcx-set-help">{t('Yalnızca düşünen modellerde etkilidir; düşünme tokenları da bütçeden harcanır. MiniMax-M4 düşünmeyi tümüyle kapatamaz: "Kapalı" seçiliyken en düşük eforla düşünür.', 'Only effective on reasoning models; thinking tokens are also spent from the budget. MiniMax-M4 cannot turn reasoning off entirely: with "Off" selected it reasons at the lowest effort.')}</p>
           </div>
           <div>

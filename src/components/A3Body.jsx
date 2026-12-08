@@ -18,15 +18,15 @@ function Box({ no, title, children, tone }) {
       display: 'flex', flexDirection: 'column', gap: 5
     }}>
       <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', borderBottom: '1px solid var(--line-3)', paddingBottom: 4 }}>
-        <span style={{ flex: 'none', font: '700 10px/1 Helvetica,Arial,sans-serif', color: 'var(--on-pri)', background: tone || 'var(--pri)', borderRadius: 4, padding: '3px 6px' }}>{no}</span>
-        <span style={{ font: '700 11px Helvetica,Arial,sans-serif', color: 'var(--pri-ink)', letterSpacing: '.4px' }}>{title}</span>
+        <span style={{ flex: 'none', font: '700 10px/1 var(--sans)', color: 'var(--on-pri)', background: tone || 'var(--pri)', borderRadius: 4, padding: '3px 6px' }}>{no}</span>
+        <span style={{ font: '700 11px var(--sans)', color: 'var(--pri-ink)', letterSpacing: '.4px' }}>{title}</span>
       </div>
-      <div style={{ font: '10.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--ink)', display: 'flex', flexDirection: 'column', gap: 4 }}>{children}</div>
+      <div style={{ font: '11px/1.5 var(--sans)', color: 'var(--ink)', display: 'flex', flexDirection: 'column', gap: 4 }}>{children}</div>
     </div>
   );
 }
 
-const chip = (ink, bg, border) => ({ display: 'inline-block', font: '700 9px Helvetica,Arial,sans-serif', color: ink, background: bg, border: '1px solid ' + border, borderRadius: 10, padding: '1px 6px', verticalAlign: 'middle' });
+const chip = (ink, bg, border) => ({ display: 'inline-block', font: '700 9px var(--sans)', color: ink, background: bg, border: '1px solid ' + border, borderRadius: 10, padding: '1px 6px', verticalAlign: 'middle' });
 const muted = { color: 'var(--muted)' };
 
 export default function A3Body({ c, companyName, lang = 'tr' }) {
@@ -58,13 +58,13 @@ export default function A3Body({ c, companyName, lang = 'tr' }) {
       {/* Başlık şeridi */}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', borderBottom: '2px solid var(--pri)', paddingBottom: 8, margin: '0 0 10px', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 240 }}>
-          <div style={{ font: '700 9.5px Helvetica,Arial,sans-serif', color: 'var(--pri-soft-ink)', letterSpacing: '1.2px' }}>{t('A3 PROBLEM ÇÖZME RAPORU', 'A3 PROBLEM SOLVING REPORT')}</div>
-          <div style={{ font: '700 16px/1.25 Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>{(c.problem.kpiName || '').trim() || (c.name || t('Problem Çözme Çalışması', 'Problem Solving Case'))}</div>
+          <div style={{ font: '700 10px var(--sans)', color: 'var(--pri-soft-ink)', letterSpacing: '1.2px' }}>{t('A3 PROBLEM ÇÖZME RAPORU', 'A3 PROBLEM SOLVING REPORT')}</div>
+          <div style={{ font: '700 16px/1.25 var(--sans)', color: 'var(--ink)' }}>{(c.problem.kpiName || '').trim() || (c.name || t('Problem Çözme Çalışması', 'Problem Solving Case'))}</div>
         </div>
         <div style={{ flex: 'none', display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <span style={chip('var(--pri-ink)', 'var(--pri-soft)', 'var(--pri-border-5)')}>{t('Durum: ', 'Status: ')}{maturity.label}</span>
           <span style={chip(conf.total >= 80 ? 'var(--ok-ink)' : conf.total >= 50 ? 'var(--pri-ink)' : 'var(--warn-ink)', conf.total >= 80 ? 'var(--ok-soft)' : conf.total >= 50 ? 'var(--pri-soft)' : 'var(--warn-soft)', conf.total >= 80 ? 'var(--ok-border)' : conf.total >= 50 ? 'var(--pri-border-5)' : 'var(--warn-border)')}>{t('Güven: ', 'Confidence: ')}{pct(conf.total)}</span>
-          <span style={{ font: '10px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{[(companyName || '').trim(), (c.name || '').trim(), reportDate].filter(Boolean).join(' · ')}</span>
+          <span style={{ font: '10px var(--sans)', color: 'var(--muted)' }}>{[(companyName || '').trim(), (c.name || '').trim(), reportDate].filter(Boolean).join(' · ')}</span>
           <LogoMark size={24} />
           <Wordmark size={11.5} />
         </div>
@@ -142,9 +142,9 @@ export default function A3Body({ c, companyName, lang = 'tr' }) {
                     const late = isOverdue(a);
                     return (
                       <tr key={i}>
-                        <td style={{ padding: '2px 4px 2px 0', font: '10.5px/1.4 Helvetica,Arial,sans-serif', color: 'var(--ink)', borderBottom: '1px solid var(--line-4)' }}>{cut(a.text, 90)}</td>
-                        <td style={{ padding: '2px 4px', font: '10px/1.4 Helvetica,Arial,sans-serif', color: 'var(--muted)', whiteSpace: 'nowrap', borderBottom: '1px solid var(--line-4)' }}>{cut(a.owner, 20)}</td>
-                        <td style={{ padding: '2px 0 2px 4px', font: '10px/1.4 Helvetica,Arial,sans-serif', color: late ? 'var(--alert)' : 'var(--ink-3)', whiteSpace: 'nowrap', textAlign: 'right', borderBottom: '1px solid var(--line-4)' }}>
+                        <td style={{ padding: '2px 4px 2px 0', font: '11px/1.4 var(--sans)', color: 'var(--ink)', borderBottom: '1px solid var(--line-4)' }}>{cut(a.text, 90)}</td>
+                        <td style={{ padding: '2px 4px', font: '10px/1.4 var(--sans)', color: 'var(--muted)', whiteSpace: 'nowrap', borderBottom: '1px solid var(--line-4)' }}>{cut(a.owner, 20)}</td>
+                        <td style={{ padding: '2px 0 2px 4px', font: '10px/1.4 var(--sans)', color: late ? 'var(--alert)' : 'var(--ink-3)', whiteSpace: 'nowrap', textAlign: 'right', borderBottom: '1px solid var(--line-4)' }}>
                           {(a.dueDate || a.due || '').trim()} {late ? '⏰' : (STATUS_TR[a.status] || '')}
                         </td>
                       </tr>
@@ -162,13 +162,13 @@ export default function A3Body({ c, companyName, lang = 'tr' }) {
                 <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', padding: '4px 0 0' }}>
                   {bars.slice(-8).map((tb, i) => (
                     <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, flex: 'none', minWidth: 34 }}>
-                      <div style={{ font: '700 9.5px Helvetica,Arial,sans-serif', color: 'var(--ink)' }}>{tb.value}</div>
+                      <div style={{ font: '700 10px var(--sans)', color: 'var(--ink)' }}>{tb.value}</div>
                       <div style={{ width: 20, height: Math.max(6, Math.round(parseInt(tb.h, 10) * 0.45)) + 'px', background: tb.bg, borderRadius: '3px 3px 1px 1px' }} />
-                      <div style={{ font: '8.5px/1.2 Helvetica,Arial,sans-serif', color: 'var(--muted)', textAlign: 'center', maxWidth: 48 }}>{cut(tb.label, 12)}</div>
+                      <div style={{ font: '9px/1.2 var(--sans)', color: 'var(--muted)', textAlign: 'center', maxWidth: 48 }}>{cut(tb.label, 12)}</div>
                     </div>
                   ))}
                 </div>
-                <div style={{ font: '10px Helvetica,Arial,sans-serif', color: 'var(--ink-3)' }}>{trackingGapText(c, lang)}</div>
+                <div style={{ font: '10px var(--sans)', color: 'var(--ink-3)' }}>{trackingGapText(c, lang)}</div>
               </>
             ) : <div style={muted}>{t('Henüz KPI ölçümü girilmemiş — karşı önlem doğrulanmadı.', 'No KPI measurements entered yet — countermeasure not verified.')}</div>}
           </Box>
@@ -183,7 +183,7 @@ export default function A3Body({ c, companyName, lang = 'tr' }) {
       </div>
 
       {/* Alt şerit */}
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', borderTop: '1px solid var(--line-3)', marginTop: 10, paddingTop: 6, font: '9.5px/1.4 Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', borderTop: '1px solid var(--line-3)', marginTop: 10, paddingTop: 6, font: '10px/1.4 var(--sans)', color: 'var(--muted)' }}>
         <span>{t('İzlenebilirlik: ', 'Traceability: ')}{trace.issues.length === 0 ? t('✓ kopukluk yok', '✓ no gaps') : t(trace.issues.length + ' boşluk (tam raporda listelenir)', trace.issues.length + ' gaps (listed in full report)')}</span>
         <span>·</span>
         <span>{t('Doğrulanmamış kök nedenler raporda hipotez olarak işaretlidir', 'Unverified root causes are marked as hypotheses in the report')}</span>

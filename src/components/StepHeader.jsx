@@ -38,7 +38,7 @@ export default function StepHeader({ openSignal }) {
 
   return (
     <div data-noprint="1" style={{ margin: '0 0 18px' }}>
-      <div style={{ font: '600 12.5px Helvetica,Arial,sans-serif', color: 'var(--muted)' }}>{isReport ? t('Rapor', 'Report') : t('Adım ', 'Step ') + step + ' / ' + STEP_COUNT}</div>
+      <div style={{ font: '600 13px var(--sans)', color: 'var(--muted)' }}>{isReport ? t('Rapor', 'Report') : t('Adım ', 'Step ') + step + ' / ' + STEP_COUNT}</div>
       <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', margin: '6px 0 6px' }}>
         <h1 className="pcx-display" style={{ margin: 0, fontSize: 30, lineHeight: 1.12, color: 'var(--ink)' }}>{STEPS[step - 1].title}</h1>
         <button
@@ -47,9 +47,9 @@ export default function StepHeader({ openSignal }) {
           aria-expanded={open} aria-controls="pcx-criteria"
           title={t('Tamamlanma ölçütlerini göster', 'Show completion criteria')}
           className={'pcx-status is-' + chipTone}
-        >{chipText}<span aria-hidden="true" style={{ marginLeft: 6, fontSize: 10 }}>{open ? '▲' : '▼'}</span></button>
+        >{chipText}<span aria-hidden="true" style={{ fontSize: 10 }}>{open ? '▲' : '▼'}</span></button>
       </div>
-      <p style={{ font: '14.5px/1.6 Helvetica,Arial,sans-serif', color: 'var(--ink-4)', margin: 0, maxWidth: 640 }}>{STEPS[step - 1].desc}</p>
+      <p style={{ font: '15px/1.6 var(--sans)', color: 'var(--ink-4)', margin: 0, maxWidth: 640 }}>{STEPS[step - 1].desc}</p>
 
       <div
         ref={boxRef} tabIndex={-1} id="pcx-criteria"
@@ -59,14 +59,14 @@ export default function StepHeader({ openSignal }) {
         {open ? (
           <ul style={{ margin: '12px 0 0', padding: '12px 14px', border: '1px solid var(--line-2)', borderRadius: 10, background: 'var(--surface-2)', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 5 }}>
             {ck.items.map((it, i) => (
-              <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: it.ok ? 'var(--ok-ink)' : 'var(--warn-ink)' }}>
-                <span aria-hidden="true" style={{ flex: 'none', width: 16, height: 16, borderRadius: '50%', textAlign: 'center', font: '700 10px/16px Helvetica,Arial,sans-serif', background: it.ok ? 'var(--ok-soft)' : 'var(--warn-soft)', border: '1px solid ' + (it.ok ? 'var(--ok-border)' : 'var(--warn-border)') }}>{it.ok ? '✓' : '!'}</span>
+              <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: '13px/1.5 var(--sans)', color: it.ok ? 'var(--ok-ink)' : 'var(--warn-ink)' }}>
+                <span aria-hidden="true" style={{ flex: 'none', width: 16, height: 16, borderRadius: '50%', textAlign: 'center', font: '700 10px/16px var(--sans)', background: it.ok ? 'var(--ok-soft)' : 'var(--warn-soft)', border: '1px solid ' + (it.ok ? 'var(--ok-border)' : 'var(--warn-border)') }}>{it.ok ? '✓' : '!'}</span>
                 <span>{it.label}<span style={{ color: 'var(--muted)' }}> — {it.ok ? t('tamam', 'met') : t('eksik', 'missing')}</span></span>
               </li>
             ))}
             {isReport && issues.length ? issues.map((is, i) => (
-              <li key={'i' + i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: '12.5px/1.5 Helvetica,Arial,sans-serif', color: 'var(--warn-ink)' }}>
-                <span aria-hidden="true" style={{ flex: 'none', width: 16, height: 16, borderRadius: '50%', textAlign: 'center', font: '700 10px/16px Helvetica,Arial,sans-serif', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)' }}>!</span>
+              <li key={'i' + i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: '13px/1.5 var(--sans)', color: 'var(--warn-ink)' }}>
+                <span aria-hidden="true" style={{ flex: 'none', width: 16, height: 16, borderRadius: '50%', textAlign: 'center', font: '700 10px/16px var(--sans)', background: 'var(--warn-soft)', border: '1px solid var(--warn-border)' }}>!</span>
                 <span>{is.text}</span>
               </li>
             )) : null}
